@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Providers;
+
+use App\Interfaces\ActionRepositoryInterface;
+use App\Interfaces\ActionRoleRepositoryInterface;
+use App\Interfaces\UserRepositoryInterface;
+use App\Repositories\ActionRoleRepository;
+use App\Repositories\UserRepository;
+use Illuminate\Support\ServiceProvider;
+use App\Interfaces\LocationRepositoryInterface;
+use App\Interfaces\ManufactureRepositoryInterface;
+use App\Interfaces\RoleRepositoryInterface;
+use App\Interfaces\TypeunitRepositoryInterface;
+use App\Interfaces\UnitRepositoryInterface;
+use App\Repositories\ActionRepository;
+use App\Repositories\LocationRepository;
+use App\Repositories\ManufactureRepository;
+use App\Repositories\RoleRepository;
+use App\Repositories\TypeunitRepository;
+use App\Repositories\UnitRepository;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        $this->app->bind(LocationRepositoryInterface::class, LocationRepository::class);
+        $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
+        $this->app->bind(ActionRepositoryInterface::class, ActionRepository::class);
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(TypeunitRepositoryInterface::class, TypeunitRepository::class);
+        $this->app->bind(ManufactureRepositoryInterface::class, ManufactureRepository::class);
+        $this->app->bind(UnitRepositoryInterface::class, UnitRepository::class);
+        $this->app->bind(ActionRoleRepositoryInterface::class, ActionRoleRepository::class);
+
+        $this->loadHelpers();
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        //
+    }
+
+    protected function loadHelpers(): void
+    {
+        foreach (glob(__DIR__ . '/../Helpers/*.php') as $filename) {
+            require_once $filename;
+        }
+    }
+}

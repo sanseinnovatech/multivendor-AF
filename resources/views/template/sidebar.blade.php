@@ -1,0 +1,149 @@
+{{-- <style>
+    .sidebar-nav,
+    .sidebar-nav *:not(ul, li) {
+        overflow: auto !important;
+    }
+</style> --}}
+
+
+
+
+<aside class="position-fixed bg-white topBar w-100 bg-light pt-4 px-4 shadow-lg" id="top-bar"
+    style=";min-height: 70px;z-index:9;left:0;user-select: none;">
+    <nav class="sidebar-nav scroll-sidebar " id="top-bar-content">
+        <ul id="sidebarnav" class="d-flex flex-nowrap gap-4 justify-content-xl-center ">
+            <li class="sidebar-item">
+                <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
+                    href="{{ route('dashboard') }}" aria-expanded="false">
+                    <span><i class="ti ti-dashboard"></i></span>
+                    <span class="hide-menu">DASHBOARD</span>
+                </a>
+            </li>
+
+            {{-- master data --}}
+            @php
+                $hasMasterDataAccess =
+                    PermissionHelper::hasPermission('users')->read ||
+                    PermissionHelper::hasPermission('roles')->read ||
+                    PermissionHelper::hasPermission('actions')->read ||
+                    PermissionHelper::hasPermission('locations')->read;
+
+            @endphp
+
+
+            <li class="dropdown sidebar-item">
+                <div class="dropdown">
+                    @if ($hasMasterDataAccess)
+                        @php
+                            // cek apakah salah satu route master data sedang aktif
+                            $isMasterActive =
+                                request()->routeIs('users.*') ||
+                                request()->routeIs('roles.*') ||
+                                request()->routeIs('actions.*') ||
+                                request()->routeIs('locations.*');
+                        @endphp
+
+                        <button
+                            class="btn btn-outline-primary border-0 dropdown-toggle {{ $isMasterActive ? 'active' : '' }}"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            MASTER DATA
+                        </button>
+                    @endif
+                    <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
+                        @if (PermissionHelper::hasPermission('users')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('users.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-user"></i></span>
+                                    <span class="hide-menu">User</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('roles')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('roles.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-settings"></i></span>
+                                    <span class="hide-menu">Role</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('actions')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('actions.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-settings"></i></span>
+                                    <span class="hide-menu">Action</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('locations')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('locations.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-map-pin"></i></span>
+                                    <span class="hide-menu">Location</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+
+            </li>
+
+
+            {{-- parts --}}
+            @php
+                $hasPartsAccess =
+                    PermissionHelper::hasPermission('unit-type')->read ||
+                    PermissionHelper::hasPermission('units')->read ||
+                    PermissionHelper::hasPermission('manufactures')->read;
+            @endphp
+
+            {{-- PAPI --}}
+            <li class="dropdown sidebar-item">
+                <div class="dropdown">
+                    @if ($hasPartsAccess)
+                        @php
+                            // cek apakah salah satu route PAPI sedang aktif
+                            $isPartsActive =
+                                request()->routeIs('unit-type.*') ||
+                                request()->routeIs('units.*') ||
+                                request()->routeIs('manufactures.*');
+                        @endphp
+
+                        <button
+                            class="btn btn-outline-primary border-0 dropdown-toggle {{ $isPartsActive ? 'active' : '' }}"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            PAPI
+                        </button>
+                    @endif
+                    <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
+                        @if (PermissionHelper::hasPermission('unit-type')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('unit-type.index') }}" aria-expanded="false">
+                                    <span><i class="fa-solid fa-clipboard-list"></i></span>
+                                    <span class="hide-menu">Unit Type</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('units')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('units.index') }}" aria-expanded="false">
+                                    <span><i class="fa-solid fa-clipboard-list"></i></span>
+                                    <span class="hide-menu">Unit List</span>
+                                </a>
+                            </li>
+                        @endif
+
+                        @if (PermissionHelper::hasPermission('manufactures')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('manufactures.index') }}" aria-expanded="false">
+                                    <span><i class="fa-solid fa-industry"></i></span>
+                                    <span class="hide-menu">Vendor</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+
+            </li>
+        </ul>
+    </nav>
+</aside>
