@@ -5,9 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class UnitType extends Model
+class FormItem extends Model
 {
     use HasFactory;
-    protected $table = "unit_types";
-    protected $guarded = [];
 }
