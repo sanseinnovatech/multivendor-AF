@@ -12,7 +12,7 @@
                         <div class="mb-0 card">
                             <div class="card-body">
                                 <a href="" class="py-3 text-center text-nowrap logo-img d-block w-100">
-                                    <img src="{{ asset('images/pmm_logo.png') }}" width="180" alt="" />
+                                    <h3>DOCU</h3>
                                 </a>
                                 <p class="text-center">Silakan login untuk mulai menggunakan
                                     aplikasi.
