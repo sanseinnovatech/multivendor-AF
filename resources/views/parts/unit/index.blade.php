@@ -367,7 +367,7 @@
                 error: function (xhr) {
                     clearFormErrors('#form-tambah-unit');
                     handleValidationErrors(xhr, $('#form-tambah-unit'));
-
+                    console.log(xhr);
                     Swal.fire({
                         icon: 'error',
                         title: 'Gagal!',

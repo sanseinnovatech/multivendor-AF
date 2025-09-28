@@ -40,7 +40,9 @@
                                 request()->routeIs('users.*') ||
                                 request()->routeIs('roles.*') ||
                                 request()->routeIs('actions.*') ||
-                                request()->routeIs('locations.*');
+                                request()->routeIs('locations.*') || PermissionHelper::hasPermission('unit-type')->read ||
+                                PermissionHelper::hasPermission('units')->read ||
+                                PermissionHelper::hasPermission('manufactures')->read;
                         @endphp
 
                         <button
@@ -90,47 +92,6 @@
                                 </a>
                             </li>
                         @endif
-                    </ul>
-                </div>
-            </li>
-
-            @if (PermissionHelper::hasPermission("checklist")->read)
-                <li class="sidebar-item">
-                    <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
-                        href="{{ route('checklist.index') }}" aria-expanded="false">
-                        <span><i class="ti ti-dashboard"></i></span>
-                        <span class="hide-menu">Data Checklist</span>
-                    </a>
-                </li>
-            @endif
-
-            {{-- parts --}}
-            @php
-                $hasPartsAccess =
-                    PermissionHelper::hasPermission('unit-type')->read ||
-                    PermissionHelper::hasPermission('units')->read ||
-                    PermissionHelper::hasPermission('manufactures')->read;
-            @endphp
-
-            {{-- PAPI --}}
-            <li class="dropdown sidebar-item">
-                <div class="dropdown">
-                    @if ($hasPartsAccess)
-                        @php
-                            // cek apakah salah satu route PAPI sedang aktif
-                            $isPartsActive =
-                                request()->routeIs('unit-type.*') ||
-                                request()->routeIs('units.*') ||
-                                request()->routeIs('manufactures.*');
-                        @endphp
-
-                        <button
-                            class="btn btn-outline-primary border-0 dropdown-toggle {{ $isPartsActive ? 'active' : '' }}"
-                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            PAPI
-                        </button>
-                    @endif
-                    <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
                         @if (PermissionHelper::hasPermission('unit-type')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('unit-type.index') }}" aria-expanded="false">
@@ -158,8 +119,19 @@
                         @endif
                     </ul>
                 </div>
-
             </li>
+
+            @if (PermissionHelper::hasPermission("checklist")->read)
+                <li class="sidebar-item">
+                    <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
+                        href="{{ route('checklist.index') }}" aria-expanded="false">
+                        <span><i class="ti ti-dashboard"></i></span>
+                        <span class="hide-menu">Data Checklist</span>
+                    </a>
+                </li>
+            @endif
+
+
         </ul>
     </nav>
 </aside>
