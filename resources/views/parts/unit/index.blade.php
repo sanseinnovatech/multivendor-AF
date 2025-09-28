@@ -2,7 +2,7 @@
 
 @section("content")
     @if ($canCreate)
-        <x-primary-button class="mb-4" id="btn-tambah-unit">Add Unit</x-primary-button>
+        <x-primary-button class="mb-4" id="btn-tambah-unit">Tambah Unit</x-primary-button>
     @endif
     <div class="card">
         <div class="card-body">
@@ -257,7 +257,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
-                        <button type="submit" id="submit-edit" class="btn btn-primary">Update</button>
+                        <button type="submit" id="submit-edit" class="btn btn-primary">Simpan</button>
                     </div>
                 </form>
             </div>
@@ -318,7 +318,7 @@
                     { data: 'unit_type', name: 'unit_type' },
                     { data: 'manufacture', name: 'manufacture' },
                     { data: 'location', name: 'location' },
-                    { data: 'type_unit', name: 'type_unit' },
+                    { data: 'unit_type', name: 'unit_type' },
                     { data: 'production_year', name: 'production_year' },
                     { data: 'serial_number_unit', name: 'serial_number_unit' },
                     { data: 'serial_number_chassis', name: 'serial_number_chassis' },
