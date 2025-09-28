@@ -268,6 +268,7 @@
                 },
                 error: function (xhr) {
                     handleValidationErrors(xhr, $('#form-edit-lokasi'));
+                    console.log(xhr);
 
                     Swal.fire({
                         icon: 'error',
