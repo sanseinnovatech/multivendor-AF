@@ -94,10 +94,10 @@
                 </div>
             </li>
 
-            @if (PermissionHelper::hasPermission("data-checklist")->read)
+            @if (PermissionHelper::hasPermission("checklist")->read)
                 <li class="sidebar-item">
                     <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
-                        href="{{ route('data-checklist') }}" aria-expanded="false">
+                        href="{{ route('checklist.index') }}" aria-expanded="false">
                         <span><i class="ti ti-dashboard"></i></span>
                         <span class="hide-menu">Data Checklist</span>
                     </a>

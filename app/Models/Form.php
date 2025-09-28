@@ -8,4 +8,26 @@ use Illuminate\Database\Eloquent\Model;
 class Form extends Model
 {
     use HasFactory;
+
+    protected $table = "forms";
+
+    protected $fillable = ["type_unit_id", "site_id", "user_id", "title", "note"];
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class, "site_id");
+    }
+    public function typeUnit()
+    {
+        return $this->belongsTo(TypeUnit::class, "type_unit_id");
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class, "user_id");
+    }
+
+    public function sections()
+    {
+        return $this->hasMany(FormSection::class, "form_id");
+    }
 }

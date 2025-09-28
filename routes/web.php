@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\ActionController;
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\ChecklistController;
+use App\Http\Controllers\ChecklistItemController;
+use App\Http\Controllers\ChecklistSectionController;
 use App\Http\Controllers\CompanyProfilesController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\BankAccountController;
@@ -65,7 +68,9 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/status-checklist', StatusController::class);
         Route::resource('/actions', ActionController::class);
         route::resource('/unit-type', UnitTypeController::class);
-        route::resource('/data-checklist', UnitTypeController::class);
+        route::resource('/checklist', ChecklistController::class);
+        route::resource('/checklist-sections', ChecklistSectionController::class);
+        route::resource('/checklist-items', ChecklistItemController::class);
         Route::resource('/manufactures', ManufactureController::class);
         Route::resource('/units', UnitController::class);
     });

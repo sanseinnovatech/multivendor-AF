@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('forms', function (Blueprint $table) {
             $table->id();
             $table->foreignId('site_id')->constrained('sites')->onUpdate('restrict')->onDelete('restrict');
-            $table->foreignId('user_id')->constrained('sites')->onUpdate('restrict')->onDelete('restrict');
+            $table->foreignId('user_id')->constrained('users')->onUpdate('restrict')->onDelete('restrict');
             $table->string('title', 100);
             $table->text('catatan')->nullable();
             $table->string('jenis');

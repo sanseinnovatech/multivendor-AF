@@ -16,11 +16,11 @@ class StatusRepository implements StatusRepositoryInterface
 
     public function all()
     {
-        return $this->status->all();
+        return $this->status->orderBy("id", "desc")->get();
     }
     public function datatable()
     {
-        return $this->status->all();
+        return $this->status->orderBy("id", "desc");
     }
 
 

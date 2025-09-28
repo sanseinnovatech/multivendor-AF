@@ -31,7 +31,9 @@ class action extends Seeder
                 'manufactures' => 'Pabrikan',
                 'units' => 'Data Unit',
                 'unit-type' => 'Jenis Unit',
-                "checklist" => "Checklist"
+                "checklist" => "Checklist",
+                "checklist-sections" => "Checklist Section",
+                "checklist-items" => "Checklist Item",
             ],
         ];
 
