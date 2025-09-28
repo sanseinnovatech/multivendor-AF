@@ -82,6 +82,14 @@
                                 </a>
                             </li>
                         @endif
+                        @if (PermissionHelper::hasPermission('status-checklist')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-map-pin"></i></span>
+                                    <span class="hide-menu">Status Checklist</span>
+                                </a>
+                            </li>
+                        @endif
                     </ul>
                 </div>
             </li>

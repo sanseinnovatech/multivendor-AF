@@ -19,6 +19,7 @@ class action extends Seeder
                 'users' => 'Users',
                 'roles' => 'Roles',
                 'actions' => 'Actions',
+                'status-checklist' => 'Status Checklist',
             ],
             "Report" => [
                 'inspection' => 'Supervisi Report',

@@ -3,13 +3,12 @@ namespace App\Repositories;
 
 use App\Interfaces\TypeunitRepositoryInterface;
 use App\Models\Oil;
-use App\Models\UnitType;
+use App\Models\TypeUnit;
 class TypeunitRepository implements TypeunitRepositoryInterface
-
 {
     protected $model;
 
-    public function __construct(UnitType $unit_type)
+    public function __construct(TypeUnit $unit_type)
     {
         $this->model = $unit_type;
     }
