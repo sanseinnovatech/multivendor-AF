@@ -26,6 +26,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\SavingController;
 use App\Http\Controllers\SparepartTransController;
+use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SupplierAcctController;
 use App\Http\Controllers\UnitTypeController;
 use App\Http\Controllers\SupplierController;
@@ -61,6 +62,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/locations', LocationController::class);
         Route::resource("/users", UserController::class);
         Route::resource('/roles', RolesController::class);
+        Route::resource('/status-checklist', StatusController::class);
         Route::resource('/actions', ActionController::class);
         route::resource('/unit-type', UnitTypeController::class);
         Route::resource('/manufactures', ManufactureController::class);
