@@ -34,7 +34,7 @@
                         style="cursor: pointer">
                         <span class="fs-3">{{ auth()->user()->name }}</span>
                         <span class="fs-2">{{ auth()->user()->role->role }} -
-                            {{ auth()->user()->site->name }}</span>
+                            {{ auth()->user()->location->name ?? "-" }}</span>
                     </div>
                     <a class="nav-link nav-icon-hover" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown"
                         aria-expanded="false">

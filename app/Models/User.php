@@ -51,8 +51,8 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
-    public function site()
+    public function location()
     {
-        return $this->belongsTo(Site::class);
+        return $this->belongsTo(Location::class);
     }
 }
