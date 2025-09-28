@@ -63,6 +63,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('/roles', RolesController::class);
         Route::resource('/actions', ActionController::class);
         route::resource('/unit-type', UnitTypeController::class);
+        route::resource('/data-checklist', UnitTypeController::class);
         Route::resource('/manufactures', ManufactureController::class);
         Route::resource('/units', UnitController::class);
     });
