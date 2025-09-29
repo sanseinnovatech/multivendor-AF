@@ -146,7 +146,7 @@
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
-                        text: 'Lokasi berhasil ditambahkan',
+                        text: 'Pabrikan berhasil ditambahkan',
                         timer: 2000,
                         showConfirmButton: false
                     });
@@ -202,7 +202,7 @@
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil!',
-                        text: 'Lokasi berhasil diperbarui',
+                        text: 'Pabrikan berhasil diperbarui',
                         timer: 2000,
                         showConfirmButton: false
                     });
@@ -231,7 +231,7 @@
             let id = $(this).data('id');
 
             Swal.fire({
-                title: 'Yakin ingin menghapus lokasi ini?',
+                title: 'Yakin ingin menghapus Pabrikan ini?',
                 text: "Data tidak dapat dikembalikan setelah dihapus.",
                 icon: 'warning',
                 showCancelButton: true,
@@ -255,7 +255,7 @@
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Berhasil!',
-                                text: 'Lokasi berhasil dihapus',
+                                text: 'Pabrikans berhasil dihapus',
                                 timer: 2000,
                                 showConfirmButton: false
                             });

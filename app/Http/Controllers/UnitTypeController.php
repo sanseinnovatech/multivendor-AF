@@ -51,10 +51,18 @@ class UnitTypeController extends Controller
 
         try {
             $this->type_unit->create($validated);
-            return redirect()->back()->with('success', value: 'Data Tipe Unit berhasil ditambahkan!');
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Data Tipe Unit berhasil ditambahkan!'
+            ], 201);
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menambahkan Tipe Unit: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal menambahkan Tipe Unit: ' . $e->getMessage()
+            ], 500);
         }
+
     }
 
     /**

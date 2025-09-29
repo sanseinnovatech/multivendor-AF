@@ -60,7 +60,7 @@ class UnitController extends Controller
     {
         $validated = $request->validate([
             'unit_code' => 'required|string|max:50|unique:units,unit_code',
-            'unit_type_id' => 'required|exists:unit_types,id',
+            'unit_type_id' => 'required|exists:type_units,id',
             'manufacture_id' => 'required|exists:manufactures,id',
             'location_id' => 'required|exists:locations,id',
             'type_unit' => 'required|string|max:50',
@@ -70,6 +70,11 @@ class UnitController extends Controller
         ]);
 
         try {
+
+            $validated["type_id"] = $validated["unit_type_id"];
+            unset($validated["unit_type_id"]);
+            $validated["unit_type"] = $validated["type_unit"];
+            unset($validated["type_unit"]);
             $this->unitrepository->create($validated);
 
             return response()->json([
@@ -107,7 +112,7 @@ class UnitController extends Controller
     {
         $validated = $request->validate([
             'unit_code' => 'required|string|max:50|unique:units,unit_code,' . $id,
-            'unit_type_id' => 'required|exists:unit_types,id',
+            'unit_type_id' => 'required|exists:type_units,id',
             'manufacture_id' => 'required|exists:manufactures,id',
             'location_id' => 'required|exists:locations,id',
             'type_unit' => 'required|string|max:50',
@@ -117,6 +122,10 @@ class UnitController extends Controller
         ]);
 
         try {
+            $validated["type_id"] = $validated["unit_type_id"];
+            unset($validated["unit_type_id"]);
+            $validated["unit_type"] = $validated["type_unit"];
+            unset($validated["type_unit"]);
             $this->unitrepository->update($id, $validated);
 
             return response()->json([
@@ -170,10 +179,10 @@ class UnitController extends Controller
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm"
                               data-id="' . $row->id . '"
                               data-unit_code="' . $row->unit_code . '"
-                              data-unit_type_id="' . $row->unit_type_id . '"
+                              data-unit_type_id="' . $row->type_id . '"
                               data-manufacture_id="' . $row->manufacture_id . '"
                               data-location_id="' . $row->location_id . '"
-                              data-type_unit="' . $row->type_unit . '"
+                              data-type_unit="' . $row->unit_type . '"
                               data-production_year="' . $row->production_year . '"
                               data-serial_number_unit="' . $row->serial_number_unit . '"
                               data-serial_number_chassis="' . $row->serial_number_chassis . '"
