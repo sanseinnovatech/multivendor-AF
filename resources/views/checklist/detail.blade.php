@@ -42,6 +42,7 @@
                                     <tr>
                                         <th style="width: 50px">No</th>
                                         <th>Inspection Item</th>
+                                        <th>Status</th>
                                         <th style="width: 200px">Aksi</th>
                                     </tr>
                                 </thead>
@@ -51,23 +52,22 @@
                                         <tr>
                                             <td class="border-e">{{ $index + 1 }}</td>
                                             <td class="border-e">{{ $item->name }}</td>
+                                            <td class="border-e">{{ $item->status->pluck("name")->join(" | ") }}</td>
                                             <td>
                                                 @if (PermissionHelper::hasPermission('checklist-items')->update)
                                                     <button data-id="{{ $item->id }}" data-name="{{ $item->name }}"
-                                                        data-section_id="{{ $sect->id }}"
-                                                        class="editItems btn-sm btn btn-warning"><i
-                                                            class="fa fa-pencil"></i></button>
+                                                        data-section_id="{{ $sect->id }}" data-status="{{$item->status->pluck("id")}}"
+                                                        class="editItems btn-sm btn btn-warning"><i class="fa fa-pencil"></i></button>
                                                 @endif
                                                 @if (PermissionHelper::hasPermission('checklist-items')->delete)
                                                     <button data-form-info="item" data-id="{{ $item->id }}"
-                                                        class="delete btn-sm btn btn-danger"><i
-                                                            class="fa fa-trash"></i></button>
+                                                        class="delete btn-sm btn btn-danger"><i class="fa fa-trash"></i></button>
                                                 @endif
                                             </td>
                                         </tr>
                                     @endforeach
                                     <tr>
-                                        <td colspan="3">
+                                        <td colspan="4">
                                             <button class="addItems btn btn-primary w-100"
                                                 data-section_id="{{ $sect->id }}">Tambah item</button>
                                         </td>
@@ -132,10 +132,10 @@
 
 @push('extraJS')
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
 
             // handle add and edit modal section
-            $("#addSection").click(function() {
+            $("#addSection").click(function () {
                 $("#modalForm").modal("show");
                 $("#modalForm").find(".modal-title").text("Tambah Section")
                 $("#modalForm").find("form").attr("action", "/checklist-sections")
@@ -145,7 +145,7 @@
                 $("#modalForm").find("label").text("Nama section")
                 $("#modalForm").find("#section_status").html("");
             });
-            $(".editSection").click(function() {
+            $(".editSection").click(function () {
                 const id = $(this).data("id");
                 const name = $(this).data("name");
                 $("#modalForm").find(".modal-title").text("Ubah Section")
@@ -160,7 +160,7 @@
 
 
             // handle add and edit modal items
-            $(".addItems").click(function() {
+            $(".addItems").click(function () {
                 $("#modalForm").modal("show");
                 const section_id = $(this).data("section_id");
                 $("#modalForm").find("[name='form_section_id']").val(section_id)
@@ -172,9 +172,10 @@
                 $("#modalForm").find("label").text("Nama item")
                 $("#modalForm").find("#section_status").html($("#status_template").html());
             });
-            $(".editItems").click(function() {
+            $(".editItems").click(function () {
                 const id = $(this).data("id");
                 const name = $(this).data("name");
+                const statusId = $(this).data("status");
                 const section_id = $(this).data("section_id");
                 $("#modalForm").find(".modal-title").text("Ubah Item")
                 $("#modalForm").find("[name='name']").val(name)
@@ -184,13 +185,19 @@
                 $("#modalForm").find("[name='name']").attr("placeholder", "Masukkan nama item")
                 $("#modalForm").find("label").text("Nama item")
 
+                let status = $("#status_template").html();
+                statusId.forEach(s => {
+                    status = status.replace(`id="status_${s}"`, `id="status_${s}" checked`);
+                });
+                console.log(status);
+                $("#modalForm").find("#section_status").html(status);
                 $("#modalForm").modal("show");
             });
 
 
 
 
-            $("#form").submit(function(e) {
+            $("#form").submit(function (e) {
                 e.preventDefault();
                 const form = $(this)
                 const url = $(this).attr("action")
@@ -202,7 +209,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: form.serialize(),
-                    success: function(response) {
+                    success: function (response) {
                         $('#modalForm').modal('hide');
                         Swal.fire({
                             icon: 'success',
@@ -217,7 +224,7 @@
                         });
 
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         let message = xhr.responseJSON?.message ||
                             'Terjadi kesalahan saat update.';
                         Swal.fire({
@@ -233,7 +240,7 @@
 
 
             // Delete
-            $(document).on("click", ".delete", function() {
+            $(document).on("click", ".delete", function () {
                 var id = $(this).data("id");
                 var formInfo = $(this).data("form-info");
                 const url = formInfo == "section" ? "/checklist-sections/" + id : "/checklist-items/" + id
@@ -254,7 +261,7 @@
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
-                            success: function(res) {
+                            success: function (res) {
                                 Swal.fire({
                                     title: 'Terhapus!',
                                     text: res.message,
@@ -268,7 +275,7 @@
 
 
                             },
-                            error: function(xhr) {
+                            error: function (xhr) {
                                 Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                             }
                         });

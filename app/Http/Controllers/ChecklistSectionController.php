@@ -20,8 +20,7 @@ class ChecklistSectionController extends Controller
 
     public function __construct(
         StatusRepositoryInterface $StatusRepositoryInterface,
-    )
-    {
+    ) {
         $this->status = $StatusRepositoryInterface;
     }
 
@@ -44,16 +43,6 @@ class ChecklistSectionController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        $form = FormSection::find($id);
-        $canCreate = PermissionHelper::hasPermission("checklist-sections")->create;
-        $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
-        $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
-        $status = $this->status->all();
-        
-        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate"));
-    }
 
 
     public function update(Request $request, $id)

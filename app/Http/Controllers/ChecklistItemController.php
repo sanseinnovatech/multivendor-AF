@@ -16,8 +16,7 @@ class ChecklistItemController extends Controller
 
     public function __construct(
         StatusRepositoryInterface $StatusRepositoryInterface,
-    )
-    {
+    ) {
         $this->status = $StatusRepositoryInterface;
     }
 
@@ -34,16 +33,11 @@ class ChecklistItemController extends Controller
             "form_section_id" => $request->form_section_id,
         ]);
 
-        
+
         if ($request->has('status')) {
-            foreach ($request->status as $statusId) {
-                DB::table('form_item_statuses')->insert([
-                    'form_item_id' => $formItem->id,
-                    'status_id' => $statusId,
-                    'created_at' => now(),
-                ]);
-            }
+            $formItem->status()->sync($request->status);
         }
+
 
         return response()->json(['message' => 'Checklist item berhasil ditambahkan.']);
     }
@@ -51,16 +45,6 @@ class ChecklistItemController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        $form = FormItem::find($id);
-        $canCreate = PermissionHelper::hasPermission("checklist-sections")->create;
-        $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
-        $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
-        $status = $this->status->all();
-        
-        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate", "status"));
-    }
 
 
     public function update(Request $request, $id)
@@ -74,6 +58,12 @@ class ChecklistItemController extends Controller
             "name" => $request->name,
             "form_section_id" => $request->form_section_id,
         ]);
+
+
+
+        if ($request->has('status')) {
+            FormItem::findOrFail($id)->status()->sync($request->status);
+        }
 
         return response()->json(['message' => 'Checklist item berhasil diupdate.']);
     }
