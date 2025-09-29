@@ -17,11 +17,17 @@ class ChecklistController extends Controller
 {
     protected $form;
     protected $typeUnit;
-
-    public function __construct(FormRepositoryInterface $form, TypeunitRepositoryInterface $typeUnit)
+    protected $status;
+    
+    public function __construct(
+        FormRepositoryInterface $form, 
+        TypeunitRepositoryInterface $typeUnit,
+        StatusRepositoryInterface $StatusRepositoryInterface,
+        )
     {
         $this->form = $form;
         $this->typeUnit = $typeUnit;
+        $this->status = $StatusRepositoryInterface;
     }
 
     public function index()
@@ -72,7 +78,9 @@ class ChecklistController extends Controller
         $canCreate = PermissionHelper::hasPermission("checklist-sections")->create;
         $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
         $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
-        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate"));
+        $status = $this->status->all();
+        
+        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate", "status"));
     }
 
     /**
@@ -117,6 +125,12 @@ class ChecklistController extends Controller
     {
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn('title', function ($row) {
+                $url = route('checklist.show', $row->id);
+                return '<a href="' . $url . '" class="text-primary fw-semibold">'
+                        . e($row->title) .
+                    '</a>';
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
 
@@ -142,7 +156,7 @@ class ChecklistController extends Controller
             ->addColumn("type_unit", function ($qr) {
                 return $qr->typeUnit->name;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', 'title'])
             ->make(true);
     }
 }

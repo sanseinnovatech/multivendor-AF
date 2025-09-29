@@ -177,6 +177,7 @@ class UnitController extends Controller
                               data-production_year="' . $row->production_year . '"
                               data-serial_number_unit="' . $row->serial_number_unit . '"
                               data-serial_number_chassis="' . $row->serial_number_chassis . '"
+                              data-hours_meter="' . $row->hours_meter . '"
                               ><i class="fa fa-pencil"></i></a> ' : "";
                 $actionBtn .= $canDelete ? '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm" data-id="' . $row->id . '"><i class="fa fa-trash"></i></a>' : "";
                 $actionBtn .= "</div>";

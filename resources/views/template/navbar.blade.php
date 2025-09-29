@@ -16,7 +16,7 @@
             <li class="nav-item d-flex align-items-center">
                 <div class="text-white fw-bold">
                     <span class="d-none d-md-inline fs-5">
-                        PT. Pratama Mandiri Mulya
+                        DOCU
                     </span>
                     {{-- <span class="d-inline d-md-none  text-truncate"
                         style="max-width: 140px; display: inline-block;font-size: 80%">

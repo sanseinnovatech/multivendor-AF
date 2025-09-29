@@ -16,10 +16,13 @@ use Yajra\DataTables\Facades\DataTables;
 
 class ChecklistSectionController extends Controller
 {
+    private $status;
 
-
-    public function __construct()
+    public function __construct(
+        StatusRepositoryInterface $StatusRepositoryInterface,
+    )
     {
+        $this->status = $StatusRepositoryInterface;
     }
 
 
@@ -47,6 +50,8 @@ class ChecklistSectionController extends Controller
         $canCreate = PermissionHelper::hasPermission("checklist-sections")->create;
         $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
         $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
+        $status = $this->status->all();
+        
         return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate"));
     }
 

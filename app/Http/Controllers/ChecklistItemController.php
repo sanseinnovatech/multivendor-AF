@@ -6,13 +6,19 @@ namespace App\Http\Controllers;
 use App\Models\FormItem;
 use Illuminate\Http\Request;
 use PermissionHelper;
+use App\Interfaces\StatusRepositoryInterface;
+use Illuminate\Support\Facades\DB;
 
 class ChecklistItemController extends Controller
 {
 
+    private $status;
 
-    public function __construct()
+    public function __construct(
+        StatusRepositoryInterface $StatusRepositoryInterface,
+    )
     {
+        $this->status = $StatusRepositoryInterface;
     }
 
 
@@ -23,10 +29,21 @@ class ChecklistItemController extends Controller
             'form_section_id' => 'required',
         ]);
 
-        FormItem::create([
+        $formItem = FormItem::create([
             "name" => $request->name,
             "form_section_id" => $request->form_section_id,
         ]);
+
+        
+        if ($request->has('status')) {
+            foreach ($request->status as $statusId) {
+                DB::table('form_item_statuses')->insert([
+                    'form_item_id' => $formItem->id,
+                    'status_id' => $statusId,
+                    'created_at' => now(),
+                ]);
+            }
+        }
 
         return response()->json(['message' => 'Checklist item berhasil ditambahkan.']);
     }
@@ -40,7 +57,9 @@ class ChecklistItemController extends Controller
         $canCreate = PermissionHelper::hasPermission("checklist-sections")->create;
         $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
         $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
-        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate"));
+        $status = $this->status->all();
+        
+        return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate", "status"));
     }
 
 

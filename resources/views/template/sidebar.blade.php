@@ -5,9 +5,6 @@
     }
 </style> --}}
 
-
-
-
 <aside class="position-fixed bg-white topBar w-100 bg-light pt-4 px-4 shadow-lg" id="top-bar"
     style=";min-height: 70px;z-index:9;left:0;user-select: none;">
     <nav class="sidebar-nav scroll-sidebar " id="top-bar-content">
