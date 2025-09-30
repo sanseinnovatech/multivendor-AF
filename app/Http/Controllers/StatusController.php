@@ -22,7 +22,7 @@ class StatusController extends Controller
 
     public function index()
     {
-        $canCreate = PermissionHelper::hasPermission("status")->create;
+        $canCreate = PermissionHelper::hasPermission("status-checklist")->create;
         $option = request()->option;
         $status = $this->status->datatable();
         if (request()->ajax()) {
@@ -101,16 +101,18 @@ class StatusController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("status-checklist")->update;
+                $canDelete = PermissionHelper::hasPermission("status-checklist")->delete;
                 $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= request()->option == "active" ?
+                $actionBtn .= $canEdit && request()->option == "active" ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
                                 data-name="' . $row->name . '"
                                 class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
 
-                $actionBtn .= '<a href="javascript:void(0)"
+                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>';
+                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
 
                 $actionBtn .= "</div>";
                 return $actionBtn;

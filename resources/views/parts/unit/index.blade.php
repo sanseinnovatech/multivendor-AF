@@ -43,8 +43,7 @@
                                 name="unit_type_id" required>
                                 <option value="">-- Pilih Jenis Unit --</option>
                                 @foreach ($unittype as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('unit_type_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('unit_type_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -69,8 +68,7 @@
                                 id="add-manufacture-id" name="manufacture_id" required>
                                 <option value="">-- Pilih Pabrikan --</option>
                                 @foreach ($manufacture as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('manufacture_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('manufacture_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -85,8 +83,7 @@
                                 name="location_id" required>
                                 <option value="">-- Pilih Lokasi --</option>
                                 @foreach ($locations as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('location_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('location_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -141,8 +138,7 @@
                         <div class="mb-3">
                             <label for="add-hours-meter" class="form-label">Hours Metes</label>
                             <input type="text" class="form-control @error('hours_meter') is-invalid @enderror"
-                                id="add-hours-meter" name="hours_meter"
-                                value="{{ old('hours_meter') }}" required>
+                                id="add-hours-meter" name="hours_meter" value="{{ old('hours_meter') }}" required>
                             @error('hours_meter')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -187,8 +183,7 @@
                                 name="unit_type_id" required>
                                 <option value="">-- Pilih Jenis Unit --</option>
                                 @foreach ($unittype as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('unit_type_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('unit_type_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -203,8 +198,7 @@
                                 id="edit-manufacture-id" name="manufacture_id" required>
                                 <option value="">-- Pilih Pabrikan --</option>
                                 @foreach ($manufacture as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('manufacture_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('manufacture_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -219,8 +213,7 @@
                                 name="location_id" required>
                                 <option value="">-- Pilih Lokasi --</option>
                                 @foreach ($locations as $data)
-                                    <option value="{{ $data->id }}"
-                                        {{ old('location_id') == $data->id ? 'selected' : '' }}>
+                                    <option value="{{ $data->id }}" {{ old('location_id') == $data->id ? 'selected' : '' }}>
                                         {{ $data->name }}
                                     </option>
                                 @endforeach
@@ -263,8 +256,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="edit-serial-number-chassis" class="form-label">Serial Number Chasis</label>
-                            <input type="text"
-                                class="form-control @error('serial_number_chassis') is-invalid @enderror"
+                            <input type="text" class="form-control @error('serial_number_chassis') is-invalid @enderror"
                                 id="edit-serial-number-chassis" name="serial_number_chassis"
                                 value="{{ old('serial_number_chassis') }}" required>
                             @error('serial_number_chassis')
@@ -276,8 +268,7 @@
                         <div class="mb-3">
                             <label for="edit-hours-meter" class="form-label">Hours Metes</label>
                             <input type="text" class="form-control @error('hours_meter') is-invalid @enderror"
-                                id="edit-hours-meter" name="hours_meter"
-                                value="{{ old('hours_meter') }}" required>
+                                id="edit-hours-meter" name="hours_meter" value="{{ old('hours_meter') }}" required>
                             @error('hours_meter')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -317,12 +308,12 @@
             });
         @endif
 
-        @if ($errors->any())
-            const modal = new bootstrap.Modal(document.getElementById('modalTambahUnit'));
-            modal.show();
-        @endif
+            @if ($errors->any())
+                const modal = new bootstrap.Modal(document.getElementById('modalTambahUnit'));
+                modal.show();
+            @endif
 
-        $(function() {
+        $(function () {
             var table = $('.data-table').DataTable({
                 processing: true,
                 serverSide: true,
@@ -337,75 +328,34 @@
                     targets: 0
                 }],
                 columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-<<<<<<< Updated upstream
-                    { data: 'unit_code', name: 'unit_code' },
-                    { data: 'unit_type', name: 'unit_type' },
-                    { data: 'manufacture', name: 'manufacture' },
-                    { data: 'location', name: 'location' },
-                    { data: 'unit_type', name: 'unit_type' },
-                    { data: 'production_year', name: 'production_year' },
-                    { data: 'serial_number_unit', name: 'serial_number_unit' },
-                    { data: 'serial_number_chassis', name: 'serial_number_chassis' },
-                    { data: 'action', name: 'action', orderable: false, searchable: false },
-=======
-                    {
-                        data: 'unit_code',
-                        name: 'unit_code'
-                    },
-                    {
-                        data: 'unit_type',
-                        name: 'unit_type'
-                    },
-                    {
-                        data: 'manufacture',
-                        name: 'manufacture'
-                    },
-                    {
-                        data: 'location',
-                        name: 'location'
-                    },
-                    {
-                        data: 'unit_type',
-                        name: 'unit_type'
-                    },
-                    {
-                        data: 'production_year',
-                        name: 'production_year'
-                    },
-                    {
-                        data: 'serial_number_unit',
-                        name: 'serial_number_unit'
-                    },
-                    {
-                        data: 'serial_number_chassis',
-                        name: 'serial_number_chassis'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
->>>>>>> Stashed changes
+                    data: 'DT_RowIndex',
+                    name: 'DT_RowIndex',
+                    className: 'text-center',
+                    orderable: false,
+                    searchable: false
+                },
+                { data: 'unit_code', name: 'unit_code' },
+                { data: 'unit_type', name: 'unit_type' },
+                { data: 'manufacture', name: 'manufacture' },
+                { data: 'location', name: 'location' },
+                { data: 'unit_type', name: 'unit_type' },
+                { data: 'production_year', name: 'production_year' },
+                { data: 'serial_number_unit', name: 'serial_number_unit' },
+                { data: 'serial_number_chassis', name: 'serial_number_chassis' },
+                { data: 'action', name: 'action', orderable: false, searchable: false },
                 ]
             });
 
         });
 
-        $(document).ready(function() {
-            $('#btn-tambah-unit').on('click', function() {
+        $(document).ready(function () {
+            $('#btn-tambah-unit').on('click', function () {
                 $('#modalTambahunit').modal('show');
                 clearFormErrors('#form-tambah-unit');
             });
         });
 
-        $('#form-tambah-unit').on("submit", function(e) {
+        $('#form-tambah-unit').on("submit", function (e) {
             e.preventDefault();
 
             let formData = $(this).serialize();
@@ -414,7 +364,7 @@
                 url: "{{ route('units.store') }}",
                 type: "POST",
                 data: formData,
-                success: function(res) {
+                success: function (res) {
                     $('#modalTambahunit').modal('hide');
                     $('.data-table').DataTable().ajax.reload();
                     Swal.fire({
@@ -435,7 +385,7 @@
                     $('#add-manufacture-id').val('');
                     $('#add-hours-meter').val('');
                 },
-                error: function(xhr) {
+                error: function (xhr) {
                     clearFormErrors('#form-tambah-unit');
                     handleValidationErrors(xhr, $('#form-tambah-unit'));
                     console.log(xhr);
@@ -451,7 +401,7 @@
         let routeUpdateLocation = "{{ route('units.update', ':id') }}";
         let routeDeleteLocation = "{{ route('units.destroy', ':id') }}";
 
-        $(document).on('click', '.edit', function() {
+        $(document).on('click', '.edit', function () {
             let id = $(this).data('id');
             let unit_code = $(this).data('unit_code');
             let unit_type_id = $(this).data('unit_type_id');
@@ -483,7 +433,7 @@
             modal.show();
         });
 
-        $('#form-edit-unit').on("submit", function(e) {
+        $('#form-edit-unit').on("submit", function (e) {
             e.preventDefault();
 
             let formData = $(this).serialize();
@@ -494,7 +444,7 @@
                 url: updateUrl,
                 type: 'POST',
                 data: formData,
-                success: function(res) {
+                success: function (res) {
                     $('#modalEditunit').modal('hide');
                     $('.data-table').DataTable().ajax.reload();
                     Swal.fire({
@@ -505,7 +455,7 @@
                         showConfirmButton: false
                     });
                 },
-                error: function(xhr) {
+                error: function (xhr) {
                     clearFormErrors('#form-edit-unit');
                     handleValidationErrors(xhr, $('#form-edit-unit'));
 
@@ -519,7 +469,7 @@
         });
 
 
-        $(document).on('click', '.delete', function() {
+        $(document).on('click', '.delete', function () {
             let id = $(this).data('id');
 
             Swal.fire({
@@ -542,7 +492,7 @@
                             _method: 'DELETE',
                             _token: '{{ csrf_token() }}'
                         },
-                        success: function() {
+                        success: function () {
                             $('.data-table').DataTable().ajax.reload();
                             Swal.fire({
                                 icon: 'success',
@@ -552,7 +502,7 @@
                                 showConfirmButton: false
                             });
                         },
-                        error: function(xhr) {
+                        error: function (xhr) {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Gagal!',
