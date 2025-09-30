@@ -56,7 +56,7 @@ Route::middleware(['auth'])->group(function () {
         route::resource('/checklist-items', ChecklistItemController::class);
         
         // dailies
-        route::resource('/daily', DailyController::class);
+        route::resource('/daily-report', DailyController::class);
         
     });
 

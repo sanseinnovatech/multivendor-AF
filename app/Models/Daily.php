@@ -43,11 +43,21 @@ class Daily extends Model
         return $this->belongsTo(Shift::class, 'shift_id');
     }
 
+    public function location()
+    {
+        return $this->belongsTo(Location::class, 'location_id');
+    }
+
     /**
      * Jika daily punya banyak detail (misalnya daily_items)
      */
     public function detail()
     {
-        return $this->hasMany(DetailDaily::class, 'daily_id');
+        return $this->hasMany(DetailDaily::class, 'dailies_id');
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 }

@@ -20,13 +20,15 @@
             {{-- master data --}}
             @php
                 $hasMasterDataAccess =
+                    request()->routeIs('users.*') ||
+                    request()->routeIs('roles.*') ||
+                    request()->routeIs('actions.*') ||
+                    request()->routeIs('locations.*') ||
                     PermissionHelper::hasPermission('users')->read ||
                     PermissionHelper::hasPermission('roles')->read ||
                     PermissionHelper::hasPermission('actions')->read ||
                     PermissionHelper::hasPermission('locations')->read;
-
             @endphp
-
 
             <li class="dropdown sidebar-item">
                 <div class="dropdown">
@@ -37,7 +39,7 @@
                                 request()->routeIs('users.*') ||
                                 request()->routeIs('roles.*') ||
                                 request()->routeIs('actions.*') ||
-                                request()->routeIs('locations.*') || 
+                                request()->routeIs('locations.*') ||
                                 PermissionHelper::hasPermission('unit-type')->read ||
                                 PermissionHelper::hasPermission('units')->read ||
                                 PermissionHelper::hasPermission('manufactures')->read;
@@ -100,7 +102,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('status-checklist')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="ti ti-map-pin"></i></span>
                                     <span class="hide-menu">Status Checklist</span>
                                 </a>
@@ -127,7 +130,7 @@
                 </div>
             </li>
 
-            @if (PermissionHelper::hasPermission("checklist")->read)
+            @if (PermissionHelper::hasPermission('checklist')->read)
                 <li class="sidebar-item">
                     <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
                         href="{{ route('checklist.index') }}" aria-expanded="false">
@@ -136,6 +139,39 @@
                     </a>
                 </li>
             @endif
+
+            @php
+                $reportAccess = 
+                request()->routeIs('daily-report.*') ||
+                PermissionHelper::hasPermission('daily-report')->read;
+
+            @endphp
+
+            <li class="dropdown sidebar-item">
+                <div class="dropdown">
+                    @if ($reportAccess)
+                        @php
+                            $isReportActive = request()->routeIs('daily-report.*');
+                        @endphp
+
+                        <button
+                            class="btn btn-outline-primary border-0 dropdown-toggle {{ $isReportActive ? 'active' : '' }}"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Report
+                        </button>
+                    @endif
+                    <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
+                        @if (PermissionHelper::hasPermission('daily-report')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('daily-report.index') }}" aria-expanded="false">
+                                    <span><i class="fas fa-sticky-note"></i></span>
+                                    <span class="hide-menu">Laporan Checklist Harian</span>
+                                </a>
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+            </li>
 
 
         </ul>

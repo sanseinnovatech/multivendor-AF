@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Interfaces\DailyRepositoryInterface;
+use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
 use Illuminate\Http\Request;
 use PermissionHelper;
@@ -11,23 +13,33 @@ use Yajra\DataTables\Facades\DataTables;
 class DailyController extends Controller
 {
     protected $shift;
+    protected $location;
+    protected $daily;
 
-    public function __construct(ShiftRepositoryInterface $shift)
+    public function __construct(
+        ShiftRepositoryInterface $shift,
+        LocationRepositoryInterface $location,
+        DailyRepositoryInterface $daily
+        )
     {
         $this->shift = $shift;
+        $this->location = $location;
+        $this->daily = $daily;
     }
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $canCreate = PermissionHelper::hasPermission("daily")->create;
+        $canCreate = PermissionHelper::hasPermission("daily-report")->create;
         $option = request()->option;
         $shift = $this->shift->all();
+        $location = $this->location->all();
+        $daily = $this->daily->datatable();
         if (request()->ajax()) {
-            return $this->datatable($shift);
+            return $this->datatable($daily);
         }
-        return view('daily.index', compact('shift'));
+        return view('daily.index', compact('shift', 'location', 'canCreate'));
     }
 
     /**
@@ -82,6 +94,43 @@ class DailyController extends Controller
     {
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn("vehicle", function ($item) {
+                return $item->unit->unit_code .' - ' . $item->unit->unittype->name . ' - ' . $item->unit->serial_number_unit;
+            })
+            ->addColumn("Checklist", function ($item) {
+                return $item->form->title;
+            })
+            ->addColumn("user", function ($item) {
+                return $item->user->name;
+            })
+            ->addColumn("location", function ($item) {
+                return $item->location->name;
+            })
+            ->addColumn("shift", function ($item) {
+                return $item->shift->name;
+            })
+            ->addColumn("rusak_count", function ($item) {
+                // Hitung jumlah daily_items dengan status mengandung 'rusak'
+                $count =  $item->detail()
+                        ->whereHas('status', function ($q) {
+                            $q->where('name', 'like', '%rusak%');
+                        })
+                        ->count();
+                return  $count;
+            })
+            ->addColumn("status_checklist", function ($item) {
+                // Hitung jumlah daily_items dengan status mengandung 'rusak'
+                $count =  $item->detail()
+                        ->whereHas('status', function ($q) {
+                            $q->where('name', 'like', '%rusak%');
+                        })
+                        ->count();
+                if($count > 0){
+                    return  '<span class="badge bg-danger">Item Rusak</span>';
+                } else {
+                    return  '<span class="badge bg-primary">Tidak Ada Yang Rusak</span>';
+                }
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= request()->option == "active" ?
@@ -97,7 +146,7 @@ class DailyController extends Controller
                 $actionBtn .= "</div>";
                 return $actionBtn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', 'status_checklist'])
             ->make(true);
     }
 }
