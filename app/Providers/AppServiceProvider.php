@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Interfaces\ActionRepositoryInterface;
 use App\Interfaces\ActionRoleRepositoryInterface;
+use App\Interfaces\DailyRepositoryInterface;
 use App\Interfaces\FormRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
@@ -15,12 +16,15 @@ use Illuminate\Support\ServiceProvider;
 use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ManufactureRepositoryInterface;
 use App\Interfaces\RoleRepositoryInterface;
+use App\Interfaces\ShiftRepositoryInterface;
 use App\Interfaces\TypeunitRepositoryInterface;
 use App\Interfaces\UnitRepositoryInterface;
 use App\Repositories\ActionRepository;
+use App\Repositories\DailyRepository;
 use App\Repositories\LocationRepository;
 use App\Repositories\ManufactureRepository;
 use App\Repositories\RoleRepository;
+use App\Repositories\ShiftRepository;
 use App\Repositories\TypeunitRepository;
 use App\Repositories\UnitRepository;
 use Monolog\Formatter\FormatterInterface;
@@ -41,7 +45,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UnitRepositoryInterface::class, UnitRepository::class);
         $this->app->bind(ActionRoleRepositoryInterface::class, ActionRoleRepository::class);
         $this->app->bind(StatusRepositoryInterface::class, StatusRepository::class);
+        $this->app->bind(ShiftRepositoryInterface::class, ShiftRepository::class);
         $this->app->bind(FormRepositoryInterface::class, FormRepository::class);
+        $this->app->bind(DailyRepositoryInterface::class, DailyRepository::class);
 
         $this->loadHelpers();
     }

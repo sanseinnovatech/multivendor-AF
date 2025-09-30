@@ -37,7 +37,8 @@
                                 request()->routeIs('users.*') ||
                                 request()->routeIs('roles.*') ||
                                 request()->routeIs('actions.*') ||
-                                request()->routeIs('locations.*') || PermissionHelper::hasPermission('unit-type')->read ||
+                                request()->routeIs('locations.*') || 
+                                PermissionHelper::hasPermission('unit-type')->read ||
                                 PermissionHelper::hasPermission('units')->read ||
                                 PermissionHelper::hasPermission('manufactures')->read;
                         @endphp
@@ -81,14 +82,6 @@
                                 </a>
                             </li>
                         @endif
-                        @if (PermissionHelper::hasPermission('status-checklist')->read)
-                            <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
-                                    <span><i class="ti ti-map-pin"></i></span>
-                                    <span class="hide-menu">Status Checklist</span>
-                                </a>
-                            </li>
-                        @endif
                         @if (PermissionHelper::hasPermission('unit-type')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('unit-type.index') }}" aria-expanded="false">
@@ -102,6 +95,22 @@
                                 <a class="sidebar-link" href="{{ route('units.index') }}" aria-expanded="false">
                                     <span><i class="fa-solid fa-clipboard-list"></i></span>
                                     <span class="hide-menu">Unit List</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('status-checklist')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                    <span><i class="ti ti-map-pin"></i></span>
+                                    <span class="hide-menu">Status Checklist</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('shift')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('shift.index') }}" aria-expanded="false">
+                                    <i class="fas fa-clock"></i>
+                                    <span class="hide-menu">Shift</span>
                                 </a>
                             </li>
                         @endif

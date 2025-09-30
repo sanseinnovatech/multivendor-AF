@@ -4,11 +4,13 @@ use App\Http\Controllers\ActionController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ChecklistItemController;
 use App\Http\Controllers\ChecklistSectionController;
+use App\Http\Controllers\DailyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManufactureController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RolesController;
+use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\UnitTypeController;
 use App\Http\Controllers\UnitController;
@@ -42,13 +44,20 @@ Route::middleware(['auth'])->group(function () {
         Route::resource("/users", UserController::class);
         Route::resource('/roles', RolesController::class);
         Route::resource('/status-checklist', StatusController::class);
+        Route::resource('/shift', ShiftController::class);
         Route::resource('/actions', ActionController::class);
         route::resource('/unit-type', UnitTypeController::class);
+        Route::resource('/units', UnitController::class);
+        Route::resource('/manufactures', ManufactureController::class);
+        
+        // data check list
         route::resource('/checklist', ChecklistController::class);
         route::resource('/checklist-sections', ChecklistSectionController::class);
         route::resource('/checklist-items', ChecklistItemController::class);
-        Route::resource('/manufactures', ManufactureController::class);
-        Route::resource('/units', UnitController::class);
+        
+        // dailies
+        route::resource('/daily', DailyController::class);
+        
     });
 
     Route::prefix('api')->group(function () {

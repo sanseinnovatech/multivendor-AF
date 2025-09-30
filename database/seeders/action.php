@@ -20,6 +20,7 @@ class action extends Seeder
                 'roles' => 'Roles',
                 'actions' => 'Actions',
                 'status-checklist' => 'Status Checklist',
+                'shift' => 'Shift',
             ],
             "Report" => [
                 'inspection' => 'Supervisi Report',
