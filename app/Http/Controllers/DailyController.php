@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Interfaces\DailyRepositoryInterface;
 use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
+use App\Interfaces\StatusRepositoryInterface;
+use App\Models\Daily;
+use App\Models\DetailDaily;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -13,16 +16,19 @@ use Yajra\DataTables\Facades\DataTables;
 class DailyController extends Controller
 {
     protected $shift;
+    protected $status;
     protected $location;
     protected $daily;
 
     public function __construct(
         ShiftRepositoryInterface $shift,
+        StatusRepositoryInterface $status,
         LocationRepositoryInterface $location,
         DailyRepositoryInterface $daily
         )
     {
         $this->shift = $shift;
+        $this->status = $status;
         $this->location = $location;
         $this->daily = $daily;
     }
@@ -69,10 +75,15 @@ class DailyController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(string $id)
     {
-        //
+        $code_report = $id;
+        $daily = Daily::with('form.sections', 'form.sections.items', 'detail')->where('code_report', $code_report)->first();
+        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
+        $status = $this->status->all();
+        return view('daily.edit', compact('daily', 'status'));
     }
+
 
     /**
      * Update the specified resource in storage.
