@@ -26,7 +26,6 @@
         </div>
     </div>
 
-
     @include('checklist.modal.add')
     @include('checklist.modal.edit')
 @endsection
@@ -75,9 +74,7 @@
                     },
                     ]
                 });
-
             });
-
 
             $(" #modalTambah .type-unit").select2({
                 dropdownParent: $('#modalTambah'),
@@ -86,6 +83,7 @@
                 theme: "bootstrap",
                 placeholder: "Pilih tipe inspeksi"
             })
+
             $("#modalEdit .type-unit").select2({
                 dropdownParent: $('#modalEdit'),
                 width: '100%',
@@ -93,6 +91,7 @@
                 theme: "bootstrap",
                 placeholder: "Pilih tipe inspeksi"
             })
+
             // tambah
             $('#formTambah').on('submit', function (e) {
                 e.preventDefault();
@@ -186,6 +185,7 @@
                     }
                 });
             });
+            
             // delete
             $(document).on("click", ".delete", function () {
                 var id = $(this).data("id");

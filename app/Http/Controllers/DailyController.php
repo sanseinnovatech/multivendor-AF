@@ -7,8 +7,10 @@ use App\Interfaces\DailyRepositoryInterface;
 use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
+use App\Interfaces\UnitRepositoryInterface;
 use App\Models\Daily;
 use App\Models\DetailDaily;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -16,6 +18,7 @@ use Yajra\DataTables\Facades\DataTables;
 class DailyController extends Controller
 {
     protected $shift;
+    protected $unit;
     protected $status;
     protected $location;
     protected $daily;
@@ -23,11 +26,13 @@ class DailyController extends Controller
     public function __construct(
         ShiftRepositoryInterface $shift,
         StatusRepositoryInterface $status,
+        UnitRepositoryInterface $unit,
         LocationRepositoryInterface $location,
         DailyRepositoryInterface $daily
         )
     {
         $this->shift = $shift;
+        $this->unit = $unit;
         $this->status = $status;
         $this->location = $location;
         $this->daily = $daily;
@@ -41,11 +46,12 @@ class DailyController extends Controller
         $option = request()->option;
         $shift = $this->shift->all();
         $location = $this->location->all();
+        $unit = $this->unit->all();
         $daily = $this->daily->datatable();
         if (request()->ajax()) {
             return $this->datatable($daily);
         }
-        return view('daily.index', compact('shift', 'location', 'canCreate'));
+        return view('daily.index', compact('shift', 'unit', 'location', 'canCreate'));
     }
 
     /**
@@ -61,7 +67,45 @@ class DailyController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'shift_id' => 'required',
+            'unit_id' => 'required',
+            'form_id' => 'required',
+        ]);
+        try {
+            $unit = $this->unit->find($request->unit_id);
+            $location = $this->location->find(auth()->user()->location_id);
+            $shift = $this->shift->find($request->shift_id);
+    
+            $code_report = 'do_' . now()->format('Ymd') . '_' . 
+                            $location->name . '_' . 
+                            $unit->code_unit . '_' . 
+                            $shift->name . '_' . 
+                            auth()->user()->name;
+    
+            $daily = $this->daily->create([
+                "form_id" => $request->form_id,
+                "user_id" => auth()->user()->id,
+                "shift_id" => $request->shift_id,
+                "location_id" => auth()->user()->location_id,
+                "unit_id" => $request->unit_id,
+                "code_report" => $code_report,
+                "date" => now(),
+                "status_daily" => 'pending',
+                "created_at" => now()
+            ]);
+            return response()->json([
+                'status' => 1,
+                'message' => 'Data daily berhasil ditambahkan.',
+                'redirect' => route('daily-report.edit', ['daily_report' => $daily->id])
+            ]); 
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 2,
+                'message' => 'Data daily gagal ditambahkan.  ' . $th->getMessage()  
+            ]);
+        }
+
     }
 
     /**
@@ -75,10 +119,9 @@ class DailyController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit($id)
     {
-        $code_report = $id;
-        $daily = Daily::with('form.sections', 'form.sections.items', 'detail')->where('code_report', $code_report)->first();
+        $daily = Daily::with('form.sections', 'form.sections.items', 'detail')->where('id', $id)->first();
         $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
         $status = $this->status->all();
         return view('daily.edit', compact('daily', 'status'));

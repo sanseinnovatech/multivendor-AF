@@ -14,6 +14,8 @@ class Daily extends Model
         'form_id',
         'user_id',
         'shift_id',
+        'location_id',
+        'unit_id',
         'code_report',
         'date',
         'status_daily',

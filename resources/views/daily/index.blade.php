@@ -4,7 +4,7 @@
 {{-- modal --}}
 @section('content')
     @if ($canCreate)
-        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah Shift</x-primary-button>
+        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah Data</x-primary-button>
     @endif
 
     <div class="card">

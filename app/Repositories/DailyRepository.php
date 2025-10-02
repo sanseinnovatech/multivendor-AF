@@ -23,7 +23,6 @@ class DailyRepository implements DailyRepositoryInterface
         return $this->daily->with(["form", ])->orderBy("id", "desc");
     }
 
-
     public function find($id)
     {
         return $this->daily->findOrFail($id);

@@ -61,9 +61,10 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::prefix('api')->group(function () {
-        Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name(name: 'roles.akses');
+        Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');
     });
 });
+Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
 
 
 require __DIR__ . '/auth.php';
