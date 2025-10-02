@@ -29,8 +29,7 @@ class DailyController extends Controller
         UnitRepositoryInterface $unit,
         LocationRepositoryInterface $location,
         DailyRepositoryInterface $daily
-        )
-    {
+    ) {
         $this->shift = $shift;
         $this->unit = $unit;
         $this->status = $status;
@@ -76,13 +75,13 @@ class DailyController extends Controller
             $unit = $this->unit->find($request->unit_id);
             $location = $this->location->find(auth()->user()->location_id);
             $shift = $this->shift->find($request->shift_id);
-    
-            $code_report = 'do_' . now()->format('Ymd') . '_' . 
-                            $location->name . '_' . 
-                            $unit->code_unit . '_' . 
-                            $shift->name . '_' . 
-                            auth()->user()->name;
-    
+
+            $code_report = 'do_' . now()->format('Ymd') . '_' .
+                $location->name . '_' .
+                $unit->code_unit . '_' .
+                $shift->name . '_' .
+                auth()->user()->name;
+
             $daily = $this->daily->create([
                 "form_id" => $request->form_id,
                 "user_id" => auth()->user()->id,
@@ -98,11 +97,11 @@ class DailyController extends Controller
                 'status' => 1,
                 'message' => 'Data daily berhasil ditambahkan.',
                 'redirect' => route('daily-report.edit', ['daily_report' => $daily->id])
-            ]); 
+            ]);
         } catch (\Throwable $th) {
             return response()->json([
                 'status' => 2,
-                'message' => 'Data daily gagal ditambahkan.  ' . $th->getMessage()  
+                'message' => 'Data daily gagal ditambahkan.  ' . $th->getMessage()
             ]);
         }
 
@@ -133,7 +132,28 @@ class DailyController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $formsItemsId = request()->forms_items_id;
+        $unit = $this->daily->find($id);
+        foreach ($formsItemsId as $index => $fi) {
+            for ($i = 0; $i < count($fi); $i++) {
+                DetailDaily::create(
+                    [
+                        "dailies_id" => $id,
+                        "form_item_id" => $fi[$i],
+                        "status_id" => request()->status[$index][$i],
+                        "note" => request()->catatan[$index][$i],
+                        "unit_id" => $unit->unit_id
+                    ]
+                );
+            }
+        }
+
+        $unit->update([
+            "status_daily" => "completed"
+        ]);
+
+        return response()->json("UDAH");
+
     }
 
     /**
@@ -149,7 +169,7 @@ class DailyController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn("vehicle", function ($item) {
-                return $item->unit->unit_code .' - ' . $item->unit->unittype->name . ' - ' . $item->unit->serial_number_unit;
+                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name . ' - ' . $item->unit->serial_number_unit;
             })
             ->addColumn("Checklist", function ($item) {
                 return $item->form->title;
@@ -165,24 +185,24 @@ class DailyController extends Controller
             })
             ->addColumn("rusak_count", function ($item) {
                 // Hitung jumlah daily_items dengan status mengandung 'rusak'
-                $count =  $item->detail()
-                        ->whereHas('status', function ($q) {
-                            $q->where('name', 'like', '%rusak%');
-                        })
-                        ->count();
-                return  $count;
+                $count = $item->detail()
+                    ->whereHas('status', function ($q) {
+                    $q->where('name', 'like', '%rusak%');
+                })
+                    ->count();
+                return $count;
             })
             ->addColumn("status_checklist", function ($item) {
                 // Hitung jumlah daily_items dengan status mengandung 'rusak'
-                $count =  $item->detail()
-                        ->whereHas('status', function ($q) {
-                            $q->where('name', 'like', '%rusak%');
-                        })
-                        ->count();
-                if($count > 0){
-                    return  '<span class="badge bg-danger">Item Rusak</span>';
+                $count = $item->detail()
+                    ->whereHas('status', function ($q) {
+                    $q->where('name', 'like', '%rusak%');
+                })
+                    ->count();
+                if ($count > 0) {
+                    return '<span class="badge bg-danger">Item Rusak</span>';
                 } else {
-                    return  '<span class="badge bg-primary">Tidak Ada Yang Rusak</span>';
+                    return '<span class="badge bg-primary">Tidak Ada Yang Rusak</span>';
                 }
             })
             ->addColumn('action', function ($row) {
