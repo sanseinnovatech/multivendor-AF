@@ -18,7 +18,7 @@ class AdminUserSeeder extends Seeder
             'username' => 'admin',
             'email' => 'admin@pmmsite.id',
             'email_verified_at' => now(),
-            'password' => Hash::make('1'),
+            'password' => Hash::make('asdasd123'),
             'location_id' => 1,
             'role_id' => 1,
             'remember_token' => null,

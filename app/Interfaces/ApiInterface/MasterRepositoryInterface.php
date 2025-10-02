@@ -1,0 +1,9 @@
+<?php
+
+namespace App\Interfaces\ApiInterface;
+
+interface MasterRepositoryInterface
+{
+    public function getAllUser();
+    public function getAllUnit();
+}

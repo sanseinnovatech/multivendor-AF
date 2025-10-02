@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MasterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +16,25 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Auth Api Route
+
+Route::post('/login', [AuthController::class, 'Login']);
+
+Route::group(['middleware' => 'auth:sanctum'], function(){
+
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/all-user', [MasterController::class, 'getAllUser']);
+
+    Route::get('/all-unit', [MasterController::class, 'getAllUnit']);
 });
+
+
+
+Route::middleware('auth:sanctum')->get('/check-token', function (Request $request) {
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Token valid'
+    ]);
+});
+
