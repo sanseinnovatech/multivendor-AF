@@ -293,7 +293,7 @@
                         Swal.fire({
                             icon: 'error',
                             title: 'Gagal!',
-                            text: "Terjadi kesalahan pada server"
+                            text: "Folder atau file tidak ada"
                         });
                     }
                 });
