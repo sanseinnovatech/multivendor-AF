@@ -283,7 +283,6 @@
 
                         Swal.close();
 
-                        // coba parse json error langsung (kalau bukan blob)
                         // let message = 'Terjadi kesalahan saat membuat file ZIP.';
                         let message = xhr;
                         try {
