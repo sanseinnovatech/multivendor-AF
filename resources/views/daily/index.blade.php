@@ -7,6 +7,61 @@
         <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah Data</x-primary-button>
     @endif
 
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+            <h6 class="mb-0 fw-bold">Filter Data</h6>
+        </div>
+
+        <div class="card-body">
+            <form id="filterForm" class="row g-3 align-items-end">
+                {{-- Sites --}}
+                <div class="col-md-4">
+                    <label for="location_id" class="form-label">Sites</label>
+                    <select name="location_id" id="location_id" class="form-select">
+                        <option value="all">- Pilih -</option>
+                        @foreach ($location as $site)
+                            <option value="{{ $site->id }}">{{ $site->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Shift --}}
+                <div class="col-md-4">
+                    <label for="shift_id" class="form-label">Shift</label>
+                    <select name="shift_id" id="shift_id" class="form-select">
+                        <option value="all">- Pilih -</option>
+                        @foreach ($shift as $item)
+                            <option value="{{ $item->id }}">{{ $item->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Tanggal --}}
+                <div class="col-md-4">
+                    <label for="tanggal" class="form-label">Tanggal</label>
+                    <input type="date" id="tanggal" name="tanggal" class="form-control"
+                        value="{{ now()->format('Y-m-d') }}" autocomplete="off">
+                </div>
+
+                {{-- Tombol --}}
+                <div class="col-12 d-flex gap-2 mt-3">
+                    <button type="button" id="btnFilter" class="btn btn-primary">
+                        <i class="fa fa-search me-1"></i> Cari
+                    </button>
+
+                    <button type="button" id="btnCetak" class="btn btn-info text-white">
+                        <i class="fa fa-print me-1"></i> Cetak PDF
+                    </button>
+
+                    <button type="reset" id="btnReset" class="btn btn-light border">
+                        <i class="fa fa-undo me-1"></i> Reset
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
     <div class="card">
         <div class="card-body">
             <table id="activeTable" class="table table-striped data-table">
@@ -36,6 +91,25 @@
     @include('daily.modal.edit')
 @endsection
 @push('extraJS')
+    <script>
+        @if (session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: "{{ session('success') }}",
+                timer: 2000,
+                showConfirmButton: false
+            });
+        @endif
+
+        @if (session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: "{{ session('error') }}",
+            });
+        @endif
+    </script>
     <script type="text/javascript">
         $(document).ready(function() {
             $(function() {
@@ -46,7 +120,19 @@
                         url: "{{ route('daily-report.index') }}",
                         data: function(d) {
                             d.option = "active";
+                            // if ($('#location_id').val() !== 'all') {
+                            //     d.location_id = $('#location_id').val();
+                            // }
+                            // if ($('#shift_id').val() !== 'all') {
+                            //     d.shift_id = $('#shift_id').val();
+                            // }
+                            // if ($('#tanggal').val() !== 'all') {
+                            //     d.tanggal = $('#tanggal').val();
+                            // }
                         },
+                        error: function(e) {
+                            console.log(e);
+                        }
                     },
                     columnDefs: [{
                             width: "50px",
@@ -109,6 +195,103 @@
                 });
 
             });
+
+            $('#btnCetak').on('click', function(e) {
+                e.preventDefault();
+
+                let site_id = $('#location_id').val();
+                let shift_id = $('#shift_id').val();
+                let tanggal = $('#tanggal').val();
+
+                if (!site_id || !shift_id) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Silakan pilih Sites dan Shift terlebih dahulu!',
+                        confirmButtonColor: '#3085d6'
+                    });
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Sedang menyiapkan file...',
+                    text: 'Mohon tunggu sebentar',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                $.ajax({
+                    url: "{{ route('daily-report.downloadAll') }}",
+                    type: 'POST',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        site_id: site_id,
+                        shift_id: shift_id,
+                        tanggal: tanggal
+                    },
+                    xhrFields: {
+                        responseType: 'blob' // supaya bisa handle file zip
+                    },
+                    success: function(data, status, xhr) {
+                        Swal.close();
+
+                        // 🧠 Cek apakah responsenya JSON error (bukan file)
+                        const contentType = xhr.getResponseHeader('Content-Type');
+
+                        if (contentType && contentType.indexOf('application/json') !== -1) {
+                            // Konversi blob ke JSON
+                            const reader = new FileReader();
+                            reader.onload = function() {
+                                const json = JSON.parse(reader.result);
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Gagal!',
+                                    text: json.error ||
+                                        'Terjadi kesalahan tidak diketahui.'
+                                });
+                            };
+                            reader.readAsText(data);
+                            return;
+                        }
+
+                        // ✅ Kalau bukan JSON (berarti zip)
+                        const blob = new Blob([data], {
+                            type: 'application/zip'
+                        });
+                        const link = document.createElement('a');
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = `Laporan_PDF_${tanggal}.zip`;
+                        link.click();
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil!',
+                            text: 'File ZIP berhasil didownload.',
+                            confirmButtonColor: '#3085d6'
+                        });
+                    },
+                    error: function(xhr) {
+                        Swal.close();
+
+                        // coba parse json error langsung (kalau bukan blob)
+                        // let message = 'Terjadi kesalahan saat membuat file ZIP.';
+                        let message = xhr;
+                        try {
+                            const json = JSON.parse(xhr.responseText);
+                            if (json.error) message = json.error;
+                        } catch (e) {}
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal!',
+                            text: message
+                        });
+                    }
+                });
+            });
+
 
             // tambah
             $('#formTambah').on('submit', function(e) {
@@ -259,6 +442,9 @@
                         });
                     }
                 });
+            });
+            $('#btnFilter').on('click', function() {
+                table.ajax.reload();
             });
         })
     </script>

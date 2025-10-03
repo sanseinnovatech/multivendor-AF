@@ -16,6 +16,8 @@ use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use ZipArchive;
 
 class DailyController extends Controller
 {
@@ -48,7 +50,13 @@ class DailyController extends Controller
         $shift = $this->shift->all();
         $location = $this->location->all();
         $unit = $this->unit->all();
-        $daily = $this->daily->datatable();
+
+        $sitesId = request()->location_id;
+        $shiftId = request()->shift_id;
+        $date = request()->tanggal;
+
+        
+        $daily = $this->daily->datatable($sitesId, $shiftId, $date);
         if (request()->ajax()) {
             return $this->datatable($daily);
         }
@@ -136,6 +144,70 @@ class DailyController extends Controller
         }
     }
 
+    public function downloadAll(Request $request)
+    {
+        try {
+            $siteId = $request->site_id;
+            $shiftId = $request->shift_id;
+            $tanggal = $request->tanggal ?? date('Y-m-d');
+
+            // Validasi awal
+            if (!$siteId || !$shiftId) {
+                return response()->json([
+                    'error' => 'Parameter site dan shift wajib diisi!'
+                ], 400);
+            }
+
+            // Folder public tempat PDF disimpan
+            $folderPath = public_path("pdf/{$siteId}/{$shiftId}/{$tanggal}");
+
+            if (!File::exists($folderPath)) {
+                return response()->json([
+                    'error' => 'Folder tidak ditemukan di public.'
+                ], 404);
+            }
+
+            // Ambil semua file PDF
+            $files = File::files($folderPath);
+
+            if (empty($files)) {
+                return response()->json([
+                    'error' => 'Tidak ada file PDF ditemukan di folder tersebut.'
+                ], 404);
+            }
+
+            // Nama file zip
+            $zipFileName = "Laporan_PDF_{$tanggal}.zip";
+            $zipPath = storage_path("app/public/{$zipFileName}");
+
+            // Hapus zip lama jika ada
+            if (File::exists($zipPath)) {
+                File::delete($zipPath);
+            }
+
+            // Buat zip baru
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
+                foreach ($files as $file) {
+                    $zip->addFile($file->getPathname(), $file->getFilename());
+                }
+                $zip->close();
+            } else {
+                return response()->json([
+                    'error' => 'Gagal membuat file ZIP.'
+                ], 500);
+            }
+
+            // Return file zip sebagai download
+            return response()->download($zipPath)->deleteFileAfterSend(true);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'error' => 'Terjadi kesalahan: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
     /**
      * Show the form for editing the specified resource.
      */
@@ -200,7 +272,7 @@ class DailyController extends Controller
             "status_daily" => "completed"
         ]);
 
-        return redirect()->route('daily-report.index');
+        return redirect()->route('daily-report.index')->with('success', 'Daily Checklist Tersimpan');;
 
     }
 
