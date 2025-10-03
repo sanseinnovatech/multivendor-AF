@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 
 class DailyController extends Controller
 {
@@ -78,7 +80,7 @@ class DailyController extends Controller
 
             $code_report = 'do_' . now()->format('Ymd') . '_' .
                 $location->name . '_' .
-                $unit->code_unit . '_' .
+                $unit->unit_code . '_' .
                 $shift->name . '_' .
                 auth()->user()->name;
 
@@ -93,6 +95,7 @@ class DailyController extends Controller
                 "status_daily" => 'pending',
                 "created_at" => now()
             ]);
+            
             return response()->json([
                 'status' => 1,
                 'message' => 'Data daily berhasil ditambahkan.',
@@ -112,7 +115,25 @@ class DailyController extends Controller
      */
     public function show($id)
     {
-        //
+        try {
+            $daily = $this->daily->find($id);
+
+            $year = \Carbon\Carbon::parse($daily->date)->format('Y');
+            $month = \Carbon\Carbon::parse($daily->date)->format('m');
+            $locationName = str_replace(' ', '_', $daily->location->name);
+            $fileName = "{$daily->code_report}.pdf";
+
+            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$fileName}");
+
+            if (!File::exists($filePath)) {
+                return back()->with('error', 'File PDF tidak ditemukan di folder public.');
+            }
+
+            return response()->download($filePath);
+
+        } catch (\Throwable $th) {
+            return back()->with('error', 'Gagal download PDF: ' . $th->getMessage());
+        }
     }
 
     /**
@@ -133,7 +154,11 @@ class DailyController extends Controller
     public function update(Request $request, $id)
     {
         $formsItemsId = request()->forms_items_id;
-        $unit = $this->daily->find($id);
+        $daily = $this->daily->find($id);
+        $location = $this->location->find($daily->location_id);
+        $shift = $this->shift->find($daily->shift_id);
+        $unit = $this->unit->find($daily->unit_id);
+        
         foreach ($formsItemsId as $index => $fi) {
             for ($i = 0; $i < count($fi); $i++) {
                 DetailDaily::create(
@@ -142,17 +167,40 @@ class DailyController extends Controller
                         "form_item_id" => $fi[$i],
                         "status_id" => request()->status[$index][$i],
                         "note" => request()->catatan[$index][$i],
-                        "unit_id" => $unit->unit_id
+                        "unit_id" => $daily->unit_id
                     ]
                 );
             }
         }
+        $year = now()->format('Y');
+        $month = now()->format('m');
+        $locationName = str_replace(' ', '_', $location->name); 
 
-        $unit->update([
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}");
+
+        if (!File::exists($folderPath)) {
+            File::makeDirectory($folderPath, 0777, true, true);
+        }
+
+        $fileName = "{$daily->code_report}.pdf";
+        $filePath = "{$folderPath}/{$fileName}";
+
+        $pdf = Pdf::loadView('checklist.pdf.index', [
+            'daily' => $daily,
+            'unit' => $unit,
+            'location' => $location,
+            'shift' => $shift,
+            'user' => auth()->user(),
+        ]);
+
+        $pdf->save($filePath);
+
+
+        $daily->update([
             "status_daily" => "completed"
         ]);
 
-        return response()->json("UDAH");
+        return redirect()->route('daily-report.index');
 
     }
 
@@ -207,6 +255,10 @@ class DailyController extends Controller
             })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
+                $actionBtn .= '<a href="javascript:void(0)"
+                        data-id="' . $row->id . '"
+                        class="pdf btn btn-info btn-sm"><i class="fa fa-print"></i></a>';
+                                
                 $actionBtn .= request()->option == "active" ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
