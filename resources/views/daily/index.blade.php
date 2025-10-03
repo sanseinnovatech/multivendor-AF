@@ -13,8 +13,8 @@
                 <thead>
                     <tr>
                         <th id="no">No</th>
-                        <th>Report</th>
-                        <th>Vehicle</th>
+                        <th>Code Report</th>
+                        <th>Unit</th>
                         <th>Cheklist</th>
                         <th>Tanggal</th>
                         <th>Site</th>
@@ -77,12 +77,12 @@
                             name: 'date'
                         },
                         {
-                            data: 'user',
-                            name: 'user'
-                        },
-                        {
                             data: 'location',
                             name: 'location'
+                        },
+                        {
+                            data: 'user',
+                            name: 'user'
                         },
                         {
                             data: 'shift',
@@ -165,6 +165,19 @@
                 $('#edit-id').val(id);
                 $('#edit-name').val(name);
                 $('#modalEdit').modal('show');
+            });
+
+            $(document).on('click', '.pdf', function() {
+                const id = $(this).data('id');
+                const url = `/daily-report/${id}`;
+                window.location.href = url;
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Berhasil Download PDF',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
             });
 
             // Handle form submit edit
