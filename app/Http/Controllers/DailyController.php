@@ -248,7 +248,7 @@ class DailyController extends Controller
         $month = now()->format('m');
         $locationName = str_replace(' ', '_', $location->name); 
 
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}");
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
 
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);

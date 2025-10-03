@@ -237,7 +237,6 @@
                     success: function (data, status, xhr) {
                         Swal.close();
 
-                        // 🧠 Cek apakah responsenya JSON error (bukan file)
                         const contentType = xhr.getResponseHeader('Content-Type');
 
                         if (contentType && contentType.indexOf('application/json') !== -1) {
@@ -256,7 +255,6 @@
                             return;
                         }
 
-                        // ✅ Kalau bukan JSON (berarti zip)
                         const blob = new Blob([data], {
                             type: 'application/zip'
                         });
@@ -276,7 +274,6 @@
 
                         Swal.close();
 
-                        // coba parse json error langsung (kalau bukan blob)
                         // let message = 'Terjadi kesalahan saat membuat file ZIP.';
                         let message = xhr;
                         try {
