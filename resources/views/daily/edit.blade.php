@@ -71,7 +71,7 @@
                                                             $isChecked = optional($currentDailyItem)->status == $stTd->name;
                                                         @endphp
                                                         <td class="text-center">
-                                                            <input type="radio" class="btn-check"
+                                                            <input required type="radio" class="btn-check"
                                                                 name="status[{{ $index }}][{{ $key }}]"
                                                                 id="status-{{ $index }}-{{ $key }}-{{ $statusKey }}" value="{{ $stTd->id }}"
                                                                 {{ $isChecked ? 'checked' : '' }}>
