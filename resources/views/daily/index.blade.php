@@ -301,50 +301,50 @@
 
 
             // tambah
-            $('#formTambah').on('submit', function (e) {
-                e.preventDefault();
-                const form = $(this);
-                const name = $('#name').val();
-                if (!name) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'shift wajib diisi.'
-                    });
-                    return;
-                }
+            // $('#formTambah').on('submit', function (e) {
+            //     e.preventDefault();
+            //     const form = $(this);
+            //     const name = $('#name').val();
+            //     if (!name) {
+            //         Swal.fire({
+            //             icon: 'warning',
+            //             title: 'Validasi Gagal',
+            //             text: 'shift wajib diisi.'
+            //         });
+            //         return;
+            //     }
 
-                $.ajax({
-                    url: '{{ route('daily-report.store') }}',
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function (response) {
-                        $('#modalTambah').modal('hide');
-                        form.trigger("reset");
+            //     $.ajax({
+            //         url: '{{ route('daily-report.store') }}',
+            //         method: 'POST',
+            //         headers: {
+            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            //         },
+            //         data: form.serialize(),
+            //         success: function (response) {
+            //             $('#modalTambah').modal('hide');
+            //             form.trigger("reset");
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+            //             Swal.fire({
+            //                 icon: 'success',
+            //                 title: 'Berhasil!',
+            //                 text: response.message,
+            //                 timer: 2000,
+            //                 showConfirmButton: false
+            //             });
 
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function (xhr) {
-                        let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Menyimpan',
-                            text: message
-                        });
-                    }
-                });
-            });
+            //             $('.data-table').DataTable().ajax.reload();
+            //         },
+            //         error: function (xhr) {
+            //             let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
+            //             Swal.fire({
+            //                 icon: 'error',
+            //                 title: 'Gagal Menyimpan',
+            //                 text: message
+            //             });
+            //         }
+            //     });
+            // });
 
             // edit
             $(document).on('click', '.edit', function () {
