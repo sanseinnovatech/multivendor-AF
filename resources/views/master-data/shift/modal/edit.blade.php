@@ -10,7 +10,7 @@
                     <input type="hidden" id="edit-id" name="id">
                     <div class="mb-3">
                         <label for="edit-role" class="form-label">Shift</label>
-                        <input type="text" name="name" id="edit-name" class="form-control"
+                        <input type="number" name="name" id="edit-name" class="form-control"
                             placeholder="Masukkan Shift">
                     </div>
                 </div>

@@ -20,9 +20,8 @@ class DailyRepository implements DailyRepositoryInterface
     
     public function datatable()
     {
-        return $this->daily->orderBy("id", "desc");
+        return $this->daily->with(["form", ])->orderBy("id", "desc");
     }
-
 
     public function find($id)
     {

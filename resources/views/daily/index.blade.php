@@ -4,7 +4,7 @@
 {{-- modal --}}
 @section('content')
     @if ($canCreate)
-        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah Shift</x-primary-button>
+        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah Data</x-primary-button>
     @endif
 
     <div class="card">
@@ -17,6 +17,7 @@
                         <th>Vehicle</th>
                         <th>Cheklist</th>
                         <th>Tanggal</th>
+                        <th>Site</th>
                         <th>User</th>
                         <th>Shift</th>
                         <th>Status Checklist</th>
@@ -42,7 +43,7 @@
                     processing: true,
                     serverSide: true,
                     ajax: {
-                        url: "{{ route('shift.index') }}",
+                        url: "{{ route('daily-report.index') }}",
                         data: function(d) {
                             d.option = "active";
                         },
@@ -60,8 +61,43 @@
                             searchable: false
                         },
                         {
-                            data: 'name',
-                            name: 'name'
+                            data: 'code_report',
+                            name: 'code_report'
+                        },
+                        {
+                            data: 'vehicle',
+                            name: 'vehicle'
+                        },
+                        {
+                            data: 'Checklist',
+                            name: 'Checklist'
+                        },
+                        {
+                            data: 'date',
+                            name: 'date'
+                        },
+                        {
+                            data: 'user',
+                            name: 'user'
+                        },
+                        {
+                            data: 'location',
+                            name: 'location'
+                        },
+                        {
+                            data: 'shift',
+                            name: 'shift',
+                            render: function(data, type, row) {
+                                return 'Shift - ' + data;
+                            }
+                        },
+                        {
+                            data: 'status_checklist',
+                            name: 'status_checklist'
+                        },
+                        {
+                            data: 'rusak_count',
+                            name: 'rusak_count'
                         },
                         {
                             data: 'action',
@@ -89,7 +125,7 @@
                 }
 
                 $.ajax({
-                    url: '{{ route('shift.store') }}',
+                    url: '{{ route('daily-report.store') }}',
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -149,7 +185,7 @@
                 }
 
                 $.ajax({
-                    url: `/shift/${id}`,
+                    url: `/daily-report/${id}`,
                     type: 'PUT',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -195,7 +231,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: '/shift/' + id,
+                            url: '/daily-report/' + id,
                             type: 'DELETE',
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

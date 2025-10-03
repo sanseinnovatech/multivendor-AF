@@ -20,15 +20,20 @@ class FormRepository implements FormRepositoryInterface
     {
         return $this->form->orderBy("id", "desc")->get();
     }
+    
     public function datatable()
     {
         return $this->form->orderBy("id", "desc");
     }
 
-
     public function find($id)
     {
         return $this->form->findOrFail($id);
+    }
+    
+    public function findByUnit($id)
+    {
+        return $this->form->where('type_unit_id', $id)->get();
     }
 
     public function create(array $data)

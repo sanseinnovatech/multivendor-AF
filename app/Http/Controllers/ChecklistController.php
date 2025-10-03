@@ -41,6 +41,12 @@ class ChecklistController extends Controller
         return view("checklist.index", compact("typeUnit", "canCreate"));
     }
 
+    // api
+    public function getByType($id){
+        $data = $this->form->findByUnit($id);
+        return response()->json($data);
+    }
+
     /**
      * Show the form for creating a new resource.
      */

@@ -3,7 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Interfaces\DailyRepositoryInterface;
+use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
+use App\Interfaces\StatusRepositoryInterface;
+use App\Interfaces\UnitRepositoryInterface;
+use App\Models\Daily;
+use App\Models\DetailDaily;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -11,23 +18,39 @@ use Yajra\DataTables\Facades\DataTables;
 class DailyController extends Controller
 {
     protected $shift;
+    protected $unit;
+    protected $status;
+    protected $location;
+    protected $daily;
 
-    public function __construct(ShiftRepositoryInterface $shift)
-    {
+    public function __construct(
+        ShiftRepositoryInterface $shift,
+        StatusRepositoryInterface $status,
+        UnitRepositoryInterface $unit,
+        LocationRepositoryInterface $location,
+        DailyRepositoryInterface $daily
+    ) {
         $this->shift = $shift;
+        $this->unit = $unit;
+        $this->status = $status;
+        $this->location = $location;
+        $this->daily = $daily;
     }
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $canCreate = PermissionHelper::hasPermission("daily")->create;
+        $canCreate = PermissionHelper::hasPermission("daily-report")->create;
         $option = request()->option;
         $shift = $this->shift->all();
+        $location = $this->location->all();
+        $unit = $this->unit->all();
+        $daily = $this->daily->datatable();
         if (request()->ajax()) {
-            return $this->datatable($shift);
+            return $this->datatable($daily);
         }
-        return view('daily.index', compact('shift'));
+        return view('daily.index', compact('shift', 'unit', 'location', 'canCreate'));
     }
 
     /**
@@ -43,7 +66,45 @@ class DailyController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'shift_id' => 'required',
+            'unit_id' => 'required',
+            'form_id' => 'required',
+        ]);
+        try {
+            $unit = $this->unit->find($request->unit_id);
+            $location = $this->location->find(auth()->user()->location_id);
+            $shift = $this->shift->find($request->shift_id);
+
+            $code_report = 'do_' . now()->format('Ymd') . '_' .
+                $location->name . '_' .
+                $unit->code_unit . '_' .
+                $shift->name . '_' .
+                auth()->user()->name;
+
+            $daily = $this->daily->create([
+                "form_id" => $request->form_id,
+                "user_id" => auth()->user()->id,
+                "shift_id" => $request->shift_id,
+                "location_id" => auth()->user()->location_id,
+                "unit_id" => $request->unit_id,
+                "code_report" => $code_report,
+                "date" => now(),
+                "status_daily" => 'pending',
+                "created_at" => now()
+            ]);
+            return response()->json([
+                'status' => 1,
+                'message' => 'Data daily berhasil ditambahkan.',
+                'redirect' => route('daily-report.edit', ['daily_report' => $daily->id])
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 2,
+                'message' => 'Data daily gagal ditambahkan.  ' . $th->getMessage()
+            ]);
+        }
+
     }
 
     /**
@@ -59,15 +120,40 @@ class DailyController extends Controller
      */
     public function edit($id)
     {
-        //
+        $daily = Daily::with('form.sections', 'form.sections.items', 'detail')->where('id', $id)->first();
+        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
+        $status = $this->status->all();
+        return view('daily.edit', compact('daily', 'status'));
     }
+
 
     /**
      * Update the specified resource in storage.
      */
     public function update(Request $request, $id)
     {
-        //
+        $formsItemsId = request()->forms_items_id;
+        $unit = $this->daily->find($id);
+        foreach ($formsItemsId as $index => $fi) {
+            for ($i = 0; $i < count($fi); $i++) {
+                DetailDaily::create(
+                    [
+                        "dailies_id" => $id,
+                        "form_item_id" => $fi[$i],
+                        "status_id" => request()->status[$index][$i],
+                        "note" => request()->catatan[$index][$i],
+                        "unit_id" => $unit->unit_id
+                    ]
+                );
+            }
+        }
+
+        $unit->update([
+            "status_daily" => "completed"
+        ]);
+
+        return response()->json("UDAH");
+
     }
 
     /**
@@ -82,6 +168,43 @@ class DailyController extends Controller
     {
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn("vehicle", function ($item) {
+                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name . ' - ' . $item->unit->serial_number_unit;
+            })
+            ->addColumn("Checklist", function ($item) {
+                return $item->form->title;
+            })
+            ->addColumn("user", function ($item) {
+                return $item->user->name;
+            })
+            ->addColumn("location", function ($item) {
+                return $item->location->name;
+            })
+            ->addColumn("shift", function ($item) {
+                return $item->shift->name;
+            })
+            ->addColumn("rusak_count", function ($item) {
+                // Hitung jumlah daily_items dengan status mengandung 'rusak'
+                $count = $item->detail()
+                    ->whereHas('status', function ($q) {
+                    $q->where('name', 'like', '%rusak%');
+                })
+                    ->count();
+                return $count;
+            })
+            ->addColumn("status_checklist", function ($item) {
+                // Hitung jumlah daily_items dengan status mengandung 'rusak'
+                $count = $item->detail()
+                    ->whereHas('status', function ($q) {
+                    $q->where('name', 'like', '%rusak%');
+                })
+                    ->count();
+                if ($count > 0) {
+                    return '<span class="badge bg-danger">Item Rusak</span>';
+                } else {
+                    return '<span class="badge bg-primary">Tidak Ada Yang Rusak</span>';
+                }
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= request()->option == "active" ?
@@ -97,7 +220,7 @@ class DailyController extends Controller
                 $actionBtn .= "</div>";
                 return $actionBtn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', 'status_checklist'])
             ->make(true);
     }
 }

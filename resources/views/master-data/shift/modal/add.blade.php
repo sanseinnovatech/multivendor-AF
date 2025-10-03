@@ -9,7 +9,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="name" class="form-label">Shift</label>
-                        <input type="text" name="name" id="name" required class="form-control"
+                        <input type="number" name="name" id="name" required class="form-control"
                             placeholder="Masukkan shift">
                     </div>
                 </div>
