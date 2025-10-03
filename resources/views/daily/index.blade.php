@@ -203,7 +203,7 @@
                 let shift_id = $('#shift_id').val();
                 let tanggal = $('#tanggal').val();
 
-                if (!site_id || !shift_id) {
+                if (!site_id || site_id == "all" || !shift_id || shift_id == "all") {
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
@@ -231,15 +231,14 @@
                         shift_id: shift_id,
                         tanggal: tanggal
                     },
-                    // xhrFields: {
-                    //     responseType: 'blob' // supaya bisa handle file zip
-                    // },
+                    xhrFields: {
+                        responseType: 'blob' // supaya bisa handle file zip
+                    },
                     success: function (data, status, xhr) {
                         Swal.close();
-
                         // 🧠 Cek apakah responsenya JSON error (bukan file)
                         const contentType = xhr.getResponseHeader('Content-Type');
-
+                        console.log(xhr);
                         if (contentType && contentType.indexOf('application/json') !== -1) {
                             // Konversi blob ke JSON
                             const reader = new FileReader();
@@ -255,14 +254,22 @@
                             reader.readAsText(data);
                             return;
                         }
+                        let disposition = xhr.getResponseHeader('Content-Disposition');
+                        let filename = `Laporan_PDF_${tanggal}.zip`; // default
 
+                        if (disposition && disposition.indexOf('filename=') !== -1) {
+                            let matches = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                            if (matches != null && matches[1]) {
+                                filename = matches[1].replace(/['"]/g, '');
+                            }
+                        }
                         // ✅ Kalau bukan JSON (berarti zip)
                         const blob = new Blob([data], {
                             type: 'application/zip'
                         });
                         const link = document.createElement('a');
                         link.href = window.URL.createObjectURL(blob);
-                        link.download = `Laporan_PDF_${tanggal}.zip`;
+                        link.download = filename;
                         link.click();
 
                         Swal.fire({
@@ -287,7 +294,7 @@
                         Swal.fire({
                             icon: 'error',
                             title: 'Gagal!',
-                            text: message
+                            text: "Terjadi kesalahan pada server"
                         });
                     }
                 });
