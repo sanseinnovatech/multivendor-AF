@@ -49,22 +49,25 @@ Route::middleware(['auth'])->group(function () {
         route::resource('/unit-type', UnitTypeController::class);
         Route::resource('/units', UnitController::class);
         Route::resource('/manufactures', ManufactureController::class);
-        
+
         // data check list
         route::resource('/checklist', ChecklistController::class);
         route::resource('/checklist-sections', ChecklistSectionController::class);
         route::resource('/checklist-items', ChecklistItemController::class);
-        
+
         // dailies
         route::resource('/daily-report', DailyController::class);
-        
+
     });
 
     Route::prefix('api')->group(function () {
         Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');
     });
 });
+
 Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
+Route::post('/daily-report/download-all', [DailyController::class, 'downloadAll'])->name('daily-report.downloadAll');
+
 
 
 require __DIR__ . '/auth.php';

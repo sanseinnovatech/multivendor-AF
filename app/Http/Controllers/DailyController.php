@@ -10,12 +10,16 @@ use App\Interfaces\StatusRepositoryInterface;
 use App\Interfaces\UnitRepositoryInterface;
 use App\Models\Daily;
 use App\Models\DetailDaily;
+use App\Models\Location;
+use App\Models\Shift;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
+use ZipArchive;
 
 class DailyController extends Controller
 {
@@ -48,7 +52,13 @@ class DailyController extends Controller
         $shift = $this->shift->all();
         $location = $this->location->all();
         $unit = $this->unit->all();
-        $daily = $this->daily->datatable();
+
+        $sitesId = request()->location_id;
+        $shiftId = request()->shift_id;
+        $date = request()->tanggal;
+
+
+        $daily = $this->daily->datatable($sitesId, $shiftId, $date);
         if (request()->ajax()) {
             return $this->datatable($daily);
         }
@@ -95,7 +105,7 @@ class DailyController extends Controller
                 "status_daily" => 'pending',
                 "created_at" => now()
             ]);
-            
+
             return response()->json([
                 'status' => 1,
                 'message' => 'Data daily berhasil ditambahkan.',
@@ -136,6 +146,76 @@ class DailyController extends Controller
         }
     }
 
+    public function downloadAll(Request $request)
+    {
+        try {
+            $siteId = $request->site_id;
+            $shiftId = $request->shift_id;
+            $tanggal = \Illuminate\Support\Carbon::parse($request->tanggal) ?? date('Y-m-d');
+
+            // Validasi awal
+            if ((!$siteId && $siteId == "all") || (!$shiftId || $shiftId == "all")) {
+                return response()->json([
+                    'error' => 'Parameter site dan shift wajib diisi!'
+                ], 400);
+            }
+            $year = $tanggal->format("Y");
+            $month = $tanggal->format("m");
+            $location = Location::find($siteId);
+            $shift = Shift::find($shiftId);
+            // Folder public tempat PDF disimpan
+            $locationName = str_replace(' ', '_', $location->name);
+            $shiftName = str_replace(' ', '_', $shift->name);
+
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shiftName}");
+
+
+            if (!File::exists($folderPath)) {
+                return response()->json([
+                    'error' => 'Folder tidak ditemukan di public.' . $folderPath
+                ], 404);
+            }
+
+            // Ambil semua file PDF
+            $files = File::files($folderPath);
+
+            if (empty($files)) {
+                return response()->json([
+                    'error' => 'Tidak ada file PDF ditemukan di folder tersebut.'
+                ], 404);
+            }
+
+            // Nama file zip
+            $zipFileName = "do_" . $tanggal->toDateString() . "_$location->name" . "_" . "$shift->name.zip";
+            $zipPath = storage_path("app/public/{$zipFileName}");
+
+            // Hapus zip lama jika ada
+            if (File::exists($zipPath)) {
+                File::delete($zipPath);
+            }
+
+            // Buat zip baru
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE) === true) {
+                foreach ($files as $file) {
+                    $zip->addFile($file->getPathname(), $file->getFilename());
+                }
+            } else {
+                return response()->json([
+                    'error' => 'Gagal membuat file ZIP.'
+                ], 500);
+            }
+            $zip->close();
+            // Return file zip sebagai download
+            return response()->download($zipPath)->deleteFileAfterSend(true);
+
+        } catch (\Throwable $th) {
+            return response()->json([
+                'error' => 'Terjadi kesalahan: ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
     /**
      * Show the form for editing the specified resource.
      */
@@ -158,7 +238,7 @@ class DailyController extends Controller
         $location = $this->location->find($daily->location_id);
         $shift = $this->shift->find($daily->shift_id);
         $unit = $this->unit->find($daily->unit_id);
-        
+
         foreach ($formsItemsId as $index => $fi) {
             for ($i = 0; $i < count($fi); $i++) {
                 DetailDaily::create(
@@ -174,9 +254,9 @@ class DailyController extends Controller
         }
         $year = now()->format('Y');
         $month = now()->format('m');
-        $locationName = str_replace(' ', '_', $location->name); 
+        $locationName = str_replace(' ', '_', $location->name);
 
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}");
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
 
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);
@@ -200,7 +280,8 @@ class DailyController extends Controller
             "status_daily" => "completed"
         ]);
 
-        return redirect()->route('daily-report.index');
+        return redirect()->route('daily-report.index')->with('success', 'Daily Checklist Tersimpan');
+        ;
 
     }
 
@@ -258,7 +339,7 @@ class DailyController extends Controller
                 $actionBtn .= '<a href="javascript:void(0)"
                         data-id="' . $row->id . '"
                         class="pdf btn btn-info btn-sm"><i class="fa fa-print"></i></a>';
-                                
+
                 $actionBtn .= request()->option == "active" ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
