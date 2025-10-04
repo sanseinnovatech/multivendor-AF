@@ -91,7 +91,7 @@
                                     <td class="text-left">Vehicle Name : - {{ $equipment->unittype->name }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-left">Vehicle # : {{ $equipment->code_unit }}</td>
+                                    <td class="text-left">Vehicle # : {{ $equipment->unit_code }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-left">Pdf di buat pada # : {{ date('Y-m-d H:i:s') }} </td>
@@ -151,7 +151,8 @@
                                     <i class="fa fa-times-circle-o text-danger" aria-hidden="true" style="color:red;font-size: 20px"></i>
                                     <!-- Crossmark -->
                                 @elseif ($statuses[$day] == 'Layak Pakai')
-                                    <i class="fa fa-times-circle-o text-warning" aria-hidden="true" style="color:#FFDE21;font-size: 20px"></i>
+                                    <i class="fa fa-times-circle-o text-warning" aria-hidden="true"
+                                        style="color:#FFDE21;font-size: 20px"></i>
                                     <!-- Circle -->
                                 @else
                                     -
