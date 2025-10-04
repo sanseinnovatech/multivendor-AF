@@ -281,7 +281,7 @@ return [
          *
          * @var array|null
          */
-        'allowed_remote_hosts' => null,
+        'allowed_remote_hosts' => false,
 
         /**
          * A ratio applied to the fonts height to be more like browsers' line height
@@ -296,6 +296,7 @@ return [
          * @var bool
          */
         'enable_html5_parser' => true,
+        // 'isRemoteEnabled' => true,
     ],
 
 ];

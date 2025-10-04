@@ -8,6 +8,7 @@ use App\Http\Controllers\DailyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManufactureController;
+use App\Http\Controllers\MonthlyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ShiftController;
@@ -59,6 +60,8 @@ Route::middleware(['auth'])->group(function () {
         route::resource('/daily-report', DailyController::class);
 
     });
+    route::resource('/monthly-report', MonthlyController::class)->except(["store", "update", "show", "destroy", "create"]);
+    Route::get('monthly/{untId}/{month}/{year}/{shift}/pdf', [MonthlyController::class, 'generatePdf'])->name('monthly.pdf');
 
     Route::prefix('api')->group(function () {
         Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');
