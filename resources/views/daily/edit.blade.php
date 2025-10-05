@@ -33,7 +33,8 @@
                             </div>
                         </h2>
 
-                        <div id="section-{{ $index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                        <div id="section-{{ $index }}" class="accordion-collapse collapse"
+                            data-bs-parent="#accordionExample">
                             <div class="accordion-body">
                                 <div class="table-responsive">
                                     <table class="table table-hover table-striped table-condensed table-bordered table-sm">
@@ -53,38 +54,43 @@
                                                         'forms_items_id',
                                                         $item->id,
                                                     );
-                                                    $statusItem = $item->status->pluck("name")->toArray();
+                                                    $statusItem = $item->status->pluck('name')->toArray();
                                                 @endphp
                                                 <tr>
-                                                    <input type="hidden" name="forms_items_id[{{ $index }}][{{ $key }}]"
+                                                    <input type="hidden"
+                                                        name="forms_items_id[{{ $index }}][{{ $key }}]"
                                                         value="{{ $item->id }}">
 
                                                     <td>{{ $item->name }}</td>
 
                                                     <td style="width: 30%">
-                                                        <input type="text" name="catatan[{{ $index }}][{{ $key }}]"
-                                                            class="form-control" value="{{ $currentDailyItem->catatan ?? '' }}">
+                                                        <input type="text"
+                                                            name="catatan[{{ $index }}][{{ $key }}]"
+                                                            class="form-control"
+                                                            value="{{ $currentDailyItem->catatan ?? '' }}">
                                                     </td>
 
                                                     @foreach ($status as $statusKey => $stTd)
                                                         @php
-                                                            $isChecked = optional($currentDailyItem)->status == $stTd->name;
+                                                            $isChecked =
+                                                                optional($currentDailyItem)->status == $stTd->name;
                                                         @endphp
                                                         <td class="text-center">
                                                             <input required type="radio" class="btn-check"
                                                                 name="status[{{ $index }}][{{ $key }}]"
-                                                                id="status-{{ $index }}-{{ $key }}-{{ $statusKey }}" value="{{ $stTd->id }}"
+                                                                id="status-{{ $index }}-{{ $key }}-{{ $statusKey }}"
+                                                                value="{{ $stTd->id }}"
                                                                 {{ $isChecked ? 'checked' : '' }}>
-                                                            @if ($stTd->name === 'Baik' && in_array("Baik", $statusItem))
+                                                            @if ($stTd->name === 'Baik' && in_array('Baik', $statusItem))
                                                                 <label class="btn btn-outline-success"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
-                                                            @elseif($stTd->name === 'Rusak' && in_array("Rusak", $statusItem))
+                                                            @elseif($stTd->name === 'Rusak' && in_array('Rusak', $statusItem))
                                                                 <label class="btn btn-outline-danger"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
-                                                            @elseif($stTd->name === 'Layak Pakai' && in_array("Layak Pakai", $statusItem))
+                                                            @elseif($stTd->name === 'Layak Pakai' && in_array('Layak Pakai', $statusItem))
                                                                 <label class="btn btn-outline-warning"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
-                                                            @elseif($stTd->name === 'Tidak Tersedia' && in_array("Tidak Tersedia", $statusItem))
+                                                            @elseif($stTd->name === 'Tidak Tersedia' && in_array('Tidak Tersedia', $statusItem))
                                                                 <label class="btn btn-outline-primary"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
                                                             @endif
@@ -104,17 +110,30 @@
             {{-- Note Tambahan --}}
             <div class="col-lg-12 mt-4">
                 <div class="form-group mb-3">
-                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5"
-                        placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
+                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5" placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
                 </div>
             </div>
             <div class="d-flex justify-content-between">
                 <div>
-                    <button type="submit" class="btn btn-primary">Lanjutkan</button>
+                    <button type="submit" id="submit" class="btn btn-primary">Lanjutkan</button>
                 </div>
             </div>
         </div>
     </form>
 @endsection
 @push('extraJS')
+    <script>
+        $('#submit').on('click', function() {
+            $(document).ready(function() {
+                Swal.fire({
+                    title: 'Sedang Proses',
+                    text: 'Mohon tunggu sebentar',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+            });
+        })
+    </script>
 @endpush
