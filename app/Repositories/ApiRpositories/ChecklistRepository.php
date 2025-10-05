@@ -113,12 +113,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ];
         });
 
-        return [
-            'id' => $form->id,
-            'title' => $form->title,
-            'note' => $form->note,
-            'sections' => $sectionsData,
-        ];
+        return $sectionsData;
     }
 
     public function getShift()
