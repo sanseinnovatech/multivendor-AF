@@ -1,0 +1,37 @@
+{
+    "fontawesome": {
+        "normal": "fontawesome_normal_23e901717f8dd7ec19ff8196ef0cdb38"
+    },
+    "font awesome 6 brands": {
+        "normal": "font_awesome_6_brands_normal_69bc9235188c7779d38e51f72789b193"
+    },
+    "font awesome 6 duotone": {
+        "900": "font_awesome_6_duotone_900_62c12067f30cab949fc2d931e3f6345d"
+    },
+    "font awesome 6 pro": {
+        "300": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_pro_300_953a1be02ef80a15dc1abea100c14653",
+        "normal": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_pro_normal_7021a2c1b14060debadeceb9a4021f68",
+        "900": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_pro_900_b759af8f43ed2bf7f9de52e64b0299fb",
+        "100": "font_awesome_6_pro_100_c9d85b9fb53318a27ff249b14a8bab58"
+    },
+    "font awesome 5 brands": {
+        "normal": "font_awesome_5_brands_normal_69bc9235188c7779d38e51f72789b193"
+    },
+    "font awesome 5 pro": {
+        "900": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_5_pro_900_b759af8f43ed2bf7f9de52e64b0299fb",
+        "normal": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_5_pro_normal_7021a2c1b14060debadeceb9a4021f68",
+        "300": "font_awesome_5_pro_300_953a1be02ef80a15dc1abea100c14653"
+    },
+    "font awesome 5 duotone": {
+        "900": "font_awesome_5_duotone_900_62c12067f30cab949fc2d931e3f6345d"
+    },
+    "font awesome 6 sharp duotone": {
+        "900": "font_awesome_6_sharp_duotone_900_663b529cbfee869c93f92a1414fbb430"
+    },
+    "font awesome 6 sharp": {
+        "100": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_sharp_100_968cb6cde4082685194446d4a6cbda83",
+        "900": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_sharp_900_097fc79c61073234af6ce1f627167bad",
+        "normal": "C:\\laragon8\\www\\docus\\storage\\fonts\/font_awesome_6_sharp_normal_99ae36e4f3797f0f3a924508b9710a0a",
+        "300": "font_awesome_6_sharp_300_15c7cd38870179cf519d2fd7b2a0fad8"
+    }
+}

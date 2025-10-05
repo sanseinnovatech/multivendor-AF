@@ -18,9 +18,16 @@ class DailyRepository implements DailyRepositoryInterface
         return $this->daily->orderBy("id", "desc")->get();
     }
     
-    public function datatable()
+    public function datatable(
+        ?int $sitesId = null, 
+        ?int $shiftId = null, 
+        ?array $date = null)
     {
-        return $this->daily->with(["form", ])->orderBy("id", "desc");
+        return $this->daily->with(["form"])
+            ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
+            ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
+            ->when($date, fn($q) => $q->where('date', $date))
+            ->orderBy("id", "desc");
     }
 
     public function find($id)

@@ -15,7 +15,7 @@ class ShiftRepository implements ShiftRepositoryInterface
 
     public function all()
     {
-        return $this->shift->orderBy("id", "desc")->get();
+        return $this->shift->orderBy("id", "asc")->get();
     }
     public function datatable()
     {

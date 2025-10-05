@@ -8,6 +8,7 @@ use App\Http\Controllers\DailyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManufactureController;
+use App\Http\Controllers\MonthlyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ShiftController;
@@ -49,22 +50,27 @@ Route::middleware(['auth'])->group(function () {
         route::resource('/unit-type', UnitTypeController::class);
         Route::resource('/units', UnitController::class);
         Route::resource('/manufactures', ManufactureController::class);
-        
+
         // data check list
         route::resource('/checklist', ChecklistController::class);
         route::resource('/checklist-sections', ChecklistSectionController::class);
         route::resource('/checklist-items', ChecklistItemController::class);
-        
+
         // dailies
         route::resource('/daily-report', DailyController::class);
-        
+
     });
+    route::resource('/monthly-report', MonthlyController::class)->except(["store", "update", "show", "destroy", "create"]);
+    Route::get('monthly/{untId}/{month}/{year}/{shift}/pdf', [MonthlyController::class, 'generatePdf'])->name('monthly.pdf');
 
     Route::prefix('api')->group(function () {
         Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');
     });
 });
+
 Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
+Route::post('/daily-report/download-all', [DailyController::class, 'downloadAll'])->name('daily-report.downloadAll');
+
 
 
 require __DIR__ . '/auth.php';

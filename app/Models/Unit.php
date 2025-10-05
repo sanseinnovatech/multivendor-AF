@@ -25,5 +25,9 @@ class Unit extends Model
         return $this->belongsTo(Location::class);
     }
 
+    public function daily()
+    {
+        return $this->hasMany(Daily::class, "unit_id");
+    }
 
 }
