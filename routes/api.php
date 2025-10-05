@@ -27,6 +27,8 @@ Route::group(['middleware' => 'auth:sanctum'], function(){
     Route::get('/all-user', [MasterController::class, 'getAllUser']);
 
     Route::get('/all-unit', [MasterController::class, 'getAllUnit']);
+
+    Route::get('/all-form', [MasterController::class, 'getAllForm']);
 });
 
 

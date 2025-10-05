@@ -38,9 +38,11 @@ class AuthController extends Controller
             'status' => 'success',
             'message' => 'Login Berhasil',
             'data' => [
+                'name' => $user->name,
                 'access_token' => $token,
                 'token_type' => 'Bearer',
-                'role' => $user->role->role
+                'role' => $user->role->role,
+                'location' => $user->location->name
                 ]
         ], 200);
     }

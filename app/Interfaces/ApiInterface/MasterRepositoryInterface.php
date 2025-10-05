@@ -6,4 +6,5 @@ interface MasterRepositoryInterface
 {
     public function getAllUser();
     public function getAllUnit();
+    public function getAllForm();
 }
