@@ -49,6 +49,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getFormDetail($formId)
     {
         $form = Form::findOrFail($formId);
+        $today = Carbon::today();
 
         $sections = DB::table('form_section')
             ->where('form_id', $formId)
@@ -66,6 +67,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
         $dailies = DB::table('dailies')
             ->where('form_id', $formId)
+            ->whereDate('date', $today)
             ->pluck('id');
 
         $answers = DB::table('detail_dailies')
