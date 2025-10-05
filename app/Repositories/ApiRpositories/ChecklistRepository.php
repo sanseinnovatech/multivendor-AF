@@ -48,33 +48,67 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function getFormDetail($formId)
     {
-        // Ambil form utama + relasi
-        $form = Form::with(['location', 'user'])->findOrFail($formId);
+        $form = Form::findOrFail($formId);
 
-        // Ambil semua section yang terkait
         $sections = DB::table('form_section')
             ->where('form_id', $formId)
             ->select('id', 'name')
             ->get();
 
-        // Ambil semua item sekaligus, lalu kelompokkan berdasarkan section ID
-        $items = DB::table('form_items')
-            ->whereIn('form_section_id', $sections->pluck('id'))
-            ->select('id', 'form_section_id', 'name')
-            ->get()
-            ->groupBy('form_section_id');
+        $sectionIds = $sections->pluck('id');
 
-        // Gabungkan sections + items tanpa looping query
-        $sectionsData = $sections->map(function ($section) use ($items) {
+        $items = DB::table('form_items')
+            ->whereIn('form_section_id', $sectionIds)
+            ->select('id', 'form_section_id', 'name')
+            ->get();
+
+        $itemIds = $items->pluck('id');
+
+        $dailies = DB::table('dailies')
+            ->where('form_id', $formId)
+            ->pluck('id');
+
+        $answers = DB::table('detail_dailies')
+            ->whereIn('dailies_id', $dailies)
+            ->select('dailies_id', 'form_item_id', 'status_id', 'note')
+            ->get()
+            ->groupBy('form_item_id');
+
+        $statuses = DB::table('form_item_statuses')
+            ->join('status', 'status.id', '=', 'form_item_statuses.status_id')
+            ->whereIn('form_item_id', $itemIds)
+            ->select('form_item_statuses.form_item_id', 'status.id as status_id', 'status.name as status_name')
+            ->get()
+            ->groupBy('form_item_id');
+
+        $sectionsData = $sections->map(function ($section) use ($items, $answers, $statuses) {
+            $sectionItems = $items->where('form_section_id', $section->id)->map(function ($item) use ($answers, $statuses) {
+                $answer = $answers->get($item->id)?->first();
+                $availableStatuses = $statuses->get($item->id)?->map(function ($status) {
+                    return [
+                        'id' => $status->status_id,
+                        'name' => $status->status_name,
+                    ];
+                }) ?? collect();
+
+                return [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'answered' => $answer ? true : false,
+                    'status_id' => $answer->status_id ?? null,
+                    'note' => $answer->note ?? null,
+                    'available_statuses' => $availableStatuses->values(),
+                ];
+            });
+
             return [
                 'id' => $section->id,
                 'name' => $section->name,
-                'questions' => $items->get($section->id, collect())->values()
+                'questions' => $sectionItems->values(),
             ];
         });
 
         $units = DB::table('units')
-            ->where('type_id', $form->type_unit_id)
             ->select('id', 'unit_code', 'unit_type')
             ->get();
 
@@ -83,11 +117,10 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return [
             'id' => $form->id,
             'title' => $form->title,
-            'jenis' => $form->jenis,
+            'note' => $form->note,
             'sections' => $sectionsData,
             'units' => $units,
             'shifts' => $shifts
         ];
     }
-
 }
