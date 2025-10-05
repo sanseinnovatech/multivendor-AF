@@ -6,6 +6,7 @@ use App\Interfaces\ActionRepositoryInterface;
 use App\Interfaces\ActionRoleRepositoryInterface;
 use App\Interfaces\DailyRepositoryInterface;
 use App\Interfaces\ApiInterface\AuthRepositoryInterface;
+use App\Interfaces\ApiInterface\ChecklistRepositoryInterface;
 use App\Interfaces\ApiInterface\MasterRepositoryInterface;
 use App\Interfaces\FormRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
@@ -24,6 +25,7 @@ use App\Interfaces\UnitRepositoryInterface;
 use App\Repositories\ActionRepository;
 use App\Repositories\DailyRepository;
 use App\Repositories\ApiRpositories\AuthRepository;
+use App\Repositories\ApiRpositories\ChecklistRepository;
 use App\Repositories\ApiRpositories\MasterRepository;
 use App\Repositories\LocationRepository;
 use App\Repositories\ManufactureRepository;
@@ -54,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(DailyRepositoryInterface::class, DailyRepository::class);
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(MasterRepositoryInterface::class, MasterRepository::class);
+        $this->app->bind(ChecklistRepositoryInterface::class, ChecklistRepository::class);
 
         $this->loadHelpers();
     }
