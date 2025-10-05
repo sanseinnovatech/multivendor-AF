@@ -239,17 +239,15 @@ class DailyController extends Controller
         $shift = $this->shift->find($daily->shift_id);
         $unit = $this->unit->find($daily->unit_id);
 
-        foreach ($formsItemsId as $index => $fi) {
-            for ($i = 0; $i < count($fi); $i++) {
-                DetailDaily::create(
-                    [
-                        "dailies_id" => $id,
-                        "form_item_id" => $fi[$i],
-                        "status_id" => request()->status[$index][$i],
-                        "note" => request()->catatan[$index][$i],
-                        "unit_id" => $daily->unit_id
-                    ]
-                );
+        foreach ($formsItemsId as $index => $fiList) {
+            foreach ($fiList as $i => $fi) {
+                DetailDaily::create([
+                    "dailies_id" => $id,
+                    "form_item_id" => $fi,
+                    "status_id" => request()->status[$index][$i] ?? null,
+                    "note" => request()->catatan[$index][$i] ?? null,
+                    "unit_id" => $daily->unit_id
+                ]);
             }
         }
         $year = now()->format('Y');
@@ -262,6 +260,7 @@ class DailyController extends Controller
             File::makeDirectory($folderPath, 0777, true, true);
         }
 
+        $status = $this->status->all();
         $fileName = "{$daily->code_report}.pdf";
         $filePath = "{$folderPath}/{$fileName}";
 
@@ -270,11 +269,11 @@ class DailyController extends Controller
             'unit' => $unit,
             'location' => $location,
             'shift' => $shift,
+            'status' => $status,
             'user' => auth()->user(),
         ]);
 
         $pdf->save($filePath);
-
 
         $daily->update([
             "status_daily" => "completed"
@@ -298,7 +297,7 @@ class DailyController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn("vehicle", function ($item) {
-                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name . ' - ' . $item->unit->serial_number_unit;
+                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name ;
             })
             ->addColumn("Checklist", function ($item) {
                 return $item->form->title;
@@ -313,7 +312,6 @@ class DailyController extends Controller
                 return $item->shift->name;
             })
             ->addColumn("rusak_count", function ($item) {
-                // Hitung jumlah daily_items dengan status mengandung 'rusak'
                 $count = $item->detail()
                     ->whereHas('status', function ($q) {
                     $q->where('name', 'like', '%rusak%');
