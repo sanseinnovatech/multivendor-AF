@@ -4,6 +4,7 @@ namespace App\Repositories\ApiRpositories;
 
 use App\Interfaces\ApiInterface\ChecklistRepositoryInterface;
 use App\Models\Form;
+use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -46,7 +47,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $forms;
     }
 
-    public function getFormDetail($formId)
+    public function getFormDetail($formId, $unitId, $shiftId)
     {
         $form = Form::findOrFail($formId);
         $today = Carbon::today();
@@ -67,6 +68,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
         $dailies = DB::table('dailies')
             ->where('form_id', $formId)
+            ->where('unit_id', $unitId)
+            ->where('shift_id', $shiftId)
             ->whereDate('date', $today)
             ->pluck('id');
 
@@ -110,19 +113,30 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ];
         });
 
-        $units = DB::table('units')
-            ->select('id', 'unit_code', 'unit_type')
-            ->get();
-
-        $shifts = DB::table('shifts')->select('id', 'name')->get();
-
         return [
             'id' => $form->id,
             'title' => $form->title,
             'note' => $form->note,
             'sections' => $sectionsData,
-            'units' => $units,
-            'shifts' => $shifts
         ];
     }
+
+    public function getShift()
+    {
+        $shifts = DB::table('shifts')
+        ->select('id', 'name')
+        ->get();
+
+        return $shifts;
+    }
+
+    public function getUnit($id)
+    {
+        $unitypeId = Form::select('type_unit_id')->where('id', $id);
+
+        $unit = Unit::where('type_id', $unitypeId)->get();
+
+        return $unit;
+    }
+
 }

@@ -26,18 +26,39 @@ class CheckListController extends Controller
         ]);
     }
 
-    public function getQuestion($id)
+    public function getAllShift()
     {
+        $data = $this->formRepository->getShift();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
+        ]);
+    }
+
+    public function getUnitByForm($id)
+    {
+        $data = $this->formRepository->getUnit($id);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
+        ]);
+    }
+
+    public function getQuestion($id, Request $request)
+    {
+        $unitId = $request->query('unit');
+        $shiftId = $request->query('shift');
         try {
-            $data = $this->formRepository->getFormDetail($id);
+            $data = $this->formRepository->getFormDetail($id, $unitId, $shiftId);
             return response()->json([
-                'status' => true,
-                'message' => 'Data form berhasil diambil',
+                'status' => 'success',
                 'data' => $data
             ]);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => false,
+                'status' => 'failed',
                 'message' => 'Gagal mengambil data: ' . $e->getMessage()
             ], 500);
         }
