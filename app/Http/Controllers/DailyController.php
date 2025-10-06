@@ -282,7 +282,6 @@ class DailyController extends Controller
             'status' => $status,
             'user' => auth()->user(),
         ]);
-        return $pdf->stream('checklist.pdf');
 
         $pdf->save($filePath);
 
