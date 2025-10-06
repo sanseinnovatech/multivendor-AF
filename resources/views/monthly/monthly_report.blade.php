@@ -88,10 +88,10 @@
                                             {{ $year }}</b></td>
                                 </tr>
                                 <tr>
-                                    <td class="text-left">Vehicle Name : - {{ $equipment->unittype->name }}</td>
+                                    <td class="text-left">Unit Name : - {{ $equipment->unittype->name }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="text-left">Vehicle # : {{ $equipment->unit_code }}</td>
+                                    <td class="text-left">Unit # : {{ $equipment->unit_code }}</td>
                                 </tr>
                                 <tr>
                                     <td class="text-left">Pdf di buat pada # : {{ date('Y-m-d H:i:s') }} </td>
