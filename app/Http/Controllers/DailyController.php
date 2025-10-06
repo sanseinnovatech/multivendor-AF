@@ -241,17 +241,17 @@ class DailyController extends Controller
         $shift = $this->shift->find($daily->shift_id);
         $unit = $this->unit->find($daily->unit_id);
 
-        // foreach ($formsItemsId as $index => $fiList) {
-        //     foreach ($fiList as $i => $fi) {
-        //         DetailDaily::create([
-        //             "dailies_id" => $id,
-        //             "form_item_id" => $fi,
-        //             "status_id" => request()->status[$index][$i] ?? null,
-        //             "note" => request()->catatan[$index][$i] ?? null,
-        //             "unit_id" => $daily->unit_id
-        //         ]);
-        //     }
-        // }
+        foreach ($formsItemsId as $index => $fiList) {
+            foreach ($fiList as $i => $fi) {
+                DetailDaily::create([
+                    "dailies_id" => $id,
+                    "form_item_id" => $fi,
+                    "status_id" => request()->status[$index][$i] ?? null,
+                    "note" => request()->catatan[$index][$i] ?? null,
+                    "unit_id" => $daily->unit_id
+                ]);
+            }
+        }
 
         
         $year = now()->format('Y');
@@ -267,16 +267,6 @@ class DailyController extends Controller
         $status = $this->status->all();
         $fileName = "{$daily->code_report}.pdf";
         $filePath = "{$folderPath}/{$fileName}";
-
-        return view('checklist.pdf.index', [
-            'daily' => $daily,
-            'unit' => $unit,
-            'location' => $location,
-            'shift' => $shift,
-            'daily_item' => $daily_item,
-            'status' => $status,
-            'user' => auth()->user(),
-        ]);
 
         $pdf = Pdf::loadView('checklist.pdf.index', [
             'daily' => $daily,
