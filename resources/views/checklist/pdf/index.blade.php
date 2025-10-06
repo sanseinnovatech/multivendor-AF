@@ -211,7 +211,7 @@
                                 @endif
                             </td>
                         @endforeach
-
+                        {{-- @dd($currentDailyItem) --}}
                         <td class="text-left">{{ $currentDailyItem->note ?? '' }}</td>
                     </tr>
                 @endforeach

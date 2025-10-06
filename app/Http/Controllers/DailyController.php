@@ -133,7 +133,7 @@ class DailyController extends Controller
             $locationName = str_replace(' ', '_', $daily->location->name);
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
-            
+
             $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
@@ -258,13 +258,13 @@ class DailyController extends Controller
             }
         }
 
-        
+
         $year = now()->format('Y');
         $month = now()->format('m');
         $locationName = str_replace(' ', '_', $location->name);
 
         $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
-        
+
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);
         }
@@ -282,6 +282,7 @@ class DailyController extends Controller
             'status' => $status,
             'user' => auth()->user(),
         ]);
+        return $pdf->stream('checklist.pdf');
 
         $pdf->save($filePath);
 
@@ -307,7 +308,7 @@ class DailyController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn("vehicle", function ($item) {
-                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name ;
+                return $item->unit->unit_code . ' - ' . $item->unit->unittype->name;
             })
             ->addColumn("Checklist", function ($item) {
                 return $item->form->title;
@@ -324,8 +325,8 @@ class DailyController extends Controller
             ->addColumn("rusak_count", function ($item) {
                 $count = $item->detail()
                     ->whereHas('status', function ($q) {
-                    $q->where('name', 'like', '%rusak%');
-                })
+                        $q->where('name', 'like', '%rusak%');
+                    })
                     ->count();
                 return $count;
             })
