@@ -258,10 +258,6 @@
                     </td>
                 @endforeach
             </tr>
-            <tr>
-                <td style="background-color: #e0e0e0; font-weight:bold;">Coment</td>
-                <td colspan="{{ count($days) }}" style="text-align: left;"></td>
-            </tr>
         </tbody>
     </table>
 
