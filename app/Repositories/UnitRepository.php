@@ -28,7 +28,7 @@ class UnitRepository implements UnitRepositoryInterface
         $user = auth()->user();
 
         if ($user->role->role !== 'Admin') {
-            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->get();
+            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc');
         }
 
         return $this->model->orderBy('id', 'desc');

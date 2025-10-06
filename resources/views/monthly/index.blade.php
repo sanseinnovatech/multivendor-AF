@@ -45,64 +45,63 @@
         @endif
     </script>
     <script type="text/javascript">
-        $(document).ready(function() {
-            $(function() {
+        $(document).ready(function () {
+            $(function () {
                 var table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('monthly-report.index') }}",
-                        data: function(d) {
-                            d.option = "active";
-                        },
-                        error: function(e) {
+                        error: function (e) {
                             console.log(e);
                         }
                     },
                     columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
+                        width: "50px",
+                        targets: 0
+                    } // 0 adalah index kolom 'id'
                     ],
                     columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'vehicle',
-                            name: 'vehicle'
-                        },
-                        {
-                            data: 'code_unit',
-                            name: 'code_unit'
-                        },
-                        {
-                            data: 'jumlah_checklist',
-                            name: 'jumlah_checklist'
-                        },
-                        {
-                            data: 'hours_meter',
-                            name: 'hours_meter'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        className: 'text-center',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'vehicle',
+                        name: 'vehicle',
+                        searchable: true
+
+                    },
+                    {
+                        data: 'unit_code',
+                        name: 'unit_code'
+                    },
+                    {
+                        data: 'jumlah_checklist',
+                        name: 'jumlah_checklist'
+                    },
+                    {
+                        data: 'hours_meter',
+                        name: 'hours_meter'
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        // searchable: false
+                    },
                     ]
                 });
 
             });
-            $(document).on("click", ".print", function() {
+            $(document).on("click", ".print", function () {
                 $("#modal").modal("show")
                 const unitId = $(this).data("id");
                 $("#modal").find("[name='unitId']").val(unitId)
             })
-            $('#btnCetak').on('click', function(e) {
+            $('#btnCetak').on('click', function (e) {
                 e.preventDefault();
 
                 let site_id = $('#location_id').val();
@@ -140,7 +139,7 @@
                     xhrFields: {
                         responseType: 'blob' // supaya bisa handle file zip
                     },
-                    success: function(data, status, xhr) {
+                    success: function (data, status, xhr) {
                         Swal.close();
                         // 🧠 Cek apakah responsenya JSON error (bukan file)
                         const contentType = xhr.getResponseHeader('Content-Type');
@@ -148,7 +147,7 @@
                         if (contentType && contentType.indexOf('application/json') !== -1) {
                             // Konversi blob ke JSON
                             const reader = new FileReader();
-                            reader.onload = function() {
+                            reader.onload = function () {
                                 const json = JSON.parse(reader.result);
                                 Swal.fire({
                                     icon: 'error',
@@ -186,7 +185,7 @@
                             confirmButtonColor: '#3085d6'
                         });
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
 
                         Swal.close();
 
@@ -195,7 +194,7 @@
                         try {
                             const json = JSON.parse(xhr.responseText);
                             if (json.error) message = json.error;
-                        } catch (e) {}
+                        } catch (e) { }
 
                         Swal.fire({
                             icon: 'error',

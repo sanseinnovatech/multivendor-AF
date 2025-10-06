@@ -129,7 +129,7 @@ class MonthlyController extends Controller
             ->addColumn("vehicle", function ($item) {
                 return $item->unit_code . ' - ' . $item->serial_number_unit . " - " . ($item->unittype->name ?? "-");
             })
-            ->addColumn("code_unit", function ($item) {
+            ->addColumn("unit_code", function ($item) {
                 return $item->unit_code ?? "-";
             })
             ->addColumn("jumlah_checklist", function ($item) {
@@ -137,10 +137,19 @@ class MonthlyController extends Controller
             })
 
             ->addColumn("hours_meter", function ($item) {
-
                 return $item->hours_meter ?? "0";
             })
-
+            ->filter(function ($query) {
+                if ($search = request()->get('search')['value']) {
+                    $query->where(function ($q) use ($search) {
+                        $q->where('unit_code', 'like', "%{$search}%")
+                            ->orWhere('serial_number_unit', 'like', "%{$search}%")
+                            ->orWhereHas('unittype', function ($q2) use ($search) {
+                                $q2->where('name', 'like', "%{$search}%");
+                            });
+                    });
+                }
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= '<a href="javascript:void(0)"
