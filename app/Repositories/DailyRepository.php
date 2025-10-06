@@ -17,12 +17,12 @@ class DailyRepository implements DailyRepositoryInterface
     {
         return $this->daily->orderBy("id", "desc")->get();
     }
-    
+
     public function datatable(
-        ?int $sitesId = null, 
-        ?int $shiftId = null, 
-        ?array $date = null)
-    {
+        ?int $sitesId = null,
+        ?int $shiftId = null,
+        ?string $date = null
+    ) {
         return $this->daily->with(["form"])
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
