@@ -114,23 +114,24 @@
     </script>
     <script type="text/javascript">
         $(document).ready(function () {
+            let table;
             $(function () {
-                var table = $('#activeTable').DataTable({
+                table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('daily-report.index') }}",
                         data: function (d) {
                             d.option = "active";
-                            // if ($('#location_id').val() !== 'all') {
-                            //     d.location_id = $('#location_id').val();
-                            // }
-                            // if ($('#shift_id').val() !== 'all') {
-                            //     d.shift_id = $('#shift_id').val();
-                            // }
-                            // if ($('#tanggal').val() !== 'all') {
-                            //     d.tanggal = $('#tanggal').val();
-                            // }
+                            if ($('#location_id').val() !== 'all') {
+                                d.location_id = $('#location_id').val();
+                            }
+                            if ($('#shift_id').val() !== 'all') {
+                                d.shift_id = $('#shift_id').val();
+                            }
+                            if ($('#tanggal').val() !== 'all') {
+                                d.tanggal = $('#tanggal').val();
+                            }
                         },
                         error: function (e) {
                             console.log(e);
@@ -196,7 +197,11 @@
                     ]
                 });
 
+                $("#btnFilter").on("click", () => {
+                    table.ajax.reload();
+                })
             });
+
 
             $('#btnCetak').on('click', function (e) {
                 e.preventDefault();
