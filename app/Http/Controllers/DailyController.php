@@ -239,9 +239,9 @@ class DailyController extends Controller
      */
     public function update(Request $request, $id)
     {
+        // dd("DAS");
         $formsItemsId = request()->forms_items_id;
         $daily = $this->daily->find($id);
-        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
         $location = $this->location->find($daily->location_id);
         $shift = $this->shift->find($daily->shift_id);
         $unit = $this->unit->find($daily->unit_id);
@@ -257,7 +257,10 @@ class DailyController extends Controller
                 ]);
             }
         }
+        $this->daily->update($id, ["comment" => request()->downtime_note]);
 
+        $daily = $this->daily->find($id);
+        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
 
         $year = now()->format('Y');
         $month = now()->format('m');

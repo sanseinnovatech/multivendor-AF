@@ -19,6 +19,7 @@ class Daily extends Model
         'code_report',
         'date',
         'status_daily',
+        "comment"
     ];
 
     /**
