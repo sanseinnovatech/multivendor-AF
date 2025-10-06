@@ -70,6 +70,7 @@ class CheckListController extends Controller
             'form_id'       => 'required|exists:forms,id',
             'user_id'       => 'required|exists:users,id',
             'shift_id'      => 'required|exists:shifts,id',
+            'location_id'   => 'required|exists:locations:id',
             'code_report'   => 'required|string|max:50',
             'date'          => 'required|date',
             'status_daily'  => 'nullable|in:pending,completed',
