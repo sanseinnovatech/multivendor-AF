@@ -87,6 +87,8 @@
     </div>
 
 
+
+
     @include('daily.modal.add')
     @include('daily.modal.edit')
 @endsection
@@ -359,15 +361,30 @@
 
             $(document).on('click', '.pdf', function () {
                 const id = $(this).data('id');
-                const url = `/daily-report/${id}`;
-                window.location.href = url;
+
+
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
-                    text: 'Berhasil Download PDF',
-                    timer: 2000,
-                    showConfirmButton: false
+                    icon: 'info',
+                    title: 'Informasi',
+                    text: "{{ session('success') }}",
+                    showCancelButton: true,
+                    showDenyButton: true,
+                    confirmButtonText: 'Print',
+                    denyButtonText: 'Preview',
+                    cancelButtonText: 'Batal',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const url = `/daily-report/${id}`;
+                        window.location.href = url;
+                    } else if (result.isDenied) {
+                        const url = `/daily-report/${id}?isPreview=true`;
+                        window.open(url, '_blank'); // ubah URL sesuai kebutuhan
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        // Aksi ketika tombol Batal ditekan
+                        console.log('Aksi dibatalkan');
+                    }
                 });
+
             });
 
             // Handle form submit edit

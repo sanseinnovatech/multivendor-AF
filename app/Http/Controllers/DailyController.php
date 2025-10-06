@@ -127,7 +127,7 @@ class DailyController extends Controller
     {
         try {
             $daily = $this->daily->find($id);
-
+            $isPreview = request()->isPreview;
             $year = \Carbon\Carbon::parse($daily->date)->format('Y');
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $locationName = str_replace(' ', '_', $daily->location->name);
@@ -139,7 +139,12 @@ class DailyController extends Controller
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.');
             }
 
-            return response()->download($filePath);
+            if (!$isPreview) {
+                return response()->download($filePath);
+            } else {
+                return response()->file($filePath);
+            }
+
 
         } catch (\Throwable $th) {
             return back()->with('error', 'Gagal download PDF: ' . $th->getMessage());
