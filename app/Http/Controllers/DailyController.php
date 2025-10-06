@@ -286,7 +286,6 @@ class DailyController extends Controller
             'user' => auth()->user(),
         ]);
 
-        return $pdf->stream();
         $pdf->save($filePath);
 
         $daily->update([
