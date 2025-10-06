@@ -16,7 +16,7 @@ class StatusRepository implements StatusRepositoryInterface
 
     public function all()
     {
-        return $this->status->orderBy("id", "desc")->get();
+        return $this->status->orderBy("id", "asc")->get();
     }
     public function datatable()
     {

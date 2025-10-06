@@ -15,23 +15,39 @@ class MasterController extends Controller
         $this->masterRepository = $masterRepository;
     }
 
-    public function getAllUser()
+    public function getAllUser(Request $request)
     {
-        $data = $this->masterRepository->getAllUser();
+        $search = $request->query('search');
+
+        $data = $this->masterRepository->getAllUser($search);
 
         return response()->json([
             'status' => 'success',
-            'data' => $data
+            'data'   => $data
         ]);
     }
 
-    public function getAllUnit()
+
+    public function getAllUnit(Request $request)
     {
-        $data = $this->masterRepository->getAllUnit();
+        $search = $request->query('search'); 
+        $data = $this->masterRepository->getAllUnit($search);
 
         return response()->json([
             'status' => 'success',
-            'data' => $data
+            'data'   => $data
         ]);
     }
+
+    public function getAllForm(Request $request)
+    {
+        $search = $request->query('search'); 
+        $data = $this->masterRepository->getAllForm($search);
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => $data
+        ]);
+    }
+
 }

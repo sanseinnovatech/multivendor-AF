@@ -15,6 +15,6 @@ class AuthRepository implements AuthRepositoryInterface
 
     public function login($email)
     {
-        return $this->model->where('email', $email)->first();
+        return $this->model->where('email', $email)->orWhere('username', $email)->first();
     }
 }

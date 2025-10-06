@@ -2,6 +2,7 @@
 namespace App\Repositories\ApiRpositories;
 
 use App\Interfaces\ApiInterface\MasterRepositoryInterface;
+use App\Models\Form;
 use App\Models\Unit;
 use App\Models\User;
 
@@ -9,48 +10,110 @@ class MasterRepository implements MasterRepositoryInterface
 {
     private $user;
     private $unit;
+    private $form;
 
-    public function __construct(User $user, Unit $unit)
+    public function __construct(User $user, Unit $unit, Form $form)
     {
         $this->user = $user;
         $this->unit = $unit;
+        $this->form = $form;
     }
 
-    public function getAllUser()
+    public function getAllUser($search = null)
     {
-        return $this->user
-            ->select('id', 'name', 'email', 'role_id') 
-            ->with(['role']) 
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'id'    => $user->id,
-                    'name'  => $user->name,
-                    'email' => $user->email,
-                    'role'  => $user->role->role, 
-                ];
+        $query = $this->user
+            ->select('id', 'name', 'email', 'role_id')
+            ->with(['role']);
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('email', 'LIKE', "%{$search}%");
             });
+        }
+
+        return $query->get()->map(function ($user) {
+            return [
+                'id'    => $user->id,
+                'name'  => $user->name,
+                'email' => $user->email,
+                'role'  => $user->role->role,
+            ];
+        });
     }
 
-    public function getAllUnit()
+
+    public function getAllUnit($search = null)
     {
-        return $this->unit
-            ->select('id', 'unit_code', 'unit_type', 'production_year', 'serial_number_unit', 'serial_number_chassis', 'hours_meter') 
-            ->with(['location', 'unittype', 'manufacture']) 
-            ->get()
-            ->map(function ($user) {
-                return [
-                    'id'    => $user->id,
-                    'unit_code'  => $user->unit_code,
-                    'location' => $user->location->name,
-                    'type_unit' => $user->unittype->name,
-                    'manufacture' => $user->manufacture->name,
-                    'unit_type' => $user->unit_type,
-                    'production_year' => $user->production_year,
-                    'serial_number_unit' => $user->serial_number_unit,
-                    'serial_number_chassis' => $user->serial_number_chassis,
-                    'hours_meter' => $user->hours_meter,
-                ];
+        $query = $this->unit
+            ->select(
+                'id',
+                'unit_code',
+                'unit_type',
+                'production_year',
+                'serial_number_unit',
+                'serial_number_chassis',
+                'hours_meter',
+                'location_id',       
+                'type_id',           
+                'manufacture_id'     
+            )
+            ->with(['location', 'unittype', 'manufacture']);
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('unit_code', 'LIKE', "%{$search}%")
+                ->orWhere('unit_type', 'LIKE', "%{$search}%")
+                ->orWhere('production_year', 'LIKE', "%{$search}%")
+                ->orWhere('serial_number_unit', 'LIKE', "%{$search}%")
+                ->orWhere('serial_number_chassis', 'LIKE', "%{$search}%")
+                ->orWhere('hours_meter', 'LIKE', "%{$search}%");
+            })
+            ->orWhereHas('location', function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%");
+            })
+            ->orWhereHas('unittype', function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%");
+            })
+            ->orWhereHas('manufacture', function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%");
             });
+        }
+
+        return $query->get()->map(function ($unit) {
+            return [
+                'id'                      => $unit->id,
+                'unit_code'               => $unit->unit_code,
+                'location'                => $unit->location->name,
+                'type_unit'               => $unit->unittype->name,
+                'manufacture'             => $unit->manufacture->name,
+                'unit_type'               => $unit->unit_type,
+                'production_year'         => $unit->production_year,
+                'serial_number_unit'      => $unit->serial_number_unit,
+                'serial_number_chassis'   => $unit->serial_number_chassis,
+                'hours_meter'             => $unit->hours_meter,
+            ];
+        });
+    }
+    
+    public function getAllForm($search = null)
+    {
+        $query = $this->form->select(['id', 'title', 'note', 'type_unit_id'])
+                    ->with('typeUnit');
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%");
+            });
+        }
+
+        return $query->get()->map(function ($user) {
+            return [
+                'id'    => $user->id,
+                'title'  => $user->title,
+                'note' => $user->note,
+                'typeunit'  => $user->typeunit->name,
+            ];
+        });
     }
 }
