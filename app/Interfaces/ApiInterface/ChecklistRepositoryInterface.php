@@ -8,4 +8,5 @@ interface ChecklistRepositoryInterface
     public function getFormDetail($formId, $unitId, $shiftId);
     public function getShift();
     public function getUnit($id);
+    public function createDailyWithDetails($data);
 }

@@ -3,6 +3,8 @@
 namespace App\Repositories\ApiRpositories;
 
 use App\Interfaces\ApiInterface\ChecklistRepositoryInterface;
+use App\Models\Daily;
+use App\Models\DetailDaily;
 use App\Models\Form;
 use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
@@ -132,6 +134,34 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $unit = Unit::where('type_id', $unitypeId)->get();
 
         return $unit;
+    }
+
+    public function createDailyWithDetails($data)
+    {
+        return DB::transaction(function () use ($data) {
+            $daily = Daily::create([
+                'form_id'       => $data['form_id'],
+                'user_id'       => $data['user_id'],
+                'shift_id'      => $data['shift_id'],
+                'code_report'   => $data['code_report'],
+                'date'          => $data['date'],
+                'status_daily'  => $data['status_daily'] ?? 'pending',
+            ]);
+
+            // 2️⃣ Simpan data detail_dailies (loop)
+            foreach ($data['details'] as $detail) {
+                DetailDaily::create([
+                    'dailies_id'    => $daily->id,
+                    'unit_id'       => $detail['unit_id'],
+                    'form_item_id'  => $detail['form_item_id'],
+                    'status_id'     => $detail['status_id'], // foreign ke tabel status
+                    'note'          => $detail['note'] ?? null,
+                ]);
+            }
+
+            // Return hasil akhir
+            return $daily->load(['details']);
+        });
     }
 
 }

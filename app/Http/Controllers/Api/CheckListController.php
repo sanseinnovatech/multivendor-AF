@@ -63,4 +63,37 @@ class CheckListController extends Controller
             ], 500);
         }
     }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'form_id'       => 'required|exists:forms,id',
+            'user_id'       => 'required|exists:users,id',
+            'shift_id'      => 'required|exists:shifts,id',
+            'code_report'   => 'required|string|max:50',
+            'date'          => 'required|date',
+            'status_daily'  => 'nullable|in:pending,completed',
+            'details'       => 'required|array|min:1',
+            'details.*.unit_id'      => 'required|exists:units,id',
+            'details.*.form_item_id' => 'required|exists:form_items,id',
+            'details.*.status_id'    => 'required|exists:status,id',
+            'details.*.note'         => 'nullable|string',
+        ]);
+
+        try {
+            $daily = $this->formRepository->createDailyWithDetails($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Daily report berhasil disimpan.',
+                'data'    => $daily,
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan daily report: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }
