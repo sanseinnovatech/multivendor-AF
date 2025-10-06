@@ -3,7 +3,7 @@
 
 <head>
     <title>Monthly Report</title>
-    <link rel="stylesheet" href="{{public_path('font-awesome-4.7.0/css/font-awesome.min.css')}}">
+    <link rel="stylesheet" href="{{ public_path('font-awesome-4.7.0/css/font-awesome.min.css') }}">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
     <style>
         body {
@@ -133,7 +133,6 @@
                 <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data Laporan Pada
                     Filter Bulan,Shift dan Equipment ini kosong</td>
             </tr>
-
         @else
             @foreach ($formItemsStatus as $formItemName => $statuses)
                 <tr>
@@ -144,28 +143,30 @@
                             @php $day = str_pad($i, 2, '0', STR_PAD_LEFT); @endphp
                             @if (isset($statuses[$day]))
                                 @if ($statuses[$day] == 'Baik')
-                                    <i class="fa fa-check-circle-o text-success" aria-hidden="true" style="color:green;font-size: 20px"></i>
-
-                                    <!-- Checkmark -->
+                                    <!-- Centang hijau -->
+                                    <i class="fa fa-check-circle-o" aria-hidden="true"
+                                        style="color:green; font-size:20px;"></i>
                                 @elseif ($statuses[$day] == 'Rusak')
-                                    <i class="fa fa-times-circle-o text-danger" aria-hidden="true" style="color:red;font-size: 20px"></i>
-                                    <!-- Crossmark -->
+                                    <!-- Silang merah -->
+                                    <i class="fa fa-times-circle-o" aria-hidden="true"
+                                        style="color:red; font-size:20px;"></i>
                                 @elseif ($statuses[$day] == 'Layak Pakai')
-                                    <i class="fa fa-times-circle-o text-warning" aria-hidden="true"
-                                        style="color:#FFDE21;font-size: 20px"></i>
-                                    <!-- Circle -->
+                                    <!-- Centang kuning -->
+                                    <i class="fa fa-check-circle-o" aria-hidden="true"
+                                        style="color:#FFDE21; font-size:20px;"></i>
+                                @elseif ($statuses[$day] == 'Tidak Tersedia')
+                                    <!-- Silang hitam -->
+                                    <i class="fa fa-times-circle-o" aria-hidden="true"
+                                        style="color:black; font-size:20px;"></i>
                                 @else
                                     -
-                                    <!-- Default Circle for other statuses -->
                                 @endif
                             @else
                                 -
-                                <!-- Circle for no status -->
                             @endif
                         </td>
                     @endfor
                 </tr>
-
             @endforeach
         @endif
     </table>
@@ -194,7 +195,8 @@
                     style="color:#FFDE21;font-size: 20px"></i>
 
             </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">layak Pakai</td>
+            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">layak Pakai
+            </td>
         </tr>
         <tr>
             <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
