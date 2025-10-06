@@ -45,7 +45,11 @@
                     columnDefs: [{
                         width: "50px",
                         targets: 0
-                    } // 0 adalah index kolom 'id'
+                    },
+                    {
+                        width: "250px",
+                        targets: 1
+                    }  // 0 adalah index kolom 'id'
                     ],
                     columns: [{
                         data: 'DT_RowIndex',
@@ -185,7 +189,7 @@
                     }
                 });
             });
-            
+
             // delete
             $(document).on("click", ".delete", function () {
                 var id = $(this).data("id");
