@@ -40,7 +40,7 @@
         }
 
         .header-right {
-            width: 30%;
+            width: 100%;
             text-align: right;
         }
 
@@ -95,15 +95,20 @@
 </head>
 
 <body>
-    <div class="header">
-        <div class="header-left">
-            <h1>{{ $daily->form->title }}</h1>
-            <p>Checklist unit operator untuk {{ $daily->unit->unittype->name }} per hari</p>
-        </div>
-        <div class="header-right">
-            <img style="width: 150px;" src="{{ public_path('images/logo.jpg') }}" alt="logo">
-        </div>
-    </div>
+    <table style="width: 100%; border-bottom: 2px solid #000; margin-bottom: 10px;">
+        <tr>
+            <td style="width: 70%; vertical-align: top;">
+                <h1 style="font-size: 18px; font-weight: bold; margin: 0;">{{ $daily->form->title }}</h1>
+                <p style="margin: 3px 0 0 0;">
+                    Checklist unit operator untuk {{ $daily->unit->unittype->name }} per hari
+                </p>
+            </td>
+            <td style="width: 30%; text-align: right; vertical-align: top;">
+                <img src="{{ public_path('images/logo.jpg') }}" style="width: 120px;" alt="logo">
+            </td>
+        </tr>
+    </table>
+
 
     <div class="report-info">
         <table>
@@ -112,11 +117,11 @@
                 <td>{{ $daily->code_report }}</td>
             </tr>
             <tr>
-                <td><strong>Vehicle Name :</strong></td>
+                <td><strong>Unit Name :</strong></td>
                 <td>{{ $unit->unittype->name }}</td>
             </tr>
             <tr>
-                <td><strong>Vehicle # :</strong></td>
+                <td><strong>Unit # :</strong></td>
                 <td>{{ $unit->unit_code }}</td>
             </tr>
             <tr>
@@ -134,7 +139,7 @@
         use Carbon\Carbon;
 
         $now = Carbon::now('Asia/Jakarta')->locale('id');
-        $no = 0;
+        $no = 1;
         $days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
         $currentDayIndex = $now->dayOfWeekIso - 1;
     @endphp
@@ -207,7 +212,7 @@
                                             $color = '#FFDE21';
                                         }
                                     @endphp
-                                    <span style="color:{{ $color }}">✔</span>
+                                    <span style="color:{{ $color }};font-size:20px">✔</span>
                                 @endif
                             </td>
                         @endforeach

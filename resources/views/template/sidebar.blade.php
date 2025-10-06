@@ -40,9 +40,9 @@
                                 request()->routeIs('roles.*') ||
                                 request()->routeIs('actions.*') ||
                                 request()->routeIs('locations.*') ||
-                                PermissionHelper::hasPermission('unit-type')->read ||
-                                PermissionHelper::hasPermission('units')->read ||
-                                PermissionHelper::hasPermission('manufactures')->read;
+                                request()->routeIs('unit-type.*') ||
+                                request()->routeIs('units.*') ||
+                                request()->routeIs('manufactures.*');
                         @endphp
 
                         <button
