@@ -43,6 +43,7 @@ class AuthController extends Controller
                 'access_token' => $token,
                 'token_type' => 'Bearer',
                 'role' => $user->role->role,
+                'location_id' => $user->location->id,
                 'location' => $user->location->name
                 ]
         ], 200);
