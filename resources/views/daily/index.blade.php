@@ -39,8 +39,8 @@
                 {{-- Tanggal --}}
                 <div class="col-md-4">
                     <label for="tanggal" class="form-label">Tanggal</label>
-                    <input type="date" id="tanggal" name="tanggal" class="form-control" value="{{ now()->format('Y-m-d') }}"
-                        autocomplete="off">
+                    <input type="date" id="tanggal" name="tanggal" class="form-control"
+                        value="{{ now()->format('Y-m-d') }}" autocomplete="off">
                 </div>
 
                 {{-- Tombol --}}
@@ -113,14 +113,14 @@
         @endif
     </script>
     <script type="text/javascript">
-        $(document).ready(function () {
-            $(function () {
+        $(document).ready(function() {
+            $(function() {
                 var table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('daily-report.index') }}",
-                        data: function (d) {
+                        data: function(d) {
                             d.option = "active";
                             // if ($('#location_id').val() !== 'all') {
                             //     d.location_id = $('#location_id').val();
@@ -132,73 +132,89 @@
                             //     d.tanggal = $('#tanggal').val();
                             // }
                         },
-                        error: function (e) {
+                        error: function(e) {
                             console.log(e);
                         }
                     },
                     columnDefs: [{
-                        width: "50px",
-                        targets: 0
-                    } // 0 adalah index kolom 'id'
+                            width: "50px",
+                            targets: 0
+                        } // 0 adalah index kolom 'id'
                     ],
                     columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'code_report',
-                        name: 'code_report'
-                    },
-                    {
-                        data: 'vehicle',
-                        name: 'vehicle'
-                    },
-                    {
-                        data: 'Checklist',
-                        name: 'Checklist'
-                    },
-                    {
-                        data: 'date',
-                        name: 'date'
-                    },
-                    {
-                        data: 'location',
-                        name: 'location'
-                    },
-                    {
-                        data: 'user',
-                        name: 'user'
-                    },
-                    {
-                        data: 'shift',
-                        name: 'shift',
-                        render: function (data, type, row) {
-                            return 'Shift - ' + data;
-                        }
-                    },
-                    {
-                        data: 'status_checklist',
-                        name: 'status_checklist'
-                    },
-                    {
-                        data: 'rusak_count',
-                        name: 'rusak_count'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex',
+                            className: 'text-center',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'code_report',
+                            name: 'code_report'
+                        },
+                        {
+                            data: 'vehicle',
+                            name: 'vehicle'
+                        },
+                        {
+                            data: 'Checklist',
+                            name: 'Checklist'
+                        },
+                        {
+                            data: 'date',
+                            name: 'date',
+                            render: function(data, type, row) {
+                                if (!data) return '-';
+
+                                const d = new Date(data);
+                                const pad = (n) => String(n).padStart(2, '0');
+
+                                const day = pad(d.getDate());
+                                const month = pad(d.getMonth() + 1);
+                                const year = d.getFullYear();
+
+                                const hours = pad(d.getHours());
+                                const minutes = pad(d.getMinutes());
+                                const seconds = pad(d.getSeconds());
+
+                                return `${day}-${month}-${year} | ${hours}:${minutes}:${seconds}`;
+                            }
+                        },
+                        {
+                            data: 'location',
+                            name: 'location'
+                        },
+                        {
+                            data: 'user',
+                            name: 'user'
+                        },
+                        {
+                            data: 'shift',
+                            name: 'shift',
+                            render: function(data, type, row) {
+                                return 'Shift - ' + data;
+                            }
+                        },
+                        {
+                            data: 'status_checklist',
+                            name: 'status_checklist'
+                        },
+                        {
+                            data: 'rusak_count',
+                            name: 'rusak_count'
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
                     ]
                 });
 
             });
 
-            $('#btnCetak').on('click', function (e) {
+            $('#btnCetak').on('click', function(e) {
                 e.preventDefault();
 
                 let site_id = $('#location_id').val();
@@ -236,7 +252,7 @@
                     xhrFields: {
                         responseType: 'blob' // supaya bisa handle file zip
                     },
-                    success: function (data, status, xhr) {
+                    success: function(data, status, xhr) {
                         Swal.close();
                         // 🧠 Cek apakah responsenya JSON error (bukan file)
                         const contentType = xhr.getResponseHeader('Content-Type');
@@ -244,7 +260,7 @@
                         if (contentType && contentType.indexOf('application/json') !== -1) {
                             // Konversi blob ke JSON
                             const reader = new FileReader();
-                            reader.onload = function () {
+                            reader.onload = function() {
                                 const json = JSON.parse(reader.result);
                                 Swal.fire({
                                     icon: 'error',
@@ -260,7 +276,8 @@
                         let filename = `Laporan_PDF_${tanggal}.zip`; // default
 
                         if (disposition && disposition.indexOf('filename=') !== -1) {
-                            let matches = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                            let matches = disposition.match(
+                                /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
                             if (matches != null && matches[1]) {
                                 filename = matches[1].replace(/['"]/g, '');
                             }
@@ -281,7 +298,7 @@
                             confirmButtonColor: '#3085d6'
                         });
                     },
-                    error: function (xhr) {
+                    error: function(xhr) {
 
                         Swal.close();
 
@@ -290,7 +307,7 @@
                         try {
                             const json = JSON.parse(xhr.responseText);
                             if (json.error) message = json.error;
-                        } catch (e) { }
+                        } catch (e) {}
 
                         Swal.fire({
                             icon: 'error',
@@ -349,7 +366,7 @@
             // });
 
             // edit
-            $(document).on('click', '.edit', function () {
+            $(document).on('click', '.edit', function() {
                 let id = $(this).data('id');
                 let name = $(this).data('name');
                 let actions = $(this).data('actions');
@@ -359,7 +376,7 @@
                 $('#modalEdit').modal('show');
             });
 
-            $(document).on('click', '.pdf', function () {
+            $(document).on('click', '.pdf', function() {
                 const id = $(this).data('id');
 
 
@@ -388,7 +405,7 @@
             });
 
             // Handle form submit edit
-            $('#formEdit').on('submit', function (e) {
+            $('#formEdit').on('submit', function(e) {
                 e.preventDefault();
                 const form = $(this);
 
@@ -411,7 +428,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: form.serialize(),
-                    success: function (response) {
+                    success: function(response) {
                         $('#modalEdit').modal('hide');
 
                         Swal.fire({
@@ -424,7 +441,7 @@
 
                         $('.data-table').DataTable().ajax.reload();
                     },
-                    error: function (xhr) {
+                    error: function(xhr) {
                         let message = xhr.responseJSON?.message ||
                             'Terjadi kesalahan saat update.';
                         Swal.fire({
@@ -436,7 +453,7 @@
                 });
             });
             // delete
-            $(document).on("click", ".delete", function () {
+            $(document).on("click", ".delete", function() {
                 var id = $(this).data("id");
 
                 Swal.fire({
@@ -456,18 +473,18 @@
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
-                            success: function (res) {
+                            success: function(res) {
                                 Swal.fire('Terhapus!', res.message, 'success');
                                 $('.data-table').DataTable().ajax.reload();
                             },
-                            error: function (xhr) {
+                            error: function(xhr) {
                                 Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                             }
                         });
                     }
                 });
             });
-            $('#btnFilter').on('click', function () {
+            $('#btnFilter').on('click', function() {
                 table.ajax.reload();
             });
         })

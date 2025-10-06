@@ -88,6 +88,24 @@ class DailyController extends Controller
             $location = $this->location->find(auth()->user()->location_id);
             $shift = $this->shift->find($request->shift_id);
 
+           $data_ready = Daily::with('shift', 'unit')
+            ->where('form_id', $request->form_id)
+            ->where('shift_id', $request->shift_id)
+            ->where('location_id', auth()->user()->location_id)
+            ->whereDay('date', now()->day)
+            ->whereMonth('date', now()->month)
+            ->whereYear('date', now()->year)
+            ->first();
+
+            if ($data_ready) {
+                $shift = $data_ready->shift->name;
+                $unit = $data_ready->unit->unit_code;
+                return response()->json([
+                    'status' => 2,
+                    'message' => 'Mohon maaf, Shift-'.$shift. ', Unit '. $unit .' sudah melakukan Checklist Harian.'
+                ]);
+            }
+
             $code_report = 'do_' . now()->format('Ymd') . '_' .
                 $location->name . '_' .
                 $unit->unit_code . '_' .
