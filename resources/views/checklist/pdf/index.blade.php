@@ -3,6 +3,7 @@
 
 <head>
     <title>Daily Report - {{ $daily->code_report }}</title>
+    <link rel="stylesheet" href="{{ public_path('font-awesome-4.7.0/css/font-awesome.min.css') }}">
     <style>
         body {
             font-family: DejaVu Sans, sans-serif;
@@ -100,7 +101,7 @@
             <p>Checklist unit operator untuk {{ $daily->unit->unittype->name }} per hari</p>
         </div>
         <div class="header-right">
-            <img src="{{ asset('assets/images/pmm_logo.png') }}" alt="PMM Logo">
+            <img style="width: 150px;" src="{{ public_path('images/logo.jpg') }}" alt="logo">
         </div>
     </div>
 
@@ -187,22 +188,32 @@
             @foreach ($daily->form->sections as $index => $section)
                 @foreach ($section->items as $key => $item)
                     @php
-                        $no++;
                         $currentDailyItem = $daily_item->firstWhere('form_item_id', $item->id);
                     @endphp
                     <tr>
-                        <td>{{ $no }}</td>
+                        <td>{{ $no++ }}</td>
                         <td class="text-left">{{ $item->name }}</td>
 
                         @foreach ($status as $st)
                             <td>
                                 @if ($currentDailyItem && $currentDailyItem->status_id == $st->id)
-                                    ✔
+                                    @php
+                                        $color = '#000000';
+                                        if ($st->name == 'Baik') {
+                                            $color = 'green';
+                                        } elseif ($st->name == 'Rusak') {
+                                            $color = 'red';
+                                        } elseif ($st->name == 'Layak Pakai') {
+                                            $color = '#FFDE21';
+                                        }
+                                    @endphp
+                                    <span style="color:{{ $color }}">✔</span>
                                 @endif
+
                             </td>
                         @endforeach
 
-                        <td class="text-left">{{ $currentDailyItem->note ?? '-' }}</td>
+                        <td class="text-left">{{ $currentDailyItem->note ?? '' }}</td>
                     </tr>
                 @endforeach
             @endforeach
