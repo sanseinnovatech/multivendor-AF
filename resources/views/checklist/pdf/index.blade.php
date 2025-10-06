@@ -209,7 +209,6 @@
                                     @endphp
                                     <span style="color:{{ $color }}">✔</span>
                                 @endif
-
                             </td>
                         @endforeach
 
@@ -217,6 +216,7 @@
                     </tr>
                 @endforeach
             @endforeach
+
         </tbody>
         <tfoot>
             @php
