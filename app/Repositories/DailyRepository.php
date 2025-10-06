@@ -26,7 +26,7 @@ class DailyRepository implements DailyRepositoryInterface
         return $this->daily->with(["form"])
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
-            ->when($date, fn($q) => $q->where('date', $date))
+            ->when($date, fn($q) => $q->whereDate('date', $date))
             ->orderBy("id", "desc");
     }
 
