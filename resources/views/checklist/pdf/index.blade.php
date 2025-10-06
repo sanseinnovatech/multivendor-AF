@@ -188,7 +188,7 @@
                 @foreach ($section->items as $key => $item)
                     @php
                         $no++;
-                        $currentDailyItem = $daily->detail->firstWhere('form_items_id', $item->id);
+                        $currentDailyItem = $daily_item->firstWhere('form_item_id', $item->id);
                     @endphp
                     <tr>
                         <td>{{ $no }}</td>
@@ -196,13 +196,13 @@
 
                         @foreach ($status as $st)
                             <td>
-                                @if (optional($currentDailyItem)->status === $st->name)
+                                @if ($currentDailyItem && $currentDailyItem->status_id == $st->id)
                                     ✔
                                 @endif
                             </td>
                         @endforeach
 
-                        <td class="text-left">{{ $currentDailyItem->catatan ?? '' }}</td>
+                        <td class="text-left">{{ $currentDailyItem->note ?? '-' }}</td>
                     </tr>
                 @endforeach
             @endforeach

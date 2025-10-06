@@ -132,8 +132,9 @@ class DailyController extends Controller
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $locationName = str_replace(' ', '_', $daily->location->name);
             $fileName = "{$daily->code_report}.pdf";
-
-            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$fileName}");
+            $shift = Shift::find($daily->shift_id);
+            
+            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.');
@@ -235,6 +236,7 @@ class DailyController extends Controller
     {
         $formsItemsId = request()->forms_items_id;
         $daily = $this->daily->find($id);
+        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
         $location = $this->location->find($daily->location_id);
         $shift = $this->shift->find($daily->shift_id);
         $unit = $this->unit->find($daily->unit_id);
@@ -250,12 +252,14 @@ class DailyController extends Controller
                 ]);
             }
         }
+
+        
         $year = now()->format('Y');
         $month = now()->format('m');
         $locationName = str_replace(' ', '_', $location->name);
 
         $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
-
+        
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);
         }
@@ -264,11 +268,22 @@ class DailyController extends Controller
         $fileName = "{$daily->code_report}.pdf";
         $filePath = "{$folderPath}/{$fileName}";
 
+        // return view('checklist.pdf.index', [
+        //     'daily' => $daily,
+        //     'unit' => $unit,
+        //     'location' => $location,
+        //     'shift' => $shift,
+        //     'daily_item' => $daily_item,
+        //     'status' => $status,
+        //     'user' => auth()->user(),
+        // ]);
+
         $pdf = Pdf::loadView('checklist.pdf.index', [
             'daily' => $daily,
             'unit' => $unit,
             'location' => $location,
             'shift' => $shift,
+            'daily_item' => $daily_item,
             'status' => $status,
             'user' => auth()->user(),
         ]);
