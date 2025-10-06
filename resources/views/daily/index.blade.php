@@ -369,7 +369,7 @@
                     text: "{{ session('success') }}",
                     showCancelButton: true,
                     showDenyButton: true,
-                    confirmButtonText: 'Print',
+                    confirmButtonText: 'Cetak Pdf',
                     denyButtonText: 'Preview',
                     cancelButtonText: 'Batal',
                 }).then((result) => {
