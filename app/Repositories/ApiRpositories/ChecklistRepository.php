@@ -162,7 +162,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             }
 
             // Return hasil akhir
-            return $daily->load(['details']);
+            return $daily->load(['detail']);
         });
     }
 
