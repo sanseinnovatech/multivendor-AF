@@ -258,6 +258,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             $month = now()->format('m');
             $locationName = str_replace(' ', '_', $location->name);
             $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+
             if (!File::exists($folderPath)) {
                 File::makeDirectory($folderPath, 0777, true, true);
             }
@@ -280,9 +281,10 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             Log::info("✅ PDF berhasil dibuat: {$filePath}");
         } catch (\Exception $e) {
             Log::error("❌ Error generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
-            throw $e;
+            throw $e; 
         }
     }
+
 
 
      public function deleteDailyWithDetails($id)
