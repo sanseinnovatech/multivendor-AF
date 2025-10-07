@@ -162,7 +162,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'location_id' => $data['location_id'],
                 'unit_id' => $data['unit_id'],
                 'code_report' => $code_report,
-                'date' => $data['date'],
+                'date' => now(),
                 'status_daily' => $data['status_daily'] ?? 'pending',
             ]);
 
