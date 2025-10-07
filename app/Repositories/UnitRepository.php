@@ -3,6 +3,7 @@ namespace App\Repositories;
 
 use App\Interfaces\UnitRepositoryInterface;
 use App\Models\Unit;
+use Illuminate\Support\Facades\DB;
 
 class UnitRepository implements UnitRepositoryInterface
 {
@@ -23,6 +24,18 @@ class UnitRepository implements UnitRepositoryInterface
 
         return $this->model->orderBy('id', 'desc')->get();
     }
+    public function getDashboard()
+    {
+        $unitStats = DB::table('unit as e')
+            ->join('type_units as t', 'e.type_id', '=', 't.id')
+            ->select('t.name as type_name', DB::raw('COUNT(e.id) as total_unit'))
+            ->groupBy('t.id', 't.name')
+            ->orderByDesc('total_unit')
+            ->get();
+            
+        return $unitStats;
+    }
+    
     public function datatableMonthly()
     {
         $user = auth()->user();

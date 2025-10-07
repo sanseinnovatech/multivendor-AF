@@ -63,6 +63,21 @@ class CheckListController extends Controller
             ], 500);
         }
     }
+    public function getHistory()
+    {
+        try {
+            $data = $this->formRepository->getHistory();
+            return response()->json([
+                'status' => 'success',
+                'data' => $data
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Gagal mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
     public function store(Request $request)
     {

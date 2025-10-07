@@ -127,6 +127,55 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
+    public function getHistory(){
+       $data = DB::table('dailies')
+            ->join('units', 'dailies.unit_id', '=', 'units.id')
+            ->join('unit_types', 'units.unittype_id', '=', 'unit_types.id')
+            ->join('forms', 'dailies.form_id', '=', 'forms.id')
+            ->join('users', 'dailies.user_id', '=', 'users.id')
+            ->join('locations', 'dailies.location_id', '=', 'locations.id')
+            ->join('shifts', 'dailies.shift_id', '=', 'shifts.id')
+            ->select([
+                'dailies.id',
+                'dailies.code_report',
+                'units.unit_code',
+                'unit_types.name as unit_type_name',
+                'forms.title as form_title',
+                'users.name as user_name',
+                'locations.name as location_name',
+
+                DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
+
+                // Total item rusak
+                DB::raw('(
+                    SELECT COUNT(*)
+                    FROM details 
+                    JOIN statuses ON statuses.id = details.status_id
+                    WHERE details.dailies_id = dailies.id
+                    AND statuses.name LIKE "%rusak%"
+                ) as rusak_count'),
+
+                // Status checklist
+                DB::raw('(
+                    CASE
+                        WHEN (
+                            SELECT COUNT(*)
+                            FROM details 
+                            JOIN statuses ON statuses.id = details.status_id
+                            WHERE details.dailies_id = dailies.id
+                            AND statuses.name LIKE "%rusak%"
+                        ) > 0
+                        THEN "Item Rusak"
+                        ELSE "Tidak Ada Yang Rusak"
+                    END
+                ) as status_checklist'),
+            ])
+            ->orderBy('dailies.id', 'desc')
+            ->get();
+
+        return $data;
+    }
+
     public function getUnit($id)
     {
         $unitypeId = Form::select('type_unit_id')->where('id', $id);
