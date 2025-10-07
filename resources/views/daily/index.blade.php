@@ -405,7 +405,6 @@
                         console.log('Aksi dibatalkan');
                     }
                 });
-
             });
 
             // Handle form submit edit

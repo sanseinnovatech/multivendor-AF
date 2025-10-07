@@ -46,6 +46,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/delete-history/{id}', [ChecklistController::class, 'deleteHistory']);
     
+    Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 });
 
 
