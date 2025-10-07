@@ -144,7 +144,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'dailies.id',
                 'dailies.code_report',
                 'units.unit_code',
-                'unit_types.name as unit_type_name',
+                'type_units.name as unit_type_name',
                 'forms.title as form_title',
                 'users.name as user_name',
                 'locations.name as location_name',
