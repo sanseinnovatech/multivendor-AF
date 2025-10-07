@@ -154,9 +154,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 // Total item rusak
                 DB::raw('(
                     SELECT COUNT(*)
-                    FROM details 
-                    JOIN status ON status.id = details.status_id
-                    WHERE details.dailies_id = dailies.id
+                    FROM detail_dailies 
+                    JOIN status ON status.id = detail_dailies.status_id
+                    WHERE detail_dailies.dailies_id = dailies.id
                     AND status.name LIKE "%rusak%"
                 ) as rusak_count'),
 
@@ -166,8 +166,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                         WHEN (
                             SELECT COUNT(*)
                             FROM detail_dailies 
-                            JOIN status ON status.id = details.status_id
-                            WHERE details.dailies_id = dailies.id
+                            JOIN status ON status.id = detail_dailies.status_id
+                            WHERE detail_dailies.dailies_id = dailies.id
                             AND status.name LIKE "%rusak%"
                         ) > 0
                         THEN "Ada Yang Rusak"
