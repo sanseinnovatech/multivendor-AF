@@ -87,17 +87,17 @@ class CheckListController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'form_id'       => 'required|exists:forms,id',
-            'user_id'       => 'required|exists:users,id',
-            'shift_id'      => 'required|exists:shifts,id',
-            'location_id'   => 'required',
-            'unit_id'       => 'required',
-            'status_daily'  => 'nullable|in:pending,completed',
-            'details'       => 'required|array|min:1',
-            'details.*.unit_id'      => 'required|exists:units,id',
+            'form_id' => 'required|exists:forms,id',
+            'user_id' => 'required|exists:users,id',
+            'shift_id' => 'required|exists:shifts,id',
+            'location_id' => 'required',
+            'unit_id' => 'required',
+            'status_daily' => 'nullable|in:pending,completed',
+            'details' => 'required|array|min:1',
+            'details.*.unit_id' => 'required|exists:units,id',
             'details.*.form_item_id' => 'required|exists:form_items,id',
-            'details.*.status_id'    => 'required|exists:status,id',
-            'details.*.note'         => 'nullable|string',
+            'details.*.status_id' => 'required|exists:status,id',
+            'details.*.note' => 'nullable|string',
         ]);
 
         try {
@@ -106,7 +106,7 @@ class CheckListController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Daily report berhasil disimpan dan PDF dibuat (jika tidak error).',
-                'data'    => $daily,
+                'data' => $daily,
             ], 201);
 
         } catch (\Throwable $e) {
@@ -118,7 +118,7 @@ class CheckListController extends Controller
         }
     }
 
-    
+
     public function pdf($id)
     {
         try {

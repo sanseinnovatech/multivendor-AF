@@ -16,6 +16,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ChecklistRepository implements ChecklistRepositoryInterface
 {
@@ -134,8 +135,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
-    public function getHistory(){
-       $data = DB::table('dailies')
+    public function getHistory()
+    {
+        $data = DB::table('dailies')
             ->join('units', 'dailies.unit_id', '=', 'units.id')
             ->join('type_units', 'units.type_id', '=', 'type_units.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
@@ -156,7 +158,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 // Total item rusak
                 DB::raw('(
                     SELECT COUNT(*)
-                    FROM detail_dailies 
+                    FROM detail_dailies
                     JOIN status ON status.id = detail_dailies.status_id
                     WHERE detail_dailies.dailies_id = dailies.id
                     AND status.name LIKE "%rusak%"
@@ -167,7 +169,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     CASE
                         WHEN (
                             SELECT COUNT(*)
-                            FROM detail_dailies 
+                            FROM detail_dailies
                             JOIN status ON status.id = detail_dailies.status_id
                             WHERE detail_dailies.dailies_id = dailies.id
                             AND status.name LIKE "%rusak%"
@@ -194,6 +196,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function createDailyWithDetails($data)
     {
+        // Jalankan transaksi database
         $daily = DB::transaction(function () use ($data) {
 
             $unit = Unit::findOrFail($data["unit_id"]);
@@ -206,6 +209,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 $shift->name . '_' .
                 str_replace(' ', '_', auth()->user()->name);
 
+            // Simpan data utama
             $daily = Daily::create([
                 'form_id' => $data['form_id'],
                 'user_id' => $data['user_id'],
@@ -217,35 +221,38 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'status_daily' => $data['status_daily'] ?? 'pending',
             ]);
 
+            // Simpan detail
             foreach ($data['details'] as $detail) {
                 DetailDaily::create([
                     'dailies_id' => $daily->id,
                     'unit_id' => $detail['unit_id'],
                     'form_item_id' => $detail['form_item_id'],
-                    'status_id' => $detail['status_id'], 
+                    'status_id' => $detail['status_id'],
                     'note' => $detail['note'] ?? null,
                 ]);
             }
 
+            // Jalankan setelah commit sukses (bukan saat rollback)
+            DB::afterCommit(function () use ($daily, $location, $shift, $unit) {
+                try {
+                    $this->generatePdf($daily, $location, $shift, $unit);
+
+                    // Update status jadi "completed" hanya jika PDF sukses dibuat
+                    $daily->update(["status_daily" => "completed"]);
+
+                    Log::info("✅ PDF dan status berhasil dibuat untuk daily_id={$daily->id}");
+                } catch (\Exception $e) {
+                    Log::error("❌ Gagal generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
+                }
+            });
+
             return $daily;
         });
 
-        try {
-            $location = Location::findOrFail(auth()->user()->location_id);
-            $shift = Shift::findOrFail($data["shift_id"]);
-            $unit = Unit::findOrFail($data["unit_id"]);
-
-            $this->generatePdf($daily, $location, $shift, $unit);
-
-            // Update status setelah PDF sukses dibuat
-            $daily->update(["status_daily" => "completed"]);
-
-        } catch (\Exception $e) {
-            Log::error("❌ Gagal generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
-        }
-
+        // Return data lengkap setelah transaksi selesai
         return $daily->load('detail');
     }
+
 
 
     private function generatePdf($daily, $location, $shift, $unit)
@@ -256,13 +263,14 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
             $year = now()->format('Y');
             $month = now()->format('m');
-            $locationName = str_replace(' ', '_', $location->name);
-            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shift->name}");
 
             if (!File::exists($folderPath)) {
                 File::makeDirectory($folderPath, 0777, true, true);
             }
 
+            $status = Status::all();
             $fileName = "{$daily->code_report}.pdf";
             $filePath = "{$folderPath}/{$fileName}";
 
@@ -277,17 +285,16 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ]);
 
             $pdf->save($filePath);
+            $publicUrl = asset("storage/{$filePath}");
 
-            Log::info("✅ PDF berhasil dibuat: {$filePath}");
+            return $publicUrl;
         } catch (\Exception $e) {
             Log::error("❌ Error generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
-            throw $e; 
+            throw $e;
         }
     }
 
-
-
-     public function deleteDailyWithDetails($id)
+    public function deleteDailyWithDetails($id)
     {
         $daily = Daily::where('id', $id)->first();
 

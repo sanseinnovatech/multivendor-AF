@@ -157,6 +157,9 @@ class DailyController extends Controller
             if (!File::exists($filePath)) {
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.');
             }
+            if (ob_get_level()) {
+                ob_end_clean();
+            }
 
             if (!$isPreview) {
                 return response()->download($filePath);
@@ -195,7 +198,7 @@ class DailyController extends Controller
 
             if (!File::exists($folderPath)) {
                 return response()->json([
-                    'error' => 'Folder tidak ditemukan di public.' . $folderPath
+                    'error' => 'Folder tidak ditemukan di public.'
                 ], 404);
             }
 
