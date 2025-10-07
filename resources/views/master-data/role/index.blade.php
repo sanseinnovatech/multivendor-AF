@@ -221,10 +221,10 @@
                     method: "GET",
                     success: (data) => {
                         data.access.forEach(d => {
-                            $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`).prop('checked', d.read).trigger('change');
-                            $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`).prop('checked', d.update).trigger('change');
-                            $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`).prop('checked', d.create).trigger('change');
-                            $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`).prop('checked', d.delete).trigger('change');
+                            $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`).prop('checked', d.read == true || d.read == 1 || d.read === "1").trigger('change');
+                            $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`).prop('checked', d.update == true || d.update == 1 || d.update === "1").trigger('change');
+                            $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`).prop('checked', d.create == true || d.create == 1 || d.create === "1").trigger('change');
+                            $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`).prop('checked', d.delete == true || d.delete == 1 || d.delete === "1").trigger('change');
                         });
 
                     }
