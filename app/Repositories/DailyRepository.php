@@ -3,6 +3,8 @@ namespace App\Repositories;
 
 use App\Interfaces\DailyRepositoryInterface;
 use App\Models\Daily;
+use App\Models\DetailDaily;
+use Illuminate\Support\Facades\File;
 
 class DailyRepository implements DailyRepositoryInterface
 {
@@ -15,6 +17,7 @@ class DailyRepository implements DailyRepositoryInterface
 
     public function all()
     {
+
         return $this->daily->orderBy("id", "desc")->get();
     }
 
@@ -50,6 +53,21 @@ class DailyRepository implements DailyRepositoryInterface
     public function delete($id)
     {
         $daily = $this->daily->find($id);
+        $year = \Carbon\Carbon::parse($daily->date)->format('Y');
+        $month = \Carbon\Carbon::parse($daily->date)->format('m');
+        $locationName = str_replace(' ', '_', $daily->location->name);
+
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$daily->shift->name}");
+
+
+
+        $fileName = "{$daily->code_report}.pdf";
+        $filePath = "{$folderPath}/{$fileName}";
+        if (File::exists($filePath)) {
+            File::delete($filePath);
+        }
+
+        DetailDaily::where("dailies_id", $id)->delete();
         return $daily->delete();
 
     }

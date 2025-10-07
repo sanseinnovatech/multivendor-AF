@@ -13,6 +13,7 @@ use App\Models\DetailDaily;
 use App\Models\Location;
 use App\Models\Shift;
 use Carbon\Carbon;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -88,21 +89,21 @@ class DailyController extends Controller
             $location = $this->location->find(auth()->user()->location_id);
             $shift = $this->shift->find($request->shift_id);
 
-           $data_ready = Daily::with('shift', 'unit')
-            ->where('form_id', $request->form_id)
-            ->where('shift_id', $request->shift_id)
-            ->where('location_id', auth()->user()->location_id)
-            ->whereDay('date', now()->day)
-            ->whereMonth('date', now()->month)
-            ->whereYear('date', now()->year)
-            ->first();
+            $data_ready = Daily::with('shift', 'unit')
+                ->where('form_id', $request->form_id)
+                ->where('shift_id', $request->shift_id)
+                ->where('location_id', auth()->user()->location_id)
+                ->whereDay('date', now()->day)
+                ->whereMonth('date', now()->month)
+                ->whereYear('date', now()->year)
+                ->first();
 
             if ($data_ready) {
                 $shift = $data_ready->shift->name;
                 $unit = $data_ready->unit->unit_code;
                 return response()->json([
                     'status' => 2,
-                    'message' => 'Mohon maaf, Shift-'.$shift. ', Unit '. $unit .' sudah melakukan Checklist Harian.'
+                    'message' => 'Mohon maaf, Shift-' . $shift . ', Unit ' . $unit . ' sudah melakukan Checklist Harian.'
                 ]);
             }
 
@@ -320,7 +321,26 @@ class DailyController extends Controller
      */
     public function destroy($id)
     {
-        //
+        try {
+            $this->daily->delete($id);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Daily report berhasil dihapus!'
+            ]);
+        } catch (QueryException $e) {
+            if ($e->getCode() == '23000') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghapus Daily report karena masih digunakan di data lain.'
+                ], 400);
+            }
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat menghapus Daily report.'
+            ], 500);
+        }
     }
 
     public function datatable($data)
@@ -364,20 +384,22 @@ class DailyController extends Controller
                 }
             })
             ->addColumn('action', function ($row) {
+                $canDelete = PermissionHelper::hasPermission("daily-report")->delete;
+
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= '<a href="javascript:void(0)"
                         data-id="' . $row->id . '"
                         class="pdf btn btn-info btn-sm"><i class="fa fa-print"></i></a>';
 
-                $actionBtn .= request()->option == "active" ?
-                    '<a href="javascript:void(0)"
+                // $actionBtn .= request()->option == "active" ?
+                //     '<a href="javascript:void(0)"
+                //                 data-id="' . $row->id . '"
+                //                 data-name="' . $row->name . '"
+                //                 class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
+    
+                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
-                                class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
-
-                $actionBtn .= '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>';
+                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
 
                 $actionBtn .= "</div>";
                 return $actionBtn;
