@@ -195,7 +195,7 @@ class DailyController extends Controller
 
             if (!File::exists($folderPath)) {
                 return response()->json([
-                    'error' => 'Folder tidak ditemukan di public.' . $folderPath
+                    'error' => 'Folder tidak ditemukan di public.'
                 ], 404);
             }
 
