@@ -67,7 +67,7 @@
 
                                     <div class="text-center">
                                         <i class="bi bi-tractor {{ $color }}" style="font-size: 3rem;"></i>
-                                        <div>{{ $item->unittype->name ?? 'Unknown' }}</div>
+                                        <div>{{ $item->unit_code ?? 'Unknown' }}</div>
                                         <small>{{ $label }}</small>
                                     </div>
                                 @endforeach
