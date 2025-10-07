@@ -29,7 +29,7 @@ class DashboardController extends Controller
         $sites = Location::all();
         $tanggal = request()->tanggal ?? now()->toDateString();
         $dailyList = Daily::with(['shift', 'unit', 'detail'])
-            // ->select("dailies.unit_id", "dailies.shift_id", )
+            ->select("dailies.unit_id", "dailies.shift_id", "dailies.id")
             ->whereDate('date', $tanggal)
             ->groupBy("dailies.id", 'dailies.unit_id', 'dailies.shift_id')
             ->get()
