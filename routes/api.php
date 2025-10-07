@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CheckListController;
 use App\Http\Controllers\Api\MasterController;
+use App\Http\Controllers\ChecklistController as ControllersChecklistController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('/dailies', [CheckListController::class, 'store']);
 
     Route::get('/history', [CheckListController::class, 'getHistory']);
+
+    Route::post('/delete-history', [ChecklistController::class, 'deleteHistory']);
     
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 });

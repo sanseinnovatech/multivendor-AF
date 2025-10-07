@@ -152,4 +152,14 @@ class CheckListController extends Controller
         }
     }
 
+
+    public function deleteHistory($id)
+    {
+        $this->formRepository->deleteDailyWithDetails($id);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'data berhasil dihapus'
+        ]);
+    }
 }
