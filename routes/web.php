@@ -61,9 +61,9 @@ Route::middleware(['auth'])->group(function () {
         // dailies
         route::resource('/daily-report', DailyController::class);
 
+        route::resource('/monthly-report', MonthlyController::class)->except(["store", "update", "show", "destroy", "create"]);
+        Route::get('monthly/{untId}/{month}/{year}/{shift}/pdf', [MonthlyController::class, 'generatePdf'])->name('monthly.pdf');
     });
-    route::resource('/monthly-report', MonthlyController::class)->except(["store", "update", "show", "destroy", "create"]);
-    Route::get('monthly/{untId}/{month}/{year}/{shift}/pdf', [MonthlyController::class, 'generatePdf'])->name('monthly.pdf');
 
     Route::prefix('api')->group(function () {
         Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');

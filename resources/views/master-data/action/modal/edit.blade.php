@@ -13,10 +13,8 @@
                         <select name="parent_menu" id="edit_parent_name" class="form-control" required>
                             <option value="">Pilih Kelompok Action</option>
                             <option value="Master Data">Master Data</option>
-                            <option value="MAMI">MAMI</option>
-                            <option value="PAPI">PAPI</option>
-                            <option value="Ema">Ema</option>
-                            <option value="Profile">Profil</option>
+                            <option value="Report">Report</option>
+                            <option value="Lainnya">Lainnya</option>
 
                         </select>
                     </div>
