@@ -166,19 +166,17 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'status_daily' => $data['status_daily'] ?? 'pending',
             ]);
 
-            // 2️⃣ Simpan data detail_dailies (loop)
             foreach ($data['details'] as $detail) {
                 DetailDaily::create([
                     'dailies_id' => $daily->id,
                     'unit_id' => $detail['unit_id'],
                     'form_item_id' => $detail['form_item_id'],
-                    'status_id' => $detail['status_id'], // foreign ke tabel status
+                    'status_id' => $detail['status_id'], 
                     'note' => $detail['note'] ?? null,
                 ]);
             }
 
             $this->generatePdf($daily, $location, $shift, $unit);
-            // Return hasil akhir
             return $daily->load(['detail']);
         });
     }
