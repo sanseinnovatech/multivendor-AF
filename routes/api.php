@@ -32,7 +32,7 @@ Route::group(['middleware' => 'auth:sanctum'], function(){
     Route::get('/all-form', [MasterController::class, 'getAllForm']);
 
     Route::get('/all-checklist', [CheckListController::class, 'getAllChecklist']);
-
+    
     Route::get('/shifts', [CheckListController::class, 'getAllShift']);
 
     Route::get('/unit/{id}', [CheckListController::class, 'getUnitByForm']);
@@ -50,4 +50,3 @@ Route::middleware('auth:sanctum')->get('/check-token', function (Request $reques
         'message' => 'Token valid'
     ]);
 });
-
