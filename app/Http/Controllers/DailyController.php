@@ -149,11 +149,10 @@ class DailyController extends Controller
             $isPreview = request()->isPreview;
             $year = \Carbon\Carbon::parse($daily->date)->format('Y');
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
-            $locationName = str_replace(' ', '_', $daily->location->name);
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
 
-            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
+            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.' . $filePath);
@@ -189,10 +188,9 @@ class DailyController extends Controller
             $location = Location::find($siteId);
             $shift = Shift::find($shiftId);
             // Folder public tempat PDF disimpan
-            $locationName = str_replace(' ', '_', $location->name);
             $shiftName = str_replace(' ', '_', $shift->name);
 
-            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shiftName}");
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shiftName}");
 
 
             if (!File::exists($folderPath)) {
@@ -283,9 +281,8 @@ class DailyController extends Controller
 
         $year = now()->format('Y');
         $month = now()->format('m');
-        $locationName = str_replace(' ', '_', $location->name);
 
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shift->name}");
 
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);

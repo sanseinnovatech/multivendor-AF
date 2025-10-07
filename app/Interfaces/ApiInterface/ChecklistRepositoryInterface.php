@@ -10,4 +10,5 @@ interface ChecklistRepositoryInterface
     public function getUnit($id);
     public function getHistory();
     public function createDailyWithDetails($data);
+    public function deleteDailyWithDetails($id);
 }
