@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
+use Illuminate\Http\Request;
 
 class ChecklistRepository implements ChecklistRepositoryInterface
 {
@@ -263,6 +264,17 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $daily->update([
             "status_daily" => "completed"
         ]);
+    }
+
+     public function deleteDailyWithDetails($id)
+    {
+        $daily = Daily::where('id', $id)->firts();
+
+        DetailDaily::where('dailies_id', $daily->id)->delete();
+
+        $daily->delete();
+
+        return true;
     }
 
 }
