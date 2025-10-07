@@ -156,7 +156,7 @@ class DailyController extends Controller
             $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
-                return back()->with('error', 'File PDF tidak ditemukan di folder public.');
+                return back()->with('error', 'File PDF tidak ditemukan di folder public.' . $filePath);
             }
 
             if (!$isPreview) {
