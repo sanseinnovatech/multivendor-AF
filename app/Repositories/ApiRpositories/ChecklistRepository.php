@@ -135,7 +135,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getHistory(){
        $data = DB::table('dailies')
             ->join('units', 'dailies.unit_id', '=', 'units.id')
-            ->join('unit_types', 'units.unittype_id', '=', 'unit_types.id')
+            ->join('type_units', 'units.type_id', '=', 'type_units.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
             ->join('users', 'dailies.user_id', '=', 'users.id')
             ->join('locations', 'dailies.location_id', '=', 'locations.id')
@@ -144,7 +144,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'dailies.id',
                 'dailies.code_report',
                 'units.unit_code',
-                'unit_types.name as unit_type_name',
+                'type_units.name as unit_type_name',
                 'forms.title as form_title',
                 'users.name as user_name',
                 'locations.name as location_name',
@@ -154,9 +154,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 // Total item rusak
                 DB::raw('(
                     SELECT COUNT(*)
-                    FROM details 
-                    JOIN status ON status.id = details.status_id
-                    WHERE details.dailies_id = dailies.id
+                    FROM detail_dailies 
+                    JOIN status ON status.id = detail_dailies.status_id
+                    WHERE detail_dailies.dailies_id = dailies.id
                     AND status.name LIKE "%rusak%"
                 ) as rusak_count'),
 
@@ -165,9 +165,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     CASE
                         WHEN (
                             SELECT COUNT(*)
-                            FROM details 
-                            JOIN status ON status.id = details.status_id
-                            WHERE details.dailies_id = dailies.id
+                            FROM detail_dailies 
+                            JOIN status ON status.id = detail_dailies.status_id
+                            WHERE detail_dailies.dailies_id = dailies.id
                             AND status.name LIKE "%rusak%"
                         ) > 0
                         THEN "Ada Yang Rusak"
