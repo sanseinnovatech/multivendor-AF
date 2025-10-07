@@ -135,8 +135,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
-    public function getHistory(){
-       $data = DB::table('dailies')
+    public function getHistory()
+    {
+        $data = DB::table('dailies')
             ->join('units', 'dailies.unit_id', '=', 'units.id')
             ->join('type_units', 'units.type_id', '=', 'type_units.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
@@ -157,7 +158,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 // Total item rusak
                 DB::raw('(
                     SELECT COUNT(*)
-                    FROM detail_dailies 
+                    FROM detail_dailies
                     JOIN status ON status.id = detail_dailies.status_id
                     WHERE detail_dailies.dailies_id = dailies.id
                     AND status.name LIKE "%rusak%"
@@ -168,7 +169,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     CASE
                         WHEN (
                             SELECT COUNT(*)
-                            FROM detail_dailies 
+                            FROM detail_dailies
                             JOIN status ON status.id = detail_dailies.status_id
                             WHERE detail_dailies.dailies_id = dailies.id
                             AND status.name LIKE "%rusak%"
@@ -262,10 +263,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
             $year = now()->format('Y');
             $month = now()->format('m');
-            $locationName = str_replace(' ', '_', $location->name);
             $shiftName = str_replace(' ', '_', $shift->name);
 
-            $folderPath = "PDF_PMM/{$year}/{$month}/{$locationName}/{$shiftName}";
+            $folderPath = "PDF_PMM/{$year}/{$month}/{$location->name}/{$shiftName}";
             $fileName = "{$daily->code_report}.pdf";
 
             Storage::disk('public')->makeDirectory($folderPath);
@@ -295,7 +295,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         }
     }
 
-     public function deleteDailyWithDetails($id)
+    public function deleteDailyWithDetails($id)
     {
         $daily = Daily::where('id', $id)->first();
 
