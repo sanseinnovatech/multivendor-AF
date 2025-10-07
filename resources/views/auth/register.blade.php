@@ -1,52 +1,98 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+    <div class="page-wrapper" id="main-wrapper" data-layout="vertical" data-navbarbg="skin6" data-sidebartype="full"
+        data-sidebar-position="fixed" data-header-position="fixed">
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+        <div
+            class="overflow-hidden position-relative radial-gradient min-vh-100 
+            d-flex align-items-center justify-content-center">
+
+            <div class="d-flex align-items-center justify-content-center w-100">
+                <div class="row justify-content-center w-100">
+                    <div class="col-md-8 col-lg-6 col-xxl-3">
+
+                        <div class="card shadow-lg border-0">
+                            <div class="card-body p-4">
+                                <div class="text-center mb-4">
+                                    <h3 class="fw-bold">REGISTER</h3>
+                                </div>
+
+                                <form method="POST" action="{{ route('register') }}">
+                                    @csrf
+                                    <div class="row">
+                                        <div class="col-lg-6">
+                                            {{-- Nama --}}
+                                            <div class="mb-3">
+                                                <label for="name" class="form-label">Nama</label>
+                                                <input type="text" id="name" name="name" class="form-control"
+                                                    placeholder="Masukkan nama" value="{{ old('name') }}" required>
+                                                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                                            </div>
+
+                                            {{-- Email --}}
+                                            <div class="mb-3">
+                                                <label for="email" class="form-label">Email</label>
+                                                <input type="email" id="email" name="email" class="form-control"
+                                                    placeholder="Masukkan Email" value="{{ old('email') }}" required>
+                                                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            {{-- Username --}}
+                                            <div class="mb-3">
+                                                <label for="username" class="form-label">Username</label>
+                                                <input type="text" id="username" name="username"
+                                                    class="form-control" placeholder="Masukkan username"
+                                                    value="{{ old('username') }}" required>
+                                                <x-input-error :messages="$errors->get('username')" class="mt-2" />
+                                            </div>
+
+                                            {{-- Password --}}
+                                            <div class="mb-3">
+                                                <label for="password" class="form-label">Password</label>
+                                                <input type="password" id="password" name="password"
+                                                    class="form-control" placeholder="Masukkan Password" required>
+                                                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-6">
+                                            {{-- Lokasi --}}
+                                            <div class="mb-3">
+                                                <label for="lokasi" class="form-label">Lokasi</label>
+                                                <select id="lokasi" name="lokasi" class="form-select" required>
+                                                    <option value="">Pilih Lokasi</option>
+                                                    <option value="Head Office Cilegon">Head Office Cilegon</option>
+                                                    <option value="Cabang Jakarta">Cabang Jakarta</option>
+                                                    <option value="Cabang Surabaya">Cabang Surabaya</option>
+                                                </select>
+                                                <x-input-error :messages="$errors->get('lokasi')" class="mt-2" />
+                                            </div>
+
+                                            {{-- Roles --}}
+                                            <div class="mb-4">
+                                                <label for="role" class="form-label">Roles</label>
+                                                <select id="role" name="role" class="form-select" required>
+                                                    <option value="">Pilih Role</option>
+                                                    <option value="Admin">Admin</option>
+                                                    <option value="User">User</option>
+                                                    <option value="Manager">Manager</option>
+                                                </select>
+                                                <x-input-error :messages="$errors->get('role')" class="mt-2" />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Simpan
+                                    </button>
+
+                                </form>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
         </div>
-
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
-        </div>
-    </form>
+    </div>
 </x-guest-layout>

@@ -10,6 +10,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ManufactureController;
 use App\Http\Controllers\MonthlyController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StatusController;
@@ -32,7 +33,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->to("login");
 });
-
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(["roleAkses"])->group(function () {
         Route::resource('/locations', LocationController::class);
         Route::resource("/users", UserController::class);
+        Route::resource("/aprrove", UserController::class);
         Route::resource('/roles', RolesController::class);
         Route::resource('/status-checklist', StatusController::class);
         Route::resource('/shift', ShiftController::class);

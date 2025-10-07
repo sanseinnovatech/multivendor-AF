@@ -40,6 +40,9 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/checklist/{id}/detail', [CheckListController::class, 'getQuestion']);
 
     Route::post('/dailies', [CheckListController::class, 'store']);
+
+    Route::get('/history', [CheckListController::class, 'getHistory']);
+    
 });
 
 

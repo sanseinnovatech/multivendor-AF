@@ -63,6 +63,21 @@ class CheckListController extends Controller
             ], 500);
         }
     }
+    public function getHistory()
+    {
+        try {
+            $data = $this->formRepository->getHistory();
+            return response()->json([
+                'status' => 'success',
+                'data' => $data
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'failed',
+                'message' => 'Gagal mengambil data: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 
     public function store(Request $request)
     {
@@ -71,9 +86,7 @@ class CheckListController extends Controller
             'user_id'       => 'required|exists:users,id',
             'shift_id'      => 'required|exists:shifts,id',
             'location_id'   => 'required',
-            'unit_id'       => ['required'],
-            'code_report'   => 'required|string|max:50',
-            'date'          => 'required|date',
+            'unit_id'       => 'required',
             'status_daily'  => 'nullable|in:pending,completed',
             'details'       => 'required|array|min:1',
             'details.*.unit_id'      => 'required|exists:units,id',
