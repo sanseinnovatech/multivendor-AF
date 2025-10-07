@@ -137,87 +137,50 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function getHistory()
     {
-        // $data = Daily::
-        // with(["unit","unit.unittype","forms","user","location","shift"])
-        //     // ->join('units', 'dailies.unit_id', '=', 'units.id')
-        //     // ->join('type_units', 'units.type_id', '=', 'type_units.id')
-        //     // ->join('forms', 'dailies.form_id', '=', 'forms.id')
-        //     // ->join('users', 'dailies.user_id', '=', 'users.id')
-        //     // ->join('locations', 'dailies.location_id', '=', 'locations.id')
-        //     // ->join('shifts', 'dailies.shift_id', '=', 'shifts.id')
-        //     ->select([
-        //         'dailies.id',
-        //         'dailies.code_report',
-        //         'units.unit_code',
-        //         'type_units.name as unit_type_name',
-        //         'forms.title as form_title',
-        //         'users.name as user_name',
-        //         'locations.name as location_name',
-
-        //         DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
-
-        //         // Total item rusak
-        //         DB::raw('(
-        //             SELECT COUNT(*)
-        //             FROM detail_dailies
-        //             JOIN status ON status.id = detail_dailies.status_id
-        //             WHERE detail_dailies.dailies_id = dailies.id
-        //             AND status.name LIKE "%rusak%"
-        //         ) as rusak_count'),
-
-        //         // Status checklist
-        //         DB::raw('(
-        //             CASE
-        //                 WHEN (
-        //                     SELECT COUNT(*)
-        //                     FROM detail_dailies
-        //                     JOIN status ON status.id = detail_dailies.status_id
-        //                     WHERE detail_dailies.dailies_id = dailies.id
-        //                     AND status.name LIKE "%rusak%"
-        //                 ) > 0
-        //                 THEN "Ada Yang Rusak"
-        //                 ELSE "Completed"
-        //             END
-        //         ) as status_checklist'),
-        //     ])
-        //     ->orderBy('dailies.id', 'desc')
-        //     ->get();
-
-        $data = Daily::with(['unit.unittype', 'forms', 'user', 'location', 'shift'])
+        $data = DB::table('dailies')
+            ->join('units', 'dailies.unit_id', '=', 'units.id')
+            ->join('type_units', 'units.type_id', '=', 'type_units.id')
+            ->join('forms', 'dailies.form_id', '=', 'forms.id')
+            ->join('users', 'dailies.user_id', '=', 'users.id')
+            ->join('locations', 'dailies.location_id', '=', 'locations.id')
+            ->join('shifts', 'dailies.shift_id', '=', 'shifts.id')
             ->select([
                 'dailies.id',
                 'dailies.code_report',
                 'units.unit_code',
-                DB::raw('type_units.name AS unit_type_name'),
-                DB::raw('forms.title AS form_title'),
-                DB::raw('users.name AS user_name'),
-                DB::raw('locations.name AS location_name'),
-                DB::raw('CONCAT("Shift - ", shifts.name) AS shift_name'),
+                'type_units.name as unit_type_name',
+                'forms.title as form_title',
+                'users.name as user_name',
+                'locations.name as location_name',
 
-                // Hitung total item rusak dan status checklist sekaligus
-                DB::raw('(
-            SELECT
-                CASE
-                    WHEN COUNT(*) > 0 THEN "Ada Yang Rusak"
-                    ELSE "Completed"
-                END
-            FROM detail_dailies
-            JOIN status ON status.id = detail_dailies.status_id
-            WHERE detail_dailies.dailies_id = dailies.id
-            AND status.name LIKE "%rusak%"
-        ) AS status_checklist'),
+                DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
 
+                // Total item rusak
                 DB::raw('(
-            SELECT COUNT(*)
-            FROM detail_dailies
-            JOIN status ON status.id = detail_dailies.status_id
-            WHERE detail_dailies.dailies_id = dailies.id
-            AND status.name LIKE "%rusak%"
-        ) AS rusak_count')
+                    SELECT COUNT(*)
+                    FROM detail_dailies
+                    JOIN status ON status.id = detail_dailies.status_id
+                    WHERE detail_dailies.dailies_id = dailies.id
+                    AND status.name LIKE "%rusak%"
+                ) as rusak_count'),
+
+                // Status checklist
+                DB::raw('(
+                    CASE
+                        WHEN (
+                            SELECT COUNT(*)
+                            FROM detail_dailies
+                            JOIN status ON status.id = detail_dailies.status_id
+                            WHERE detail_dailies.dailies_id = dailies.id
+                            AND status.name LIKE "%rusak%"
+                        ) > 0
+                        THEN "Ada Yang Rusak"
+                        ELSE "Completed"
+                    END
+                ) as status_checklist'),
             ])
-            ->orderByDesc('dailies.id')
+            ->orderBy('dailies.id', 'desc')
             ->get();
-
 
         return $data;
     }
