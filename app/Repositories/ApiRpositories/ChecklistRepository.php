@@ -135,7 +135,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getHistory(){
        $data = DB::table('dailies')
             ->join('units', 'dailies.unit_id', '=', 'units.id')
-            ->join('unit_types', 'units.unittype_id', '=', 'unit_types.id')
+            ->join('type_units', 'units.unittype_id', '=', 'unit_types.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
             ->join('users', 'dailies.user_id', '=', 'users.id')
             ->join('locations', 'dailies.location_id', '=', 'locations.id')
