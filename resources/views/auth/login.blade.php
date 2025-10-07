@@ -52,11 +52,10 @@
                                     </x-primary-submit>
 
                                 </form>
-                                <div class="">
-                                    Belum punya akun ? <a class="text-primary fw-bold"
-                                        href="{{ route('register') }}">Register disini</a>
+                                <div class="mt-4 mb-4 d-flex align-items-center justify-content-center">
+                                    Belum punya akun ? <a class="text-primary fw-bold" href="{{ route('register') }}">
+                                        Register disini</a>
                                 </div>
-
                             </div>
                         </div>
                     </div>

@@ -38,7 +38,7 @@
                             </div>
                         @enderror
                     </div>
-<div class="mb-3">
+                    <div class="mb-3">
                         <label for="username" class="form-label">Username</label>
                         <input type="text" name="username" id="username" placeholder="Masukkan username"
                             value="{{ old('username') }}" class="form-control @error('username') is-invalid @enderror"
@@ -153,8 +153,8 @@
                     <div class="mb-3">
                         <label for="username_edit" class="form-label">Username</label>
                         <input type="text" name="username" id="username_edit" placeholder="Masukkan username"
-                            value="{{ old('username') }}" class="form-control @error('username') is-invalid @enderror"
-                            required>
+                            value="{{ old('username') }}"
+                            class="form-control @error('username') is-invalid @enderror" required>
                         @error('username')
                             <div class="invalid-feedback">
                                 {{ $message }}
