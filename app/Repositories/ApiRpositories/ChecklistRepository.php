@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ChecklistRepository implements ChecklistRepositoryInterface
 {
@@ -193,17 +194,17 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function createDailyWithDetails($data)
     {
-        return DB::transaction(function () use ($data) {
+        $daily = DB::transaction(function () use ($data) {
 
-            $unit = Unit::find($data["unit_id"]);
-            $location = Location::find(auth()->user()->location_id);
-            $shift = Shift::find($data["shift_id"]);
+            $unit = Unit::findOrFail($data["unit_id"]);
+            $location = Location::findOrFail(auth()->user()->location_id);
+            $shift = Shift::findOrFail($data["shift_id"]);
 
             $code_report = 'do_' . now()->format('Ymd') . '_' .
-                $location->name . '_' .
+                str_replace(' ', '_', $location->name) . '_' .
                 $unit->unit_code . '_' .
                 $shift->name . '_' .
-                auth()->user()->name;
+                str_replace(' ', '_', auth()->user()->name);
 
             $daily = Daily::create([
                 'form_id' => $data['form_id'],
@@ -226,45 +227,63 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 ]);
             }
 
-            $this->generatePdf($daily, $location, $shift, $unit);
-            return $daily->load(['detail']);
+            return $daily;
         });
+
+        try {
+            $location = Location::findOrFail(auth()->user()->location_id);
+            $shift = Shift::findOrFail($data["shift_id"]);
+            $unit = Unit::findOrFail($data["unit_id"]);
+
+            $this->generatePdf($daily, $location, $shift, $unit);
+
+            // Update status setelah PDF sukses dibuat
+            $daily->update(["status_daily" => "completed"]);
+
+        } catch (\Exception $e) {
+            Log::error("❌ Gagal generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
+        }
+
+        return $daily->load('detail');
     }
+
 
     private function generatePdf($daily, $location, $shift, $unit)
     {
-        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
+        try {
+            $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
+            $status = Status::all();
 
-        $year = now()->format('Y');
-        $month = now()->format('m');
-        $locationName = str_replace(' ', '_', $location->name);
+            $year = now()->format('Y');
+            $month = now()->format('m');
+            $locationName = str_replace(' ', '_', $location->name);
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+            if (!File::exists($folderPath)) {
+                File::makeDirectory($folderPath, 0777, true, true);
+            }
 
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+            $fileName = "{$daily->code_report}.pdf";
+            $filePath = "{$folderPath}/{$fileName}";
 
-        if (!File::exists($folderPath)) {
-            File::makeDirectory($folderPath, 0777, true, true);
+            $pdf = Pdf::loadView('checklist.pdf.index', [
+                'daily' => $daily,
+                'unit' => $unit,
+                'location' => $location,
+                'shift' => $shift,
+                'daily_item' => $daily_item,
+                'status' => $status,
+                'user' => auth()->user(),
+            ]);
+
+            $pdf->save($filePath);
+
+            Log::info("✅ PDF berhasil dibuat: {$filePath}");
+        } catch (\Exception $e) {
+            Log::error("❌ Error generate PDF untuk daily_id={$daily->id}: " . $e->getMessage());
+            throw $e;
         }
-
-        $status = Status::all();
-        $fileName = "{$daily->code_report}.pdf";
-        $filePath = "{$folderPath}/{$fileName}";
-
-        $pdf = Pdf::loadView('checklist.pdf.index', [
-            'daily' => $daily,
-            'unit' => $unit,
-            'location' => $location,
-            'shift' => $shift,
-            'daily_item' => $daily_item,
-            'status' => $status,
-            'user' => auth()->user(),
-        ]);
-
-        $pdf->save($filePath);
-
-        $daily->update([
-            "status_daily" => "completed"
-        ]);
     }
+
 
      public function deleteDailyWithDetails($id)
     {

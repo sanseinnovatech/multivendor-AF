@@ -10,6 +10,7 @@ use App\Repositories\ApiRepositories\FormRepository;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 
 class CheckListController extends Controller
 {
@@ -104,17 +105,19 @@ class CheckListController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Daily report berhasil disimpan.',
+                'message' => 'Daily report berhasil disimpan dan PDF dibuat (jika tidak error).',
                 'data'    => $daily,
             ], 201);
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            Log::error("❌ Gagal menyimpan Daily Report: " . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal menyimpan daily report: ' . $e->getMessage(),
             ], 500);
         }
     }
+
     
     public function pdf($id)
     {
