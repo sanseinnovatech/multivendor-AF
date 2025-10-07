@@ -6,9 +6,14 @@ use App\Interfaces\ApiInterface\ChecklistRepositoryInterface;
 use App\Models\Daily;
 use App\Models\DetailDaily;
 use App\Models\Form;
+use App\Models\Location;
+use App\Models\Shift;
+use App\Models\Status;
 use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 
 class ChecklistRepository implements ChecklistRepositoryInterface
 {
@@ -121,8 +126,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getShift()
     {
         $shifts = DB::table('shifts')
-        ->select('id', 'name')
-        ->get();
+            ->select('id', 'name')
+            ->get();
 
         return $shifts;
     }
@@ -188,31 +193,76 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function createDailyWithDetails($data)
     {
         return DB::transaction(function () use ($data) {
+
+            $unit = Unit::find($data["unit_id"]);
+            $location = Location::find(auth()->user()->location_id);
+            $shift = Shift::find($data["shift_id"]);
+
+            $code_report = 'do_' . now()->format('Ymd') . '_' .
+                $location->name . '_' .
+                $unit->unit_code . '_' .
+                $shift->name . '_' .
+                auth()->user()->name;
+
             $daily = Daily::create([
-                'form_id'       => $data['form_id'],
-                'user_id'       => $data['user_id'],
-                'shift_id'      => $data['shift_id'],
-                'location_id'   => $data['location_id'],
-                'unit_id'       => $data['unit_id'],
-                'code_report'   => $data['code_report'],
-                'date'          => $data['date'],
-                'status_daily'  => $data['status_daily'] ?? 'pending',
+                'form_id' => $data['form_id'],
+                'user_id' => $data['user_id'],
+                'shift_id' => $data['shift_id'],
+                'location_id' => $data['location_id'],
+                'unit_id' => $data['unit_id'],
+                'code_report' => $code_report,
+                'date' => now(),
+                'status_daily' => $data['status_daily'] ?? 'pending',
             ]);
 
-            // 2️⃣ Simpan data detail_dailies (loop)
             foreach ($data['details'] as $detail) {
                 DetailDaily::create([
-                    'dailies_id'    => $daily->id,
-                    'unit_id'       => $detail['unit_id'],
-                    'form_item_id'  => $detail['form_item_id'],
-                    'status_id'     => $detail['status_id'], // foreign ke tabel status
-                    'note'          => $detail['note'] ?? null,
+                    'dailies_id' => $daily->id,
+                    'unit_id' => $detail['unit_id'],
+                    'form_item_id' => $detail['form_item_id'],
+                    'status_id' => $detail['status_id'], 
+                    'note' => $detail['note'] ?? null,
                 ]);
             }
 
-            // Return hasil akhir
+            $this->generatePdf($daily, $location, $shift, $unit);
             return $daily->load(['detail']);
         });
+    }
+
+    private function generatePdf($daily, $location, $shift, $unit)
+    {
+        $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
+
+        $year = now()->format('Y');
+        $month = now()->format('m');
+        $locationName = str_replace(' ', '_', $location->name);
+
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+
+        if (!File::exists($folderPath)) {
+            File::makeDirectory($folderPath, 0777, true, true);
+        }
+
+        $status = Status::all();
+        $fileName = "{$daily->code_report}.pdf";
+        $filePath = "{$folderPath}/{$fileName}";
+
+        $pdf = Pdf::loadView('checklist.pdf.index', [
+            'daily' => $daily,
+            'unit' => $unit,
+            'location' => $location,
+            'shift' => $shift,
+            'daily_item' => $daily_item,
+            'status' => $status,
+            'user' => auth()->user(),
+        ]);
+
+        $pdf->save($filePath);
+
+        $daily->update([
+            "status_daily" => "completed"
+        ]);
     }
 
 }
