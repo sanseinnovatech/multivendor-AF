@@ -136,7 +136,7 @@ class CheckListController extends Controller
                 ], 404);
             }
 
-            $fileUrl = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
+            $fileUrl = url("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
 
             return response()->json([
                 'status' => true,
@@ -151,6 +151,7 @@ class CheckListController extends Controller
             ], 500);
         }
     }
+
 
 
     public function deleteHistory($id)

@@ -44,11 +44,10 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/history', [CheckListController::class, 'getHistory']);
 
-    Route::post('/delete-history', [ChecklistController::class, 'deleteHistory']);
+    Route::get('/delete-history/{id}', [ChecklistController::class, 'deleteHistory']);
     
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 });
-
 
 
 Route::middleware('auth:sanctum')->get('/check-token', function (Request $request) {

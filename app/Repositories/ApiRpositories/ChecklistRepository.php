@@ -268,7 +268,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
      public function deleteDailyWithDetails($id)
     {
-        $daily = Daily::where('id', $id)->firts();
+        $daily = Daily::where('id', $id)->first();
 
         DetailDaily::where('dailies_id', $daily->id)->delete();
 
