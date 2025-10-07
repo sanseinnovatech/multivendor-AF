@@ -16,7 +16,8 @@
                                     <h3 class="fw-bold">REGISTER</h3>
                                 </div>
 
-                                <form id="registerForm">
+                                <form id="registerForm" action="{{ route('register') }}" method="POST">
+                                    @csrf
                                     <div class="row">
                                         <div class="col-lg-12">
                                             {{-- Nama --}}
@@ -46,7 +47,6 @@
                                                 <x-input-error :messages="$errors->get('username')" class="mt-2" />
                                             </div>
                                         </div>
-
                                         <div class="col-lg-6">
                                             {{-- Password --}}
                                             <div class="mb-3">
@@ -71,12 +71,12 @@
                                         <div class="col-lg-6">
                                             {{-- Lokasi --}}
                                             <div class="mb-3">
-                                                <label for="lokasi" class="form-label">Lokasi</label>
-                                                <select id="lokasi" name="lokasi" class="form-select" required>
+                                                <label for="location_id" class="form-label">Lokasi </label>
+                                                <select id="location_id" name="location_id" class="form-select" required>
                                                     <option value="">Pilih Lokasi</option>
-                                                    <option value="Head Office Cilegon">Head Office Cilegon</option>
-                                                    <option value="Cabang Jakarta">Cabang Jakarta</option>
-                                                    <option value="Cabang Surabaya">Cabang Surabaya</option>
+                                                    @foreach ($location as $item)
+                                                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <x-input-error :messages="$errors->get('lokasi')" class="mt-2" />
                                             </div>
@@ -85,12 +85,12 @@
 
                                             {{-- Roles --}}
                                             <div class="mb-4">
-                                                <label for="role" class="form-label">Roles</label>
-                                                <select id="role" name="role" class="form-select" required>
+                                                <label for="role_id" class="form-label">Roles</label>
+                                                <select id="role_id" name="role_id" class="form-select" required>
                                                     <option value="">Pilih Role</option>
-                                                    <option value="Admin">Admin</option>
-                                                    <option value="User">User</option>
-                                                    <option value="Manager">Manager</option>
+                                                    @foreach ($role as $item)
+                                                        <option value="{{ $item->id }}">{{ $item->role }}</option>
+                                                    @endforeach
                                                 </select>
                                                 <x-input-error :messages="$errors->get('role')" class="mt-2" />
                                             </div>
