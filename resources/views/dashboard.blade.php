@@ -53,13 +53,13 @@
                             <div class="card-body d-flex gap-4 flex-wrap">
                                 @foreach ($site->units as $item)
                                     @php
-                                        $status = $groupedBySiteShift[$item->id . "_" . $shift->id]->status_checklist ?? "Belum Checklist";
+                                        $status = $groupedBySiteShift[$item->id . "_" . $shift->id]->status_checklist ?? "Tidak Tersedia";
                                         $map = [
                                             'Baik' => ['color' => 'text-primary', 'label' => 'Baik'],
                                             'Layak Pakai' => ['color' => 'text-success', 'label' => 'Layak Pakai'],
                                             'Rusak' => ['color' => 'text-danger', 'label' => 'Rusak'],
                                             'Tidak Tersedia' => ['color' => 'text-dark', 'label' => 'Tidak Tersedia'],
-                                            'Belum Checklist' => ['color' => 'primary', 'label' => 'Belum Checklist'],
+                                            // 'Belum Checklist' => ['color' => 'primary', 'label' => 'Belum Checklist'],
                                         ];
                                         $color = $map[$status]['color'];
                                         $label = $map[$status]['label'];
