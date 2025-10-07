@@ -113,9 +113,9 @@
         @endif
     </script>
     <script type="text/javascript">
-        $(document).ready(function () {
+        $(document).ready(function() {
             let table;
-            $(function () {
+            $(function() {
                 table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
@@ -218,7 +218,7 @@
                 })
             });
 
-            $('#btnCetak').on('click', function (e) {
+            $('#btnCetak').on('click', function(e) {
                 e.preventDefault();
 
                 let site_id = $('#location_id').val();
