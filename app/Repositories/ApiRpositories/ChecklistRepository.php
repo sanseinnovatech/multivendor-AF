@@ -237,9 +237,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
         $year = now()->format('Y');
         $month = now()->format('m');
-        $locationName = str_replace(' ', '_', $location->name);
-
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
+        
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shift->name}");
 
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);
