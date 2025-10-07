@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Interfaces\LocationRepositoryInterface;
-use App\Interfaces\RoleRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
 use Illuminate\Http\Request;
 use PermissionHelper;
@@ -13,27 +11,19 @@ class ApproveController extends Controller
 {
 
     protected $userRepository;
-    protected $rolesRepository;
-    protected $locationRepository;
-
-    public function __construct(UserRepositoryInterface $userRepository, RoleRepositoryInterface $rolesRepository, LocationRepositoryInterface $locationRepository)
+    
+    public function __construct(UserRepositoryInterface $userRepository)
     {
         $this->userRepository = $userRepository;
-        $this->rolesRepository = $rolesRepository;
-        $this->locationRepository = $locationRepository;
     }
     public function index()
     {
-        $users = $this->userRepository->datatable();
-        $roles = $this->rolesRepository->all();
-        $location = $this->locationRepository->all();
-        $canCreate = PermissionHelper::hasPermission("users")->create;
-        // dd($canCreate);
+        $users = $this->userRepository->datatableApprove();
 
         if (request()->ajax()) {
-            return $this->datatable(request()->option == "active" ? $users : $usersTrash);
+            return $this->datatable($users);
         }
-        return view("master-data.users.index", compact('roles', 'location', "canCreate"));
+        return view("master-data.approve.index");
     }
 
     /**
@@ -48,24 +38,7 @@ class ApproveController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $validated = request()->validate([
-            "name" => "required",
-            "email" => "required|email|unique:users,email", // disarankan untuk mencegah duplikasi
-            "username" => "required|unique:users,username", // disarankan untuk mencegah duplikasi
-            "password" => "required|min:8",
-            "role_id" => "required",
-            "location_id" => "required",
-        ]);
-
-        // Enkripsi password sebelum disimpan
-        $validated['password'] = bcrypt($validated['password']);
-
-        // Simpan user baru
-        $user = $this->userRepository->create($validated);
-
-        return response()->json(['message' => 'User berhasil ditambahkan']);
-    }
+    {}
 
     /**
      * Display the specified resource.
@@ -88,93 +61,44 @@ class ApproveController extends Controller
      */
     public function update(Request $request, int $id)
     {
-        // Ambil user yang ingin diupdate
         $user = $this->userRepository->find($id);
         if (!$user) {
             return redirect()->back()->withErrors("User tidak ditemukan.");
         }
 
-        // Validasi input
-        $validated = $request->validate([
-            "name" => "required",
-            "email" => "required|email|unique:users,email,{$id}", // ignore user sendiri
-            "username" => "required|unique:users,username,{$id}", // disarankan untuk mencegah duplikasi
-            "password" => "nullable|min:8", // opsional
-            "role_id" => "required",
-            "location_id" => "required",
-        ]);
+        $approve = $request->approve == 'setuju' ? 1 : 0;
 
-        // Jika password dikirim, enkripsi
-        if (!empty($validated['password'])) {
-            $validated['password'] = bcrypt($validated['password']);
-        } else {
-            unset($validated['password']); // jangan ubah jika kosong
-        }
+        $data = [
+            'approve' => $approve
+        ];
 
-        $this->userRepository->update($id, $validated);
+        $this->userRepository->update($id, $data);
         return response()->json(['message' => 'User berhasil diupdate']);
     }
-
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-
-        try {
-            // $user = $this->userRepository->find($id);
-
-            // if (!$user) {
-            //     return response()->json(["message" => "User tidak ditemukan"], 404);
-            // }
-            $this->userRepository->delete($id);
-            return response()->json(data: ['message' => request()->option == "restore" ? "User berhasil dipulihkan" : 'User berhasil dihapus.']);
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() === '23000') {
-                return response()->json(['message' => 'Data tidak bisa dihapus karena sedang digunakan.'], 500);
-            }
-
-            return response()->json(['message' => 'Terjadi kesalahan saat menghapus data.'], 500);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Gagal menghapus data: ' . $e->getMessage()], 500);
-        }
-    }
-
-
 
     public function datatable($data)
     {
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("users")->update && request()->option == "active";
-                $canDelete = PermissionHelper::hasPermission("users")->delete;
+                $canEdit = PermissionHelper::hasPermission("approve")->update;
                 $actionBtn = "<div class='d-flex  gap-1'>";
-                $actionBtn .= $canEdit ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
-                                data-email="' . $row->email . '"
-                                data-location="' . $row->site_id . '"
-                                data-roles="' . $row->role->id . '"
-                                data-username="' . $row->username . '"
-                                class="edit btn btn-warning btn-sm">
-                                <i class="fa fa-pencil"></i></a>' : "";
-
-                if ($canDelete && request()->option == "active") {
-                    $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-option="' . (request()->option == "active" ? "delete" : "restore") . '"
-                                class="delete btn btn-danger btn-sm ">
-                                <i class="fa fa-trash"></i></a>' : "";
-                } else if ($canDelete && request()->option == "trash") {
-                    $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-option="' . (request()->option == "active" ? "delete" : "restore") . '"
-                                class="delete btn btn-warning btn-sm ">
-                                <i class="fa fa-trash-arrow-up"></i></a>' : "";
+                if ($canEdit) {
+                    if (is_null($row->approve)) {
+                        $actionBtn .= '
+                            <button type="button" 
+                                class="btn btn-sm btn-success btn-approve" 
+                                data-id="' . $row->id . '">
+                                <i class="fa fa-check"></i> Approve
+                            </button>';
+                    }
+                    elseif ($row->approve == 0) {
+                        $actionBtn .= '
+                            <span class="badge bg-danger text-white">
+                                Status Akun Sudah Ditolak
+                            </span>';
+                    }
                 }
-
                 $actionBtn .= "</div>";
 
                 return $actionBtn;

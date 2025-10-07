@@ -45,6 +45,17 @@ class UserRepository implements UserRepositoryInterface
                 $row->where("location_id", request()->location_id);
             });
     }
+    public function datatableApprove()
+    {
+        $this->model
+            ->where(function ($query) {
+                $query->where('approve', 0)
+                    ->orWhereNull('approve');
+            })
+            ->orderByRaw('approve IS NOT NULL')
+            ->orderBy('id', 'desc');
+    }
+
     public function datatableTrash()
     {
         $isAdmin = strtolower(auth()->user()->role->role) == "admin";

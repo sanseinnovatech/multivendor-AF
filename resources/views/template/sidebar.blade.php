@@ -60,11 +60,19 @@
                                 </a>
                             </li>
                         @endif
-                        @if (PermissionHelper::hasPermission('approval')->read)
+                        @if (PermissionHelper::hasPermission('users')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('users.index') }}" aria-expanded="false">
                                     <span><i class="ti ti-user"></i></span>
                                     <span class="hide-menu">User</span>
+                                </a>
+                            </li>
+                        @endif
+                        @if (PermissionHelper::hasPermission('aprrove')->read)
+                            <li class="dropdown-item sidebar-item">
+                                <a class="sidebar-link" href="{{ route('aprrove.index') }}" aria-expanded="false">
+                                    <span><i class="fas fa-clock"></i></span>
+                                    <span class="hide-menu">Approve</span>
                                 </a>
                             </li>
                         @endif
@@ -110,7 +118,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('status-checklist')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="ti ti-map-pin"></i></span>
                                     <span class="hide-menu">Status Checklist</span>
                                 </a>
@@ -149,8 +158,7 @@
 
             @php
                 $reportAccess =
-                    request()->routeIs('daily-report.*') ||
-                    PermissionHelper::hasPermission('daily-report')->read;
+                    request()->routeIs('daily-report.*') || PermissionHelper::hasPermission('daily-report')->read;
 
             @endphp
 
@@ -170,7 +178,8 @@
                     <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
                         @if (PermissionHelper::hasPermission('daily-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('daily-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('daily-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Harian</span>
                                 </a>
@@ -178,7 +187,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('monthly-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Bulanan</span>
                                 </a>

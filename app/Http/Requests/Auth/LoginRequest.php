@@ -41,19 +41,48 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        $loginField = filter_var(request()->input('login_identifier'), FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
-        if (!Auth::attempt([$loginField => request()->input('login_identifier'), 'password' => request()->password], request()->remember)) {
+        $loginField = filter_var(request()->input('login_identifier'), FILTER_VALIDATE_EMAIL) 
+            ? 'email' 
+            : 'username';
 
-            // if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credentials = [
+            $loginField => request()->input('login_identifier'),
+            'password' => request()->password,
+        ];
+        
+        $user = \App\Models\User::where($loginField, request()->input('login_identifier'))->first();
+
+        if (!$user) {
+            RateLimiter::hit($this->throttleKey());
+            throw ValidationException::withMessages([
+                'login_identifier' => 'Gagal login, akun tidak ditemukan.',
+            ]);
+        }
+
+        if (is_null($user->approve)) {
+            RateLimiter::hit($this->throttleKey());
+            throw ValidationException::withMessages([
+                'login_identifier' => 'Gagal login, menunggu persetujuan akun.',
+            ]);
+        }
+
+        if ($user->approve === 0) {
+            RateLimiter::hit($this->throttleKey());
+            throw ValidationException::withMessages([
+                'login_identifier' => 'Gagal login, akun tidak ditemukan.',
+            ]);
+        }
+
+        if (!Auth::attempt($credentials, request()->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
             throw ValidationException::withMessages([
                 'login_identifier' => 'Email atau username dan password yang Anda masukkan tidak sesuai.',
             ]);
-
         }
 
         RateLimiter::clear($this->throttleKey());
     }
+
 
     /**
      * Ensure the login request is not rate limited.

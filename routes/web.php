@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActionController;
+use App\Http\Controllers\ApproveController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\ChecklistItemController;
 use App\Http\Controllers\ChecklistSectionController;
@@ -43,7 +44,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(["roleAkses"])->group(function () {
         Route::resource('/locations', LocationController::class);
         Route::resource("/users", UserController::class);
-        Route::resource("/aprrove", UserController::class);
+        Route::resource("/aprrove", ApproveController::class);
         Route::resource('/roles', RolesController::class);
         Route::resource('/status-checklist', StatusController::class);
         Route::resource('/shift', ShiftController::class);
