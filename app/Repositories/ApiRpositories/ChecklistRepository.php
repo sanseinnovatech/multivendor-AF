@@ -283,6 +283,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ]);
 
             Storage::disk('public')->put($filePath, $pdf->output());
+            $pdf->save($filePath);
 
             $publicUrl = asset("storage/{$filePath}");
 
