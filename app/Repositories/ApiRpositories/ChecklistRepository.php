@@ -263,13 +263,15 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
             $year = now()->format('Y');
             $month = now()->format('m');
-            $shiftName = str_replace(' ', '_', $shift->name);
 
-            $folderPath = "PDF_PMM/{$year}/{$month}/{$location->name}/{$shiftName}";
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shift->name}");
+
+            if (!File::exists($folderPath)) {
+                File::makeDirectory($folderPath, 0777, true, true);
+            }
+
+            $status = Status::all();
             $fileName = "{$daily->code_report}.pdf";
-
-            Storage::disk('public')->makeDirectory($folderPath);
-
             $filePath = "{$folderPath}/{$fileName}";
 
             $pdf = Pdf::loadView('checklist.pdf.index', [
@@ -282,12 +284,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'user' => auth()->user(),
             ]);
 
-            Storage::disk('public')->put($filePath, $pdf->output());
             $pdf->save($filePath);
-
             $publicUrl = asset("storage/{$filePath}");
-
-            Log::info("✅ PDF berhasil dibuat: {$publicUrl}");
 
             return $publicUrl;
         } catch (\Exception $e) {
