@@ -165,7 +165,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     CASE
                         WHEN (
                             SELECT COUNT(*)
-                            FROM details 
+                            FROM detail_dailies 
                             JOIN status ON status.id = details.status_id
                             WHERE details.dailies_id = dailies.id
                             AND status.name LIKE "%rusak%"
