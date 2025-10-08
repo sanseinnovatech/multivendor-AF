@@ -47,7 +47,7 @@ class UserRepository implements UserRepositoryInterface
     }
     public function datatableApprove()
     {
-        $this->model
+        return $this->model
             ->where(function ($query) {
                 $query->where('approve', 0)
                     ->orWhereNull('approve');

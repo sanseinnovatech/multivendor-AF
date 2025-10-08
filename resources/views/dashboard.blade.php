@@ -24,36 +24,42 @@
     <div class="container">
         <!-- Tabs Sites -->
         <ul class="nav nav-tabs" id="siteTabs" role="tablist">
-            @foreach ($groupedBySiteShift as $site => $shifts)
+            @foreach ($sites as $site)
                 <li class="nav-item">
                     <button class="nav-link @if ($loop->first) active @endif" data-bs-toggle="tab"
-                        data-bs-target="#site-{{ Str::slug($site) }}">
-                        {{ $site }}
+                        data-bs-target="#site-{{ Str::slug($site->id) }}">
+                        {{ $site->name }}
                     </button>
                 </li>
             @endforeach
+            <li class="nav-item ms-auto">
+                <form action="" method="get">
+                    <input type="date" onchange="this.form.submit()" class="form-control" value="{{ request()->tanggal }}"
+                        name="tanggal" id="">
+                </form>
+            </li>
         </ul>
 
         <!-- Content per Site -->
         <div class="tab-content mt-3">
-            @foreach ($groupedBySiteShift as $site => $shifts)
-                <div class="tab-pane fade @if ($loop->first) show active @endif"
-                    id="site-{{ Str::slug($site) }}">
+            @foreach ($sites as $site)
+                <div class="tab-pane fade @if ($loop->first) show active @endif" id="site-{{ Str::slug($site->id) }}">
 
-                    @foreach ($shifts as $shiftName => $unit)
+                    @foreach ($site->shifts() as $shift)
                         <div class="card mb-3">
                             <div class="card-header">
-                                Shift - {{ $shiftName }}
+                                Shift - {{ $shift->name }}
                             </div>
                             <div class="card-body d-flex gap-4 flex-wrap">
-                                @foreach ($unit as $item)
+                                @foreach ($site->units as $item)
                                     @php
-                                        $status = $item->status_checklist;
+                                        $status = $groupedBySiteShift[$item->id . "_" . $shift->id]->status_checklist ?? "Tidak Tersedia";
                                         $map = [
                                             'Baik' => ['color' => 'text-primary', 'label' => 'Baik'],
                                             'Layak Pakai' => ['color' => 'text-success', 'label' => 'Layak Pakai'],
                                             'Rusak' => ['color' => 'text-danger', 'label' => 'Rusak'],
                                             'Tidak Tersedia' => ['color' => 'text-dark', 'label' => 'Tidak Tersedia'],
+                                            // 'Belum Checklist' => ['color' => 'primary', 'label' => 'Belum Checklist'],
                                         ];
                                         $color = $map[$status]['color'];
                                         $label = $map[$status]['label'];
@@ -61,7 +67,7 @@
 
                                     <div class="text-center">
                                         <i class="bi bi-tractor {{ $color }}" style="font-size: 3rem;"></i>
-                                        <div>{{ $item->unittype->name ?? 'Unknown' }}</div>
+                                        <div>{{ $item->unit_code ?? 'Unknown' }}</div>
                                         <small>{{ $label }}</small>
                                     </div>
                                 @endforeach

@@ -11,7 +11,7 @@ class ApproveController extends Controller
 {
 
     protected $userRepository;
-    
+
     public function __construct(UserRepositoryInterface $userRepository)
     {
         $this->userRepository = $userRepository;
@@ -19,7 +19,6 @@ class ApproveController extends Controller
     public function index()
     {
         $users = $this->userRepository->datatableApprove();
-
         if (request()->ajax()) {
             return $this->datatable($users);
         }
@@ -38,7 +37,8 @@ class ApproveController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {}
+    {
+    }
 
     /**
      * Display the specified resource.
@@ -86,13 +86,12 @@ class ApproveController extends Controller
                 if ($canEdit) {
                     if (is_null($row->approve)) {
                         $actionBtn .= '
-                            <button type="button" 
-                                class="btn btn-sm btn-success btn-approve" 
+                            <button type="button"
+                                class="btn btn-sm btn-success btn-approve"
                                 data-id="' . $row->id . '">
                                 <i class="fa fa-check"></i> Approve
                             </button>';
-                    }
-                    elseif ($row->approve == 0) {
+                    } elseif ($row->approve == 0) {
                         $actionBtn .= '
                             <span class="badge bg-danger text-white">
                                 Status Akun Sudah Ditolak
