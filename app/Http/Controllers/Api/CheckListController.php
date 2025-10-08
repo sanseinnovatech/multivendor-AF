@@ -122,35 +122,31 @@ class CheckListController extends Controller
     public function pdf($id)
     {
         try {
-            $daily = Daily::findOrFail($id);
+            $daily = Daily::where('id', $id)->first();
+            $isPreview = request()->isPreview;
             $year = \Carbon\Carbon::parse($daily->date)->format('Y');
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
 
-            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$$daily->location->name}/{$shift->name}/{$fileName}");
+            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'File PDF tidak ditemukan di folder public.',
-                    'file' => null,
-                ], 404);
+                return back()->with('error', 'File PDF tidak ditemukan di folder public.');
+            }
+            if (ob_get_level()) {
+                ob_end_clean();
             }
 
-            $fileUrl = url("PDF_PMM/{$year}/{$month}/{$$daily->location->name}/{$shift->name}/{$fileName}");
+            if (!$isPreview) {
+                return response()->download($filePath);
+            } else {
+                return response()->file($filePath);
+            }
 
-            return response()->json([
-                'status' => true,
-                'message' => 'File PDF ditemukan.',
-                'file' => $fileUrl,
-            ], 200);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Gagal memproses file PDF: ' . $e->getMessage(),
-            ], 500);
+        } catch (\Throwable $th) {
+            return back()->with('error', 'Gagal download PDF: ' . $th->getMessage());
         }
     }
 
