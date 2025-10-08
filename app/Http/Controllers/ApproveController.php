@@ -81,7 +81,7 @@ class ApproveController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("approve")->update;
+                $canEdit = PermissionHelper::hasPermission("aprrove")->update;
                 $actionBtn = "<div class='d-flex  gap-1'>";
                 if ($canEdit) {
                     if (is_null($row->approve)) {
