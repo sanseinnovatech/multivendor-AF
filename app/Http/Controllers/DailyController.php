@@ -86,13 +86,13 @@ class DailyController extends Controller
         ]);
         try {
             $unit = $this->unit->find($request->unit_id);
-            $location = $this->location->find(auth()->user()->location_id);
+            $location = $this->location->find($unit->location_id);
             $shift = $this->shift->find($request->shift_id);
 
             $data_ready = Daily::with('shift', 'unit')
                 ->where('form_id', $request->form_id)
                 ->where('shift_id', $request->shift_id)
-                ->where('location_id', auth()->user()->location_id)
+                ->where('location_id', $unit->location_id)
                 ->whereDay('date', now()->day)
                 ->whereMonth('date', now()->month)
                 ->whereYear('date', now()->year)
@@ -117,7 +117,7 @@ class DailyController extends Controller
                 "form_id" => $request->form_id,
                 "user_id" => auth()->user()->id,
                 "shift_id" => $request->shift_id,
-                "location_id" => auth()->user()->location_id,
+                "location_id" => $unit->location_id,
                 "unit_id" => $request->unit_id,
                 "code_report" => $code_report,
                 "date" => now(),

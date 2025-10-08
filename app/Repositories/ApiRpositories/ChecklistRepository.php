@@ -200,7 +200,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $daily = DB::transaction(function () use ($data) {
 
             $unit = Unit::findOrFail($data["unit_id"]);
-            $location = Location::findOrFail(auth()->user()->location_id);
+            $location = Location::findOrFail($data['location_id']);
             $shift = Shift::findOrFail($data["shift_id"]);
 
             $code_report = 'do_' . now()->format('Ymd') . '_' .
@@ -235,8 +235,8 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             // Jalankan setelah commit sukses (bukan saat rollback)
             DB::afterCommit(function () use ($daily, $location, $shift, $unit) {
                 try {
+                    
                     $this->generatePdf($daily, $location, $shift, $unit);
-
                     // Update status jadi "completed" hanya jika PDF sukses dibuat
                     $daily->update(["status_daily" => "completed"]);
 
@@ -285,7 +285,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ]);
 
             $pdf->save($filePath);
-            $publicUrl = asset("storage/{$filePath}");
+            $publicUrl = asset("{$filePath}");
 
             return $publicUrl;
         } catch (\Exception $e) {
@@ -304,5 +304,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
         return true;
     }
+
 
 }
