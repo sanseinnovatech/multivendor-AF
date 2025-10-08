@@ -122,33 +122,36 @@ class CheckListController extends Controller
     public function pdf($id)
     {
         try {
-            $daily = Daily::where('id', $id)->first();
-            $isPreview = request()->isPreview;
+            $daily = Daily::where('id', $id)->firstOrFail();
             $year = \Carbon\Carbon::parse($daily->date)->format('Y');
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
 
-            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}");
+            $relativePath = "PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}";
 
-            if (!File::exists($filePath)) {
+            if (!File::exists(public_path($relativePath))) {
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.');
             }
+
             if (ob_get_level()) {
                 ob_end_clean();
             }
 
-            if (!$isPreview) {
-                return response()->download($filePath);
-            } else {
-                return response()->file($filePath);
-            }
+            $subdomain = explode('.', request()->getHost())[0];
+            $baseUrl = request()->getSchemeAndHttpHost(); 
 
+            return response()->json([
+                'status' => true,
+                'message' => 'File PDF ditemukan.',
+                'file' => "{$baseUrl}/{$relativePath}"
+            ]);
 
         } catch (\Throwable $th) {
-            return back()->with('error', 'Gagal download PDF: ' . $th->getMessage());
+            return back()->with('error', 'Gagal memuat PDF: ' . $th->getMessage());
         }
     }
+
 
 
 
