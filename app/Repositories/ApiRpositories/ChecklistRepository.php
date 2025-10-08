@@ -233,10 +233,10 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             }
 
             // Jalankan setelah commit sukses (bukan saat rollback)
-            $this->generatePdf($daily, $location, $shift, $unit);
             DB::afterCommit(function () use ($daily, $location, $shift, $unit) {
                 try {
-
+                    
+                    $this->generatePdf($daily, $location, $shift, $unit);
                     // Update status jadi "completed" hanya jika PDF sukses dibuat
                     $daily->update(["status_daily" => "completed"]);
 
