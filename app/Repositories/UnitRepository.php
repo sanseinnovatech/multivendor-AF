@@ -22,8 +22,9 @@ class UnitRepository implements UnitRepositoryInterface
             return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->get();
         }
 
-        return $this->model->orderBy('id', 'desc')->get();
+        return $this->model->orderBy('location_id', 'asc')->orderBy('id', 'desc')->get();
     }
+    
     public function getDashboard()
     {
         $unitStats = DB::table('unit as e')

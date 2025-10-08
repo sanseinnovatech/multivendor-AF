@@ -30,6 +30,9 @@ class DailyRepository implements DailyRepositoryInterface
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
             ->when($date, fn($q) => $q->whereDate('date', $date))
+            ->when(auth()->user()->role_id != 1, function ($q) {
+                $q->where('location_id', auth()->user()->location_id);
+            })
             ->orderBy("id", "desc");
     }
 
