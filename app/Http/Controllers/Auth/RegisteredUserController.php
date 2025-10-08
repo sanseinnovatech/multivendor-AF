@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Interfaces\LocationRepositoryInterface;
 use App\Models\location;
 use App\Models\User;
 use App\Providers\RouteServiceProvider;
@@ -17,12 +18,18 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
+    protected $locationrepository;
+
+    public function __construct(LocationRepositoryInterface $locationrepository)
+    {
+        $this->locationrepository = $locationrepository;
+    }
     /**
      * Display the registration view.
      */
     public function create(): View
     {
-        $location = location::all();
+        $location = $this->locationrepository->forAll();
         $role = DB::table('roles')->where('role', '!=', 'Admin')->get();
         return view('auth.register', compact('location', 'role'));
     }

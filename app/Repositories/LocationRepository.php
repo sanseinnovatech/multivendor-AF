@@ -13,6 +13,10 @@ class LocationRepository implements LocationRepositoryInterface
         $this->model = $location;
     }
 
+    public function forAll(){
+        return $this->model->orderBy('id')->get();  
+    } 
+
     public function all()
     {
         $user = auth()->user();

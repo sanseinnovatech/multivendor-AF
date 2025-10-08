@@ -72,7 +72,8 @@
                                             {{-- Lokasi --}}
                                             <div class="mb-3">
                                                 <label for="location_id" class="form-label">Lokasi </label>
-                                                <select id="location_id" name="location_id" class="form-select" required>
+                                                <select id="location_id" name="location_id" class="form-select"
+                                                    required>
                                                     <option value="">Pilih Lokasi</option>
                                                     @foreach ($location as $item)
                                                         <option value="{{ $item->id }}">{{ $item->name }}</option>
@@ -115,13 +116,12 @@
         </div>
 
     </div>
-    </div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        <script>
+        < script >
             @if (session('success'))
                 Swal.fire({
                     icon: 'success',
@@ -132,70 +132,70 @@
                 });
             @endif
 
-            @if (session('error'))
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Oops...',
-                    text: "{{ session('error') }}",
-                });
-            @endif
-        </script>
-        $(document).ready(function() {
-            $('#password_confirmation').on('blur', function() {
-                const pass = $('#password').val();
-                const confirm = $(this).val();
-
-                if (confirm.length > 0 && pass !== confirm) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Password Tidak Sama!',
-                        text: 'Pastikan konfirmasi password sesuai dengan password.',
-                        confirmButtonText: 'OK',
-                        confirmButtonColor: '#3085d6'
-                    });
-                    $(this).val('');
-                }
+        @if (session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: "{{ session('error') }}",
             });
+        @endif
+    </script>
+    $(document).ready(function() {
+    $('#password_confirmation').on('blur', function() {
+    const pass = $('#password').val();
+    const confirm = $(this).val();
 
-            $('#registerForm').on('submit', function(e) {
-                e.preventDefault();
-                let form = $(this);
-                let url = form.attr('action');
+    if (confirm.length > 0 && pass !== confirm) {
+    Swal.fire({
+    icon: 'error',
+    title: 'Password Tidak Sama!',
+    text: 'Pastikan konfirmasi password sesuai dengan password.',
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#3085d6'
+    });
+    $(this).val('');
+    }
+    });
 
-                let data = form.serializeArray().filter(item => item.name !== 'password_confirmation');
+    $('#registerForm').on('submit', function(e) {
+    e.preventDefault();
+    let form = $(this);
+    let url = form.attr('action');
 
-                $.ajax({
-                    url: url,
-                    type: 'POST',
-                    data: $.param(data),
-                    success: function(response) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: 'Registrasi berhasil, silakan login.',
-                            timer: 2000,
-                            showConfirmButton: false
-                        }).then(() => {
-                            window.location.href = "{{ route('login') }}";
-                        });
-                    },
-                    error: function(xhr) {
-                        let message = 'Terjadi kesalahan, silakan coba lagi.';
-                        if (xhr.responseJSON && xhr.responseJSON.message) {
-                            message = xhr.responseJSON.message;
-                        }
+    let data = form.serializeArray().filter(item => item.name !== 'password_confirmation');
 
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal!',
-                            text: message,
-                            confirmButtonText: 'OK',
-                            confirmButtonColor: '#d33'
-                        });
-                    }
-                });
-            });
-        });
+    $.ajax({
+    url: url,
+    type: 'POST',
+    data: $.param(data),
+    success: function(response) {
+    Swal.fire({
+    icon: 'success',
+    title: 'Berhasil!',
+    text: 'Registrasi berhasil, silakan login.',
+    timer: 2000,
+    showConfirmButton: false
+    }).then(() => {
+    window.location.href = "{{ route('login') }}";
+    });
+    },
+    error: function(xhr) {
+    let message = 'Terjadi kesalahan, silakan coba lagi.';
+    if (xhr.responseJSON && xhr.responseJSON.message) {
+    message = xhr.responseJSON.message;
+    }
+
+    Swal.fire({
+    icon: 'error',
+    title: 'Gagal!',
+    text: message,
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#d33'
+    });
+    }
+    });
+    });
+    });
     </script>
 
 </x-guest-layout>
