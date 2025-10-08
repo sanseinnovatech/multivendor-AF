@@ -157,7 +157,7 @@ class UserController extends Controller
                                 data-id="' . $row->id . '"
                                 data-name="' . $row->name . '"
                                 data-email="' . $row->email . '"
-                                data-location="' . $row->site_id . '"
+                                data-location="' . $row->location_id . '"
                                 data-roles="' . $row->role->id . '"
                                 data-username="' . $row->username . '"
                                 class="edit btn btn-warning btn-sm">
