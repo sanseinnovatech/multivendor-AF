@@ -200,7 +200,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $daily = DB::transaction(function () use ($data) {
 
             $unit = Unit::findOrFail($data["unit_id"]);
-            $location = Location::findOrFail(auth()->user()->location_id);
+            $location = Location::findOrFail($data['location_id']);
             $shift = Shift::findOrFail($data["shift_id"]);
 
             $code_report = 'do_' . now()->format('Ymd') . '_' .
