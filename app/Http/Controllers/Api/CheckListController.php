@@ -138,11 +138,10 @@ class CheckListController extends Controller
                 ob_end_clean();
             }
 
-            if (!$isPreview) {
-                return response()->download($filePath);
-            } else {
-                return response()->file($filePath);
-            }
+            return response()->json([
+                'status' => 'succcess',
+                'file' => $filePath
+            ]);
 
 
         } catch (\Throwable $th) {
