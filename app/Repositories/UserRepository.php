@@ -80,7 +80,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function update($id, array $data)
     {
-        $user = $this->find($id);
+        $user = $this->model->find($id);
         $user->update($data);
         return $user;
     }

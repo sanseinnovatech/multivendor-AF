@@ -24,7 +24,8 @@ class User extends Authenticatable
         'email',
         'password',
         "role_id",
-        "location_id"
+        "location_id",
+        "approve"
     ];
 
     /**

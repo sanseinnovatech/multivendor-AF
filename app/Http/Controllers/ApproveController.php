@@ -63,17 +63,20 @@ class ApproveController extends Controller
     {
         $user = $this->userRepository->find($id);
         if (!$user) {
-            return redirect()->back()->withErrors("User tidak ditemukan.");
+            return response()->json(['message' =>"User tidak ditemukan."]);
         }
 
         $approve = $request->approve == 'setuju' ? 1 : 0;
 
         $data = [
             'approve' => $approve
-        ];
+        ]; 
 
-        $this->userRepository->update($id, $data);
-        return response()->json(['message' => 'User berhasil diupdate']);
+        $user->update($data);
+
+        return response()->json([
+            'message' => 'User berhasil diupdate',
+        ]);
     }
 
     public function datatable($data)
@@ -87,9 +90,9 @@ class ApproveController extends Controller
                     if (is_null($row->approve)) {
                         $actionBtn .= '
                             <button type="button"
-                                class="btn btn-sm btn-success btn-approve"
+                                class="btn btn-sm btn-warning btn-approve"
                                 data-id="' . $row->id . '">
-                                <i class="fa fa-check"></i> Approve
+                                Approve
                             </button>';
                     } elseif ($row->approve == 0) {
                         $actionBtn .= '

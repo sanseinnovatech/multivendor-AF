@@ -60,14 +60,6 @@
                                 </a>
                             </li>
                         @endif
-                        @if (PermissionHelper::hasPermission('users')->read)
-                            <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('users.index') }}" aria-expanded="false">
-                                    <span><i class="ti ti-user"></i></span>
-                                    <span class="hide-menu">User</span>
-                                </a>
-                            </li>
-                        @endif
                         @if (PermissionHelper::hasPermission('aprrove')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('aprrove.index') }}" aria-expanded="false">
