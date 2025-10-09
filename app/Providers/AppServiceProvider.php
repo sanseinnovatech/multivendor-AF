@@ -10,10 +10,12 @@ use App\Interfaces\ApiInterface\ChecklistRepositoryInterface;
 use App\Interfaces\ApiInterface\MasterRepositoryInterface;
 use App\Interfaces\FormRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
+use App\Interfaces\StbmRepositoryInterface;
 use App\Interfaces\UserRepositoryInterface;
 use App\Repositories\ActionRoleRepository;
 use App\Repositories\FormRepository;
 use App\Repositories\StatusRepository;
+use App\Repositories\StbmRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
 use App\Interfaces\LocationRepositoryInterface;
@@ -60,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MasterRepositoryInterface::class, MasterRepository::class);
         $this->app->bind(ChecklistRepositoryInterface::class, ChecklistRepository::class);
         $this->app->bind(SwpRepositoryInterface::class, SwpRepository::class);
+        $this->app->bind(StbmRepositoryInterface::class, StbmRepository::class);
 
         $this->loadHelpers();
     }
