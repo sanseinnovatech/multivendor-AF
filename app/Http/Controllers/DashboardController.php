@@ -57,8 +57,6 @@ class DashboardController extends Controller
             return $item->unit->id . "_" . $item->shift_id ?? 'Unknown Site';
         })->map(fn($rows) => $rows->first());
 
-        // dd($groupedBySiteShift);
-
         return view('dashboard', compact('equipmentStats', 'groupedBySiteShift', "sites"));
     }
 }
