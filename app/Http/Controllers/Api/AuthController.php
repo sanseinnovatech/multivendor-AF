@@ -23,6 +23,13 @@ class AuthController extends Controller
         $data = $request->validated();
         
         $user = $this->authrepository->login($data['email']);
+        
+        if (! $user || ! Hash::check($data['password'], $user->password)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Username Atau Password Salah'
+            ], 401);
+        }
 
         if($user->approve == null) {
             return response()->json([
@@ -35,13 +42,6 @@ class AuthController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => 'Mohon Maaf Akun Anda Tidak Disetujui'
-            ], 401);
-        }
-        
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Username Atau Password Salah'
             ], 401);
         }
 
