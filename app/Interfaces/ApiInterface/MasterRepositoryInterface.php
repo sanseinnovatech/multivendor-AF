@@ -8,5 +8,5 @@ interface MasterRepositoryInterface
     public function getAllUnit();
     public function getAllForm();
     public function getAllAproval();
-    public function updateApproval($id, $approval);
+    public function updateApproveStatus($id, $approve);
 }
