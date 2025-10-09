@@ -4,7 +4,7 @@
 {{-- modal --}}
 @section('content')
     @if ($canCreate)
-        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah SWP</x-primary-button>
+        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah STBM</x-primary-button>
     @endif
 
     <div class="card">
@@ -172,11 +172,11 @@
                         $(wrapper2).empty()
                         res.images.forEach(i => {
                             wrapper2.append(`
-                                                                                                     <tr>
-                                                                <td>${i.image}</td>
-                                                                <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                            </tr>
-                                                                                                        `)
+                                                                                                         <tr>
+                                                                    <td>${i.image}</td>
+                                                                    <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                                </tr>
+                                                                                                            `)
                         })
                     }
                 })
