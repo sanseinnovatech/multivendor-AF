@@ -1,0 +1,148 @@
+<?php
+namespace App\Repositories;
+
+use App\Interfaces\StbmRepositoryInterface;
+use App\Models\Stbm;
+use App\Models\Stbm_Image;
+use App\Models\Stbm_Participant;
+
+class StbmRepository implements StbmRepositoryInterface
+{
+    private $action;
+    private $stbmParticipant;
+    private $stbmImage;
+
+    public function __construct(Stbm $action, Stbm_Image $stbmImage, Stbm_Participant $stbmParticipant)
+    {
+        $this->action = $action;
+        $this->stbmParticipant = $stbmParticipant;
+        $this->stbmImage = $stbmImage;
+    }
+
+    public function all()
+    {
+        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $query = $this->action->orderBy("id", "desc");
+
+        if (!$isAdmin) {
+            $query->where("location_id", auth()->user()->location_id);
+        }
+
+        return $query->get();
+    }
+    public function datatable()
+    {
+        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $query = $this->action->orderBy("id", "desc");
+
+        if (!$isAdmin) {
+            $query->where("location_id", auth()->user()->location_id);
+        }
+
+        return $query;
+    }
+
+    public function find($id)
+    {
+        return $this->action->with(["location", "images", "participant"])->findOrFail($id);
+    }
+
+    public function create(array $data)
+    {
+        $result = $this->action->create($data);
+
+
+        if (request()->hasFile('images')) {
+            foreach (request()->file('images') as $image) {
+                $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+
+                $path = $image->storeAs(
+                    "STBM/{$result->id}",
+                    $filename,
+                    'public'
+                );
+
+                // Simpan path ke database
+                $this->stbmImage->create([
+                    "stbm_id" => $result->id,
+                    "image" => $path
+                ]);
+            }
+        }
+
+
+
+        foreach ($data["participant"] as $part) {
+            $this->stbmParticipant->create([
+                "stbm_id" => $result->id,
+                "name" => $part
+            ]);
+        }
+
+        return $result;
+    }
+
+    public function update($id, array $data)
+    {
+        $stbm = $this->action->findOrFail($id);
+
+        $stbm->update($data);
+
+        if (request()->hasFile('images')) {
+            foreach (request()->file('images') as $image) {
+                $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+
+                $path = $image->storeAs(
+                    "STBM/{$stbm->id}",
+                    $filename,
+                    'public'
+                );
+
+                $this->stbmImage->create([
+                    "stbm_id" => $stbm->id,
+                    "image" => $path
+                ]);
+            }
+        }
+
+        if (!empty($data['deleted_images'])) {
+            foreach ($data['deleted_images'] as $imageId) {
+                $image = $this->stbmImage->find($imageId);
+                if ($image) {
+                    \Storage::disk('public')->delete($image->image);
+                    $image->delete();
+                }
+            }
+        }
+
+        $this->stbmParticipant->where('stbm_id', $stbm->id)->delete();
+
+        if (!empty($data["participant"])) {
+            foreach ($data["participant"] as $part) {
+                $this->stbmParticipant->create([
+                    "stbm_id" => $stbm->id,
+                    "name" => $part
+                ]);
+            }
+        }
+
+        return $stbm;
+    }
+
+
+    public function delete($id)
+    {
+        $stbm = $this->find($id);
+
+        if (!$stbm) {
+            return false;
+        }
+        foreach ($stbm->images as $image) {
+            \Storage::disk('public')->delete($image->image);
+            $image->delete();
+        }
+        $this->stbmParticipant->where('stbm_id', $stbm->id)->delete();
+        return $stbm->delete();
+    }
+
+}

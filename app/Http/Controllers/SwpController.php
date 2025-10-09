@@ -44,12 +44,12 @@ class SwpController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'file'  => 'required|mimes:pdf|max:2048',
+            'file' => 'required|mimes:pdf|max:2048',
         ]);
 
         $swp = $this->swp->create([
             'title' => $validated['title'],
-            'file'  => '',
+            'file' => '',
         ]);
 
         if ($request->hasFile('file')) {
@@ -98,7 +98,7 @@ class SwpController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'file'  => 'nullable|mimes:pdf|max:2048',
+            'file' => 'nullable|mimes:pdf|max:2048',
         ]);
 
         $swp = $this->swp->find($id);
@@ -151,10 +151,10 @@ class SwpController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("status-checklist")->update;
-                $canDelete = PermissionHelper::hasPermission("status-checklist")->delete;
+                $canEdit = PermissionHelper::hasPermission("swp")->update;
+                $canDelete = PermissionHelper::hasPermission("swp")->delete;
                 $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= '<a href="' . route('swp.show', $row->id) . '" 
+                $actionBtn .= '<a href="' . route('swp.show', $row->id) . '"
                     target="_blank"
                     class="btn btn-info btn-sm">
                     <i class="fa fa-print"></i>
