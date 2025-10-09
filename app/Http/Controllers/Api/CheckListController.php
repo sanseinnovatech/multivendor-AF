@@ -9,6 +9,7 @@ use App\Models\Shift;
 use App\Repositories\ApiRepositories\FormRepository;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 
@@ -41,9 +42,20 @@ class CheckListController extends Controller
         ]);
     }
 
-    public function getUnitByForm($id)
+   public function getUnitByForm(Request $request, $id)
     {
-        $data = $this->formRepository->getUnit($id);
+        $user = Auth::guard('sanctum')->user();
+
+        if (!$user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized',
+            ], 401);
+        }
+
+        $locationId = $user->role_id !== 1 ? $user->location_id : null;
+
+        $data = $this->formRepository->getUnit($id, $locationId);
 
         return response()->json([
             'status' => 'success',
@@ -68,14 +80,28 @@ class CheckListController extends Controller
             ], 500);
         }
     }
-    public function getHistory()
+
+    public function getHistory(Request $request)
     {
         try {
-            $data = $this->formRepository->getHistory();
+            $user = Auth::guard('sanctum')->user();
+
+            if (!$user) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized',
+                ], 401);
+            }
+
+            $isAdmin = $user->role_id == 1 ? true : false;
+
+            $data = $this->formRepository->getHistory($user->id, $isAdmin);
+
             return response()->json([
                 'status' => 'success',
                 'data' => $data
             ]);
+
         } catch (\Exception $e) {
             return response()->json([
                 'status' => 'failed',

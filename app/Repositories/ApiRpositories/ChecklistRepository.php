@@ -135,9 +135,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
-    public function getHistory()
+    public function getHistory($userId = null, $isAdmin = false)
     {
-        $data = DB::table('dailies')
+        $query = DB::table('dailies')
             ->join('units', 'dailies.unit_id', '=', 'units.id')
             ->join('type_units', 'units.type_id', '=', 'type_units.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
@@ -155,7 +155,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
                 DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
 
-                // Total item rusak
                 DB::raw('(
                     SELECT COUNT(*)
                     FROM detail_dailies
@@ -164,7 +163,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     AND status.name LIKE "%rusak%"
                 ) as rusak_count'),
 
-                // Status checklist
                 DB::raw('(
                     CASE
                         WHEN (
@@ -179,19 +177,26 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     END
                 ) as status_checklist'),
             ])
-            ->orderBy('dailies.id', 'desc')
-            ->get();
+            ->orderBy('dailies.id', 'desc');
 
-        return $data;
+        if (!$isAdmin && $userId !== null) {
+            $query->where('dailies.user_id', $userId);
+        }
+
+        return $query->get();
     }
 
-    public function getUnit($id)
+    public function getUnit($id, $locationId = null)
     {
-        $unitypeId = Form::select('type_unit_id')->where('id', $id);
+        $unitypeId = Form::where('id', $id)->value('type_unit_id');
 
-        $unit = Unit::where('type_id', $unitypeId)->get();
+        $query = Unit::where('type_id', $unitypeId);
 
-        return $unit;
+        if ($locationId !== null) {
+            $query->where('location_id', $locationId);
+        }
+
+        return $query->get();
     }
 
     public function createDailyWithDetails($data)
