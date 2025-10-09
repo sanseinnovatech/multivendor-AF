@@ -142,7 +142,7 @@
                 <li class="sidebar-item">
                     <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
                         href="{{ route('checklist.index') }}" aria-expanded="false">
-                        <span><i class="ti ti-dashboard"></i></span>
+                        <span><i class="fas fa-clipboard"></i></span>
                         <span class="hide-menu">Data Checklist</span>
                     </a>
                 </li>
@@ -189,8 +189,15 @@
                     </ul>
                 </div>
             </li>
-
-
+            @if (PermissionHelper::hasPermission('monthly-report')->read)
+                <li class="sidebar-item">
+                    <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
+                        href="{{ route('swp.index') }}" aria-expanded="false">
+                        <span><i class="fas fa-hard-hat"></i></span>
+                        <span class="hide-menu">SWP</span>
+                    </a>
+                </li>
+            @endif
         </ul>
     </nav>
 </aside>

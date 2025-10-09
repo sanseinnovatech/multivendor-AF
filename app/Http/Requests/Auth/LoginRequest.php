@@ -64,14 +64,15 @@ class LoginRequest extends FormRequest
             throw ValidationException::withMessages([
                 'login_identifier' => 'Gagal login, menunggu persetujuan akun.',
             ]);
+        } else {
+            if ($user->approve === 0) {
+                RateLimiter::hit($this->throttleKey());
+                throw ValidationException::withMessages([
+                    'login_identifier' => 'Gagal login, akun tidak ditemukan.',
+                ]);
+            }            
         }
 
-        if ($user->approve === 0) {
-            RateLimiter::hit($this->throttleKey());
-            throw ValidationException::withMessages([
-                'login_identifier' => 'Gagal login, akun tidak ditemukan.',
-            ]);
-        }
 
         if (!Auth::attempt($credentials, request()->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());

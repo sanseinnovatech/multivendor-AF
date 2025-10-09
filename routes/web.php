@@ -15,6 +15,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ShiftController;
 use App\Http\Controllers\StatusController;
+use App\Http\Controllers\SwpController;
 use App\Http\Controllers\UnitTypeController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
@@ -52,6 +53,7 @@ Route::middleware(['auth'])->group(function () {
         route::resource('/unit-type', UnitTypeController::class);
         Route::resource('/units', UnitController::class);
         Route::resource('/manufactures', ManufactureController::class);
+        Route::resource('/swp', SwpController::class);
 
         // data check list
         route::resource('/checklist', ChecklistController::class);

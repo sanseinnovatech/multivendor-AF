@@ -2,11 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Interfaces\ActionRoleRepositoryInterface;
-use App\Interfaces\RoleRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
-use App\Models\Action;
-use App\Models\Status;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;

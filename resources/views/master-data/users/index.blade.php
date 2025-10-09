@@ -65,31 +65,51 @@
 
 @push('extraJS')
     <script type="text/javascript">
-        $(function () {
+        $(function() {
             var table = $('#activeTable').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: "{{ route('users.index') }}",
-                    data: function (d) {
+                    data: function(d) {
                         d.option = "active"
                     },
-                    error: function (d) {
+                    error: function(d) {
                         console.log(d);
                     }
                 },
                 columnDefs: [{
-                    width: "50px",
-                    targets: 0
-                } // 0 adalah index kolom 'id'
+                        width: "50px",
+                        targets: 0
+                    } // 0 adalah index kolom 'id'
                 ],
-                columns: [
-                    { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
-                    { data: 'name', name: 'name' },
-                    { data: 'email', name: 'email' },
-                    { data: 'username', name: 'username' },
-                    { data: 'sites', name: 'sites' },
-                    { data: 'role', name: 'role' },
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        className: 'text-center',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'email',
+                        name: 'email'
+                    },
+                    {
+                        data: 'username',
+                        name: 'username'
+                    },
+                    {
+                        data: 'sites',
+                        name: 'sites'
+                    },
+                    {
+                        data: 'role',
+                        name: 'role'
+                    },
                     // { data: 'content', name: 'content' },
                     {
                         data: 'action',
@@ -104,25 +124,45 @@
                 serverSide: true,
                 ajax: {
                     url: "{{ route('users.index') }}",
-                    error: function (d) {
+                    error: function(d) {
                         console.log(d);
                     },
-                    data: function (d) {
+                    data: function(d) {
                         d.option = "trash"
                     }
                 },
                 columnDefs: [{
-                    width: "50px",
-                    targets: 0
-                } // 0 adalah index kolom 'id'
+                        width: "50px",
+                        targets: 0
+                    } // 0 adalah index kolom 'id'
                 ],
-                columns: [
-                    { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
-                    { data: 'name', name: 'name' },
-                    { data: 'email', name: 'email' },
-                    { data: 'username', name: 'username' },
-                    { data: 'sites', name: 'sites' },
-                    { data: 'role', name: 'role' },
+                columns: [{
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        className: 'text-center',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'email',
+                        name: 'email'
+                    },
+                    {
+                        data: 'username',
+                        name: 'username'
+                    },
+                    {
+                        data: 'sites',
+                        name: 'sites'
+                    },
+                    {
+                        data: 'role',
+                        name: 'role'
+                    },
                     // { data: 'content', name: 'content' },
                     {
                         data: 'action',
@@ -136,12 +176,12 @@
 
         });
 
-        $(document).on("click", ".add", function () {
+        $(document).on("click", ".add", function() {
             $(".invalid-feedback").text("")
             $("#addModal").modal("show");
 
         });
-        $(document).on("click", ".edit", function () {
+        $(document).on("click", ".edit", function() {
             $(".invalid-feedback").text("")
             var id = $(this).data('id');
             var name = $(this).data('name');
@@ -162,13 +202,14 @@
         });
 
 
-        $(document).on("click", ".delete", function () {
+        $(document).on("click", ".delete", function() {
             var id = $(this).data("id");
             var option = $(this).data("option");
 
             Swal.fire({
                 title: 'Apakah kamu yakin?',
-                text: option == "restore" ? "Data akan dipulihkan" : (option == "delete" ? "Data akan dihapus sementara" : "Data akan dihapus secara permanen!"),
+                text: option == "restore" ? "Data akan dipulihkan" : (option == "delete" ?
+                    "Data akan dihapus sementara" : "Data akan dihapus secara permanen!"),
                 icon: 'warning',
                 showCancelButton: true,
                 cancelButtonColor: '#3085d6',
@@ -183,11 +224,12 @@
                         headers: {
                             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                         },
-                        success: function (res) {
-                            Swal.fire(option == "restore" ? "Dipulihkan" : 'Terhapus!', res.message, 'success');
+                        success: function(res) {
+                            Swal.fire(option == "restore" ? "Dipulihkan" : 'Terhapus!', res
+                                .message, 'success');
                             $('.data-table').DataTable().ajax.reload();
                         },
-                        error: function (xhr) {
+                        error: function(xhr) {
                             console.log(xhr);
                             Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                         }

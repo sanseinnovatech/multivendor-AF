@@ -59,10 +59,19 @@
                 }, 1000);
             });
         })
-        // Tampilkan loading ketika form disubmit
-        $(document).on('submit', 'form', function() {
-            $('.loading').show();
-            $('body').css('overflow', 'hidden');
+        $(document).ready(function() {
+
+            $('.loading').hide();
+
+            $(window).on('load', function() {
+                $('.loading').fadeOut('slow');
+            });
+
+            // 🔹 Tampilkan loading ketika form disubmit
+            $(document).on('submit', 'form', function() {
+                $('.loading').fadeIn('fast');
+                $('body').css('overflow', 'hidden');
+            });
         });
         $(document).ready(function() {
             // Handle semua link kecuali target="_blank", #, javascript:

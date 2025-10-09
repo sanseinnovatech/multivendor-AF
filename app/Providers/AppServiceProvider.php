@@ -20,6 +20,7 @@ use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ManufactureRepositoryInterface;
 use App\Interfaces\RoleRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
+use App\Interfaces\SwpRepositoryInterface;
 use App\Interfaces\TypeunitRepositoryInterface;
 use App\Interfaces\UnitRepositoryInterface;
 use App\Repositories\ActionRepository;
@@ -31,6 +32,7 @@ use App\Repositories\LocationRepository;
 use App\Repositories\ManufactureRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\ShiftRepository;
+use App\Repositories\SwpRepository;
 use App\Repositories\TypeunitRepository;
 use App\Repositories\UnitRepository;
 use Monolog\Formatter\FormatterInterface;
@@ -57,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AuthRepositoryInterface::class, AuthRepository::class);
         $this->app->bind(MasterRepositoryInterface::class, MasterRepository::class);
         $this->app->bind(ChecklistRepositoryInterface::class, ChecklistRepository::class);
+        $this->app->bind(SwpRepositoryInterface::class, SwpRepository::class);
 
         $this->loadHelpers();
     }

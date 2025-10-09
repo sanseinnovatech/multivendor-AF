@@ -62,6 +62,7 @@ class UserController extends Controller
 
         // Enkripsi password sebelum disimpan
         $validated['password'] = bcrypt($validated['password']);
+        $validated['approve'] = 1;
 
         // Simpan user baru
         $user = $this->userRepository->create($validated);

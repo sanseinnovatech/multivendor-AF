@@ -56,6 +56,14 @@
                                     Belum punya akun ? <a class="text-primary fw-bold" href="{{ route('register') }}">
                                         Register disini</a>
                                 </div>
+                                <div class="card shadow-sm border-0 text-center p-4 mt-3 download-card"
+                                    style="cursor: pointer; transition: all 0.3s ease;">
+                                    <h5 class="fw-bold mb-2">Download APK DOCU</h5>
+                                    <p class="text-muted mb-3">Klik di bawah untuk mengunduh aplikasi DOCU.</p>
+                                    <button class="btn btn-primary px-4">
+                                        <i class="fas fa-download me-2"></i> Download Sekarang
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -68,6 +76,10 @@
 
 @push('extraJS')
     <script>
+        document.querySelector('.download-card').addEventListener('click', function() {
+            window.location.href =
+                "https://drive.google.com/file/d/1joWBHundQo4ICknKJXLPxDxK0Bvlckl6/view?usp=sharing";
+        });
         @if (session('success'))
             Swal.fire({
                 icon: 'success',
