@@ -23,6 +23,20 @@ class AuthController extends Controller
         $data = $request->validated();
         
         $user = $this->authrepository->login($data['email']);
+
+        if($user->approve == null) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Akun Anda Belum Disetujui'
+            ], 401);
+        }
+
+        if($user->approve == 0) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Mohon Maaf Akun Anda Tidak Disetujui'
+            ], 401);
+        }
         
         if (! $user || ! Hash::check($data['password'], $user->password)) {
             return response()->json([
