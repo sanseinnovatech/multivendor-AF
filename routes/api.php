@@ -34,6 +34,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/all-checklist', [CheckListController::class, 'getAllChecklist']);
 
+    Route::get('/all-approval', [MasterController::class, 'getAllAproval']);
+
     Route::get('/shifts', [CheckListController::class, 'getAllShift']);
 
     Route::get('/unit/{id}', [CheckListController::class, 'getUnitByForm']);

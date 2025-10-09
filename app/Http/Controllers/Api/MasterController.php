@@ -54,4 +54,16 @@ class MasterController extends Controller
         ]);
     }
 
+    public function getAllAproval(Request $request)
+    {
+        $search = $request->query('search');
+
+        $data = $this->masterRepository->getAllAproval($search);
+
+        return response()->json([
+            'status' => 'success',
+            'data'   => $data
+        ]);
+    }
+
 }

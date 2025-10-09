@@ -121,4 +121,19 @@ class MasterRepository implements MasterRepositoryInterface
             ];
         });
     }
+
+    public function getAllAproval($search = null)
+    {
+        $query = $this->user
+            ->with(['role']);
+
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                ->orWhere('email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        return $query->get();
+    }
 }
