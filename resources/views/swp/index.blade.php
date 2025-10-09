@@ -64,7 +64,6 @@
                         },
                     ]
                 });
-
             });
 
             $('#formTambah').on('submit', function(e) {
@@ -92,8 +91,8 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: formData,
-                    processData: false, 
-                    contentType: false, 
+                    processData: false,
+                    contentType: false,
                     success: function(response) {
                         $('#modalTambah').modal('hide');
                         form.trigger("reset");

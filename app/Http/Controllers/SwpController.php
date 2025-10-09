@@ -72,7 +72,15 @@ class SwpController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $swp = $this->swp->find($id);
+
+        if (!$swp->file || !Storage::disk('public')->exists($swp->file)) {
+            abort(404, 'File tidak ditemukan');
+        }
+
+        $filePath = Storage::disk('public')->path($swp->file);
+
+        return response()->file($filePath);
     }
 
     /**
@@ -101,7 +109,7 @@ class SwpController extends Controller
 
         if ($request->hasFile('file')) {
 
-            if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) {
+            if ($swp->file && Storage::disk('public')->exists($swp->file)) {
                 Storage::disk('public')->delete($swp->file);
             }
 
@@ -146,12 +154,16 @@ class SwpController extends Controller
                 $canEdit = PermissionHelper::hasPermission("status-checklist")->update;
                 $canDelete = PermissionHelper::hasPermission("status-checklist")->delete;
                 $actionBtn = "<div class='d-flex gap-2'>";
+                $actionBtn .= '<a href="' . route('swp.show', $row->id) . '" 
+                    target="_blank"
+                    class="btn btn-info btn-sm">
+                    <i class="fa fa-print"></i>
+                </a>';
                 $actionBtn .= $canEdit && request()->option == "active" ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
                                 data-title="' . $row->title . '"
                                 class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
-
                 $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
                                 class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
