@@ -66,4 +66,36 @@ class MasterController extends Controller
         ]);
     }
 
+    public function updateApprove(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:users,id',
+            'approve' => 'required|in:0,1',
+        ]);
+
+        $user = $this->masterRepository->updateApproveStatus(
+            $request->id,
+            $request->approve
+        );
+
+        if (! $user) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User tidak ditemukan'
+            ], 404);
+        }
+
+        $statusText = $request->approve == 1 ? 'disetujui' : 'ditolak';
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Akun berhasil {$statusText}",
+            'data' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'approve' => $user->approve
+            ]
+        ], 200);
+    }
+
 }

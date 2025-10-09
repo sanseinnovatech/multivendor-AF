@@ -147,4 +147,18 @@ class MasterRepository implements MasterRepositoryInterface
         return $query->get();
     }
 
+    public function updateApproveStatus($id, $approve)
+    {
+        $user = User::find($id);
+
+        if (! $user) {
+            return null;
+        }
+
+        $user->approve = $approve;
+        $user->save();
+
+        return $user;
+    }
+
 }
