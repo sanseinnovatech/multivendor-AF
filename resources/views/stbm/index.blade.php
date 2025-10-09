@@ -34,13 +34,26 @@
     <template id="participant-template">
         <div class="row">
             <div class="col-11">
-                <input type="file" name="images[]" class="form-control" id="">
+                <input type="text" name="participant[]" class="form-control" value="" placeholder="Masukkan nama" id=""
+                    required>
             </div>
             <div class="col-md-1">
                 <button type="button" class="btn btn-danger delete-participant"><i class="fa fa-trash"></i></button>
             </div>
         </div>
     </template>
+    <template id="images-template">
+        <div class="row">
+            <div class="col-11">
+                <input type="file" name="images[]" class="form-control" id="" required>
+            </div>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-danger delete-image" data-id="{id}"><i
+                        class="fa fa-trash"></i></button>
+            </div>
+        </div>
+    </template>
+
 @endsection
 @push('extraJS')
     <script type="text/javascript">
@@ -94,10 +107,23 @@
             });
             $(document).on("click", ".add-participant", function () {
                 const wrapper = $(this).closest("div").find(".participant")
-                const template = $("#participant-template").html()
+                const count = $(wrapper).children().length;
+                let template = $("#participant-template").html()
+                template = template.replace("participant[]", `participant[${count}]`);
                 $(wrapper).append(template)
             })
             $(document).on("click", ".delete-participant", function () {
+                const id = $(this).data("id")
+                $(this).closest(".row").remove()
+            })
+            $(document).on("click", ".add-image", function () {
+                const wrapper = $(this).closest("div").find(".images")
+                const count = $(wrapper).children().length;
+                let template = $("#images-template").html()
+                template = template.replace("images[]", `images[${count}]`);
+                $(wrapper).append(template)
+            })
+            $(document).on("click", ".delete-image", function () {
                 const id = $(this).data("id")
                 const form = $(this).closest("form").find(".deleted-images")
                 $(form).append(
@@ -105,66 +131,57 @@
                 );
                 $(this).closest(".row").remove()
             })
+            $(document).on("click", ".delete-image-table", function () {
+                const id = $(this).data("id")
+                const form = $(this).closest("form").find(".deleted-images")
+                $(form).append(
+                    `<input type="hidden" name="deleted_images[]" value="${id}">`
+                );
+                $(this).closest("tr").remove()
+            })
 
 
             // edit
             $(document).on('click', '.edit', function () {
                 let id = $(this).data('id');
-                let title = $(this).data('title');
-
                 $('#edit-id').val(id);
-                $('#edit-title').val(title);
+                console.log(id, "DAs", $('#edit-id'));
                 $('#modalEdit').modal('show');
-            });
-
-            // Handle form submit edit
-            $('#formEdit').on('submit', function (e) {
-                e.preventDefault();
-                const form = $(this);
-
-                let id = $('#edit-id').val();
-                let title = $('#edit-title').val().trim();
-
-                if (!title) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Judul wajib diisi.'
-                    });
-                    return;
-                }
-
                 $.ajax({
-                    url: `/swp/${id}`,
-                    type: 'PUT',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function (response) {
-                        $('#modalEdit').modal('hide');
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
+                    url: "stbm/" + id,
+                    method: "get",
+                    success: (res) => {
+                        $("#edit-name").val(res.name)
+                        $("#edit-topic").val(res.topic)
+                        $("#edit-description").val(res.description)
+                        $("#edit-location_id").val(res.location_id).trigger("change")
+                        $("#edit-date").val(res.date)
+                        const wrapper1 = $(this).closest("div").find(".images")
+                        wrapper1.empty();
+                        const wrapper = $("#formEdit").find(".participant")
+                        wrapper.empty();
+                        res.participant.forEach(p => {
+                            const count = $(wrapper).children().length;
+                            let template = $("#participant-template").html()
+                            template = template.replace("participant[]", `participant[${count}]`);
+                            template = template.replace(`value=""`, `value='${p.name}'`);
+                            $(wrapper).append(template)
                         });
 
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function (xhr) {
-                        let message = xhr.responseJSON?.message ||
-                            'Terjadi kesalahan saat update.';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Update',
-                            text: message
-                        });
+                        const wrapper2 = $("#formEdit").find("table tbody")
+                        $(wrapper2).empty()
+                        res.images.forEach(i => {
+                            wrapper2.append(`
+                                                                                                 <tr>
+                                                            <td>${i.image}</td>
+                                                            <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                        </tr>
+                                                                                                    `)
+                        })
                     }
-                });
+                })
             });
+
             // delete
             $(document).on("click", ".delete", function () {
                 var id = $(this).data("id");
@@ -181,7 +198,7 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: '/swp/' + id,
+                            url: '/stbm/' + id,
                             type: 'DELETE',
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

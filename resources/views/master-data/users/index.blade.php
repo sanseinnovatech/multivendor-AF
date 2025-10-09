@@ -1,4 +1,4 @@
-@extends('template.master')
+    @extends('template.master')
 
 @section('content')
     @if ($canCreate)

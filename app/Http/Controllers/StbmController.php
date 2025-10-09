@@ -24,6 +24,7 @@ class StbmController extends Controller
         $canCreate = PermissionHelper::hasPermission("stbm")->create;
         $stbm = $this->stbm->datatable();
         $location = $this->location->all();
+        // dd($stbm->get()[0]->images);
         if (request()->ajax()) {
             return $this->datatable($stbm);
         }
@@ -38,6 +39,8 @@ class StbmController extends Controller
             "date" => "required|date",
             "topic" => "required|string|max:255",
             "description" => "required|string",
+            "images" => "required",
+            "participant" => "required",
             "images.*" => "required|image|mimes:jpg,jpeg,png,gif,webp|max:2048",
             "participant.*" => "required|string|max:100"
         ]);

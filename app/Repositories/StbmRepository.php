@@ -21,7 +21,7 @@ class StbmRepository implements StbmRepositoryInterface
 
     public function all()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "Admin";
+        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
         $query = $this->action->orderBy("id", "desc");
 
         if (!$isAdmin) {
@@ -32,7 +32,7 @@ class StbmRepository implements StbmRepositoryInterface
     }
     public function datatable()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "Admin";
+        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
         $query = $this->action->orderBy("id", "desc");
 
         if (!$isAdmin) {
@@ -44,7 +44,7 @@ class StbmRepository implements StbmRepositoryInterface
 
     public function find($id)
     {
-        return $this->action->findOrFail($id);
+        return $this->action->with(["location", "images", "participant"])->findOrFail($id);
     }
 
     public function create(array $data)
