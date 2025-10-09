@@ -93,7 +93,7 @@ class CheckListController extends Controller
                 ], 401);
             }
 
-            $isAdmin = $user->role_id === 1;
+            $isAdmin = $user->role_id == 1 ? true : false;
 
             $data = $this->formRepository->getHistory($user->id, $isAdmin);
 
