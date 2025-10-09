@@ -29,6 +29,7 @@ class action extends Seeder
             ],
             "Lainnya" => [
                 "swp" => "SWP",
+                "stbm" => "STBM",
                 'manufactures' => 'Pabrikan',
                 'units' => 'Data Unit',
                 'unit-type' => 'Jenis Unit',
