@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Repositories\ApiRpositories\MasterRepository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class MasterController extends Controller
 {
@@ -30,14 +31,17 @@ class MasterController extends Controller
 
     public function getAllUnit(Request $request)
     {
-        $search = $request->query('search'); 
-        $data = $this->masterRepository->getAllUnit($search);
+        $search = $request->query('search');
+        $user = Auth::guard('sanctum')->user();
+
+        $data = $this->masterRepository->getAllUnit($search, $user);
 
         return response()->json([
             'status' => 'success',
             'data'   => $data
         ]);
     }
+
 
     public function getAllForm(Request $request)
     {
