@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CheckListController;
 use App\Http\Controllers\Api\MasterController;
 use App\Http\Controllers\ChecklistController as ControllersChecklistController;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Api\StbmController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -49,9 +50,11 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/history', [CheckListController::class, 'getHistory']);
 
     Route::get('/delete-history/{id}', [ChecklistController::class, 'deleteHistory']);
-    
+
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
+
 });
+Route::resource("/stbm", StbmController::class);
 
 
 Route::middleware('auth:sanctum')->get('/check-token', function (Request $request) {

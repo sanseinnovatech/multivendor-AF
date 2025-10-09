@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Interfaces\LocationRepositoryInterface;
+use App\Interfaces\StbmRepositoryInterface;
+use Illuminate\Http\Request;
+use PermissionHelper;
+use Yajra\DataTables\Facades\DataTables;
+use App\Http\Controllers\Controller;
+
+class StbmController extends Controller
+{
+
+    protected $stbm;
+    protected $location;
+    public function __construct(StbmRepositoryInterface $stbm, LocationRepositoryInterface $locationRepository)
+    {
+        $this->stbm = $stbm;
+        $this->location = $locationRepository;
+    }
+    public function index()
+    {
+        $data = $this->stbm->all();
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        request()->validate([
+            "name" => "required|string|max:100",
+            "location_id" => "required|integer|exists:locations,id",
+            "date" => "required|date",
+            "topic" => "required|string|max:255",
+            "description" => "required|string",
+            "images" => "required",
+            "participant" => "required",
+            "images.*" => "required|image|mimes:jpg,jpeg,png,gif,webp|max:2048",
+            "participant.*" => "required|string|max:100"
+        ]);
+
+        try {
+
+            $result = $this->stbm->create(request()->all());
+            return response()->json([
+                'success' => true,
+                'message' => 'STBM berhasil dibuat',
+                'data' => $result,
+            ], 201);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menyimpan STBM ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        try {
+            $stbm = $this->stbm->find($id);
+            return response()->json($stbm, 200);
+        } catch (\Throwable $th) {
+            return response()->json(["message" => "Terjadi kesalahan dengan server"], 500);
+        }
+    }
+
+
+    public function update(Request $request, $id)
+    {
+        request()->validate([
+            "name" => "required|string|max:100",
+            "location_id" => "required|integer|exists:locations,id",
+            "date" => "required|date",
+            "topic" => "required|string|max:255",
+            "description" => "required|string",
+            "images.*" => "required|image|mimes:jpg,jpeg,png,gif,webp|max:2048",
+            "participant.*" => "required|string|max:100"
+        ]);
+
+        try {
+
+            $result = $this->stbm->update($id, request()->all());
+            return response()->json([
+                'success' => true,
+                'message' => 'STBM berhasil diubah',
+                'data' => $result,
+            ], 201);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengubah STBM ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        try {
+            $this->stbm->delete($id);
+            return response()->json([
+                'success' => true,
+                'message' => 'STBM berhasil dihapus',
+            ], 200);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus STBM ' . $th->getMessage(),
+            ], 500);
+        }
+    }
+
+
+    public function datatable($data)
+    {
+        return DataTables::of($data)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("stbm")->update;
+                $canDelete = PermissionHelper::hasPermission("stbm")->delete;
+                $actionBtn = "<div class='d-flex gap-2'>";
+                $actionBtn .= $canEdit ?
+                    '<a href="javascript:void(0)"
+                                data-id="' . $row->id . '"
+                                data-name="' . $row->name . '"
+                                class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
+                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
+                                data-id="' . $row->id . '"
+                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
+
+                $actionBtn .= "</div>";
+                return $actionBtn;
+            })
+            ->addColumn("location", function ($row) {
+                return $row->location->name;
+            })
+            // ->addColumn("participant", function ($row) {
+            //     return $row->location->name;
+            // })
+            // ->addColumn("image", function ($row) {
+            //     return $row->location->name;
+            // })
+            ->filter(function ($query) {
+                if ($search = request()->get('search')['value']) {
+                    $query->where(function ($q) use ($search) {
+                        $q->orWhereHas('location', function ($q2) use ($search) {
+                            $q2->where('name', 'like', "%{$search}%");
+                        });
+                    });
+                }
+            })
+            ->rawColumns(['action'])
+            ->make(true);
+    }
+}

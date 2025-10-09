@@ -156,7 +156,7 @@
                         $("#edit-description").val(res.description)
                         $("#edit-location_id").val(res.location_id).trigger("change")
                         $("#edit-date").val(res.date)
-                        const wrapper1 = $(this).closest("div").find(".images")
+                        const wrapper1 = $("#formEdit").closest("div").find(".images")
                         wrapper1.empty();
                         const wrapper = $("#formEdit").find(".participant")
                         wrapper.empty();
@@ -172,11 +172,11 @@
                         $(wrapper2).empty()
                         res.images.forEach(i => {
                             wrapper2.append(`
-                                                                                                 <tr>
-                                                            <td>${i.image}</td>
-                                                            <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                        </tr>
-                                                                                                    `)
+                                                                                                     <tr>
+                                                                <td>${i.image}</td>
+                                                                <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                            </tr>
+                                                                                                        `)
                         })
                     }
                 })
