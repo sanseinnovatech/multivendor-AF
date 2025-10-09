@@ -354,13 +354,13 @@ class DailyController extends Controller
                 return $item->form->title;
             })
             ->addColumn("user", function ($item) {
-                return $item->user->name;
+                return $item->user->name ?? "-";
             })
             ->addColumn("location", function ($item) {
-                return $item->location->name;
+                return $item->location->name ?? "-";
             })
             ->addColumn("shift", function ($item) {
-                return $item->shift->name;
+                return $item->shift->name ?? "-";
             })
             ->addColumn("rusak_count", function ($item) {
                 $count = $item->detail()
