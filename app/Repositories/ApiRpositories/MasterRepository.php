@@ -43,7 +43,7 @@ class MasterRepository implements MasterRepositoryInterface
     }
 
 
-    public function getAllUnit($search = null)
+    public function getAllUnit($search = null, $user = null)
     {
         $query = $this->unit
             ->select(
@@ -60,14 +60,18 @@ class MasterRepository implements MasterRepositoryInterface
             )
             ->with(['location', 'unittype', 'manufacture']);
 
+        if ($user && $user->role_id !== 1) {
+            $query->where('location_id', $user->location_id);
+        }
+
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('unit_code', 'LIKE', "%{$search}%")
-                ->orWhere('unit_type', 'LIKE', "%{$search}%")
-                ->orWhere('production_year', 'LIKE', "%{$search}%")
-                ->orWhere('serial_number_unit', 'LIKE', "%{$search}%")
-                ->orWhere('serial_number_chassis', 'LIKE', "%{$search}%")
-                ->orWhere('hours_meter', 'LIKE', "%{$search}%");
+                    ->orWhere('unit_type', 'LIKE', "%{$search}%")
+                    ->orWhere('production_year', 'LIKE', "%{$search}%")
+                    ->orWhere('serial_number_unit', 'LIKE', "%{$search}%")
+                    ->orWhere('serial_number_chassis', 'LIKE', "%{$search}%")
+                    ->orWhere('hours_meter', 'LIKE', "%{$search}%");
             })
             ->orWhereHas('location', function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%");
@@ -95,6 +99,7 @@ class MasterRepository implements MasterRepositoryInterface
             ];
         });
     }
+
     
     public function getAllForm($search = null)
     {
