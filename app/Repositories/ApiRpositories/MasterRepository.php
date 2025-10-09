@@ -125,15 +125,26 @@ class MasterRepository implements MasterRepositoryInterface
     public function getAllAproval($search = null)
     {
         $query = $this->user
-            ->with(['role']);
+            ->join('roles', 'users.role_id', '=', 'roles.id')
+            ->select(
+                'users.id',
+                'users.name',
+                'users.username',
+                'users.email',
+                'users.approve',
+                'roles.role as role'
+            );
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                ->orWhere('email', 'LIKE', "%{$search}%");
+                $q->where('users.name', 'LIKE', "%{$search}%")
+                ->orWhere('users.email', 'LIKE', "%{$search}%")
+                ->orWhere('users.username', 'LIKE', "%{$search}%")
+                ->orWhere('roles.role', 'LIKE', "%{$search}%");
             });
         }
 
         return $query->get();
     }
+
 }
