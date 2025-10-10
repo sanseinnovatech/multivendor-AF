@@ -124,6 +124,7 @@ class StbmRepository implements StbmRepositoryInterface
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
+                $image->delete();
             }
         }
 
