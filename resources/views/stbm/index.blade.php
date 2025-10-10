@@ -7,7 +7,6 @@
         @if ($canCreate)
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah STBM</button>
         @endif
-        <a class="btn btn-primary" href="/stbm/pdf/download">Export</a>
     </div>
     <div class="card">
         <div class="card-body">
@@ -174,11 +173,11 @@
                         $(wrapper2).empty()
                         res.images.forEach(i => {
                             wrapper2.append(`
-                                                                                                                                                 <tr>
-                                                                                                            <td>${i.image}</td>
-                                                                                                            <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                                                                        </tr>
-                                                                                                                                                    `)
+                                                                                                                                                     <tr>
+                                                                                                                <td>${i.image}</td>
+                                                                                                                <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                                                                            </tr>
+                                                                                                                                                        `)
                         })
                     }
                 })
