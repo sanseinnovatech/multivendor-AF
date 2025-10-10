@@ -134,6 +134,7 @@ class StbmController extends Controller
                 $actionBtn .= $canRead ?
                     '<a href="' . route("stbm.pdf", $row->id) . '"
                                 data-id="' . $row->id . '"
+                                target="_blank"
                                 class=" btn btn-primary btn-sm"><i class="fa fa-print"></i></a>' : "";
                 $actionBtn .= $canEdit ?
                     '<a href="javascript:void(0)"
