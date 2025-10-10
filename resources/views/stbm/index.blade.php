@@ -146,11 +146,11 @@
             $(document).on('click', '.edit', function () {
                 let id = $(this).data('id');
                 $('#edit-id').val(id);
-                console.log(id, "DAs", $('#edit-id'));
+
                 $('#modalEdit').modal('show');
                 $(".delete-image").empty();
                 $.ajax({
-                    url: "stbm/" + id,
+                    url: "/stbm/" + id,
                     method: "get",
                     success: (res) => {
                         $("#edit-name").val(res.user.name)
@@ -174,11 +174,11 @@
                         $(wrapper2).empty()
                         res.images.forEach(i => {
                             wrapper2.append(`
-                                                                                                                                                         <tr>
-                                                                                                                    <td>${i.image}</td>
-                                                                                                                    <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                                                                                </tr>
-                                                                                                                                                            `)
+                                                                                                                                                             <tr>
+                                                                                                                        <td>${i.image}</td>
+                                                                                                                        <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                                                                                    </tr>
+                                                                                                                                                                `)
                         })
                     }
                 })
