@@ -113,7 +113,7 @@
                             timer: 2000,
                             showConfirmButton: false
                         });
-
+                        console.log(response);
                         $('.data-table').DataTable().ajax.reload();
                     },
                     error: function (xhr) {
