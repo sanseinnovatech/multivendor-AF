@@ -72,38 +72,14 @@
                             {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
                             {{ date("Y") }}</b></h1>
                     <div>
-                        STBM Report {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
-                        {{ date("Y") }}
+                        STBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}
                     </div>
+
                 </td>
                 <td width="100%" style="text-align: right;border: none;">
                     <img style="width: 150px;" src="{{ public_path('images/logo.jpg') }}" alt="logo">
                 </td>
             </tr>
-            {{-- <tr>
-                <td>
-                    <div style="padding-top: 25px;" class="table">
-                        <table style="border-collapse: collapse;" class="table">
-                            <tbody class="text-left">
-                                <tr class="text-left">
-                                    <td class="text-left"><b>STBM Report # :
-                                            {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
-                                            {{ date("Y") }}</b></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">Unit Name : - -</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">Unit # : -</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left">Pdf di buat pada # : {{ date('Y-m-d H:i:s') }} </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </td>
-            </tr> --}}
         </tbody>
     </table>
     <br />
@@ -127,24 +103,16 @@
                 </td>
             </tr>
         @else
-            @foreach ($stbm as $st)
-                <tr>
-                    <td style="vertical-align: top;">{{ $loop->iteration }}</td>
-                    <td style="vertical-align: top;">{{ $st->user()->name }}</td>
-                    <td style="vertical-align: top;">{{ $st->location->name }}</td>
-                    <td style="vertical-align: top;">{{ $st->topic }}</td>
-                    <td style="vertical-align: top;">{{ $st->description }}</td>
-
-                    {{-- <td style="vertical-align: top;">
-                        <ul>
-                            @foreach ($st->images as $img)
-                            <li>{{ $img->image }}</li>
-                            @endforeach
-                        </ul>
-                    </td> --}}
-                    <td style="vertical-align: top;">{{ Helpers::formatDate(date: $st->date) }} </td>
-                </tr>
-            @endforeach
+            <tr>
+                <td style="vertical-align: top;">1</td>
+                <td style="vertical-align: top;">{{ $stbm->user->name }}</td>
+                <td style="vertical-align: top;">{{ $stbm->location->name }}</td>
+                <td style="vertical-align: top;">{{ $stbm->topic }}</td>
+                <td style="vertical-align: top;">{{ $stbm->description }}</td>
+                <td style="vertical-align: top;">
+                    {{ Helpers::formatDate(date: $stbm->date) }} {{ \Carbon\Carbon::parse($stbm->date)->format('H:i') }}
+                </td>
+            </tr>
         @endif
     </table>
     <br>
@@ -162,19 +130,12 @@
                 </td>
             </tr>
         @else
-            @foreach ($stbm as $st)
+            @foreach ($stbm->participant as $st)
                 <tr>
                     <td style="vertical-align: top;width:40px">{{ $loop->iteration }}</td>
                     <td style="vertical-align: top;">
-                        <ul>
-                            @foreach ($st->participant as $participant)
-                                <li>{{ $participant->name }}</li>
-                            @endforeach
-                        </ul>
+                        {{$st->name}}
                     </td>
-
-
-
                 </tr>
             @endforeach
         @endif
@@ -194,25 +155,14 @@
                 </td>
             </tr>
         @else
-            @foreach ($stbm as $st)
+            @foreach ($stbm->images as $img)
                 <tr>
                     <td style="vertical-align: top;width:40px">{{ $loop->iteration }}</td>
 
                     <td style="vertical-align: top;">
-                        <div style="white-space: normal;">
-                            @foreach ($st->images as $img)
-                                <img src="{{ public_path('storage/' . $img->image) }}" style="
-                                                                        display: inline-block;
-                                                                        width: 100px;
-                                                                        height: auto;
-                                                                        max-height: 100px;
-                                                                        margin: 3px;
-                                                                        object-fit: contain;
-                                                                        border: 1px solid #ddd;
-                                                                        vertical-align: top;
-                                                                    " alt="">
-                            @endforeach
-                        </div>
+                        <img src="{{ public_path('storage/' . $img->image) }}"
+                            style="display: inline-block;width: 100px;height: auto;max-height: 100px;margin: 3px;object-fit: contain;border: 1px solid #ddd;vertical-align: top;"
+                            alt="">
                     </td>
 
 
@@ -220,49 +170,6 @@
             @endforeach
         @endif
     </table>
-
-    {{-- <table class="text-center" style="padding-top:20px; border: 1px solid #000; width: 20%">
-        <tr style="border: 1px solid #000">
-            <td colspan="3" style="border: 1px solid #000;font-size:13px; background-color: #b6b6b6;">Catatan</td>
-        </tr>
-        <tr>
-            <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
-                <i class="fa fa-check-circle-o text-success" aria-hidden="true" style="color:green;font-size: 20px"></i>
-
-            </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">Baik</td>
-        </tr>
-        <tr>
-            <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
-                <i class="fa fa-times-circle-o text-danger" aria-hidden="true" style="color:red;font-size: 20px"></i>
-
-            </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">Rusak</td>
-        </tr>
-        <tr>
-            <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
-                <i class="fa fa-times-circle-o text-warning" aria-hidden="true"
-                    style="color:#FFDE21;font-size: 20px"></i>
-
-            </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">layak Pakai
-            </td>
-        </tr>
-        <tr>
-            <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
-                -
-            </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">NA (Not
-                Applicable)</td>
-        </tr>
-        <tr>
-            <td colspan="1" style="border: 1px solid #000;font-size:13px;text-align:center !important">
-                -
-            </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">NI (Not
-                Isnpected)</td>
-        </tr>
-    </table> --}}
 
 
 </body>

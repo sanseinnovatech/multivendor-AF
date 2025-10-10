@@ -68,20 +68,20 @@ class StbmController extends Controller
             return response()->json(["message" => "Terjadi kesalahan dengan server"], 500);
         }
     }
-    public function donwloadPdf()
+    public function donwloadPdf($id)
     {
         try {
-            $stbm = $this->stbm->all();
+            $stbm = $this->stbm->find($id);
             $pdf = Pdf::loadView('stbm.pdf', [
                 "stbm" => $stbm
             ])
                 ->setPaper('a3', 'landscape');
-
             return $pdf->stream('STBM' . '.pdf', [
                 'Content-Type' => 'application/pdf',
             ]);
 
         } catch (Exception $e) {
+            dd($e);
             return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
         }
     }
@@ -129,7 +129,12 @@ class StbmController extends Controller
             ->addColumn('action', function ($row) {
                 $canEdit = PermissionHelper::hasPermission("stbm")->update;
                 $canDelete = PermissionHelper::hasPermission("stbm")->delete;
+                $canRead = PermissionHelper::hasPermission("stbm")->read;
                 $actionBtn = "<div class='d-flex gap-2'>";
+                $actionBtn .= $canRead ?
+                    '<a href="' . route("stbm.pdf", $row->id) . '"
+                                data-id="' . $row->id . '"
+                                class=" btn btn-primary btn-sm"><i class="fa fa-print"></i></a>' : "";
                 $actionBtn .= $canEdit ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"

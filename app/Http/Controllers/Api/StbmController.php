@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\StbmRepositoryInterface;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -71,6 +72,23 @@ class StbmController extends Controller
         }
     }
 
+    public function donwloadPdf($id)
+    {
+        try {
+            $stbm = $this->stbm->find($id);
+            $pdf = Pdf::loadView('stbm.pdf', [
+                "stbm" => $stbm
+            ])
+                ->setPaper('a3', 'landscape');
+
+            return $pdf->stream('STBM' . '.pdf', [
+                'Content-Type' => 'application/pdf',
+            ]);
+
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
+        }
+    }
 
     public function update(Request $request, $id)
     {
