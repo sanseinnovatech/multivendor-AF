@@ -53,8 +53,9 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 
-});
 Route::resource("/stbm", StbmController::class);
+
+});
 
 
 Route::middleware('auth:sanctum')->get('/check-token', function (Request $request) {
