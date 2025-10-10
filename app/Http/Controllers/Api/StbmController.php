@@ -81,9 +81,7 @@ class StbmController extends Controller
             ])
                 ->setPaper('a3', 'landscape');
 
-            return $pdf->download('STBM' . '.pdf', [
-                'Content-Type' => 'application/pdf',
-            ]);
+            return $pdf->download('STBM' . '.pdf');
 
         } catch (Exception $e) {
             return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
