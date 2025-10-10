@@ -9,11 +9,15 @@ class Stbm extends Model
 {
     use HasFactory;
     protected $table = "stbm";
-    protected $fillable = ["location_id", "name", "topic", "description", "date"];
+    protected $fillable = ["location_id", "user_id", "topic", "description", "date"];
 
     public function location()
     {
         return $this->belongsTo(Location::class);
+    }
+    public function user()
+    {
+        return $this->belongsTo(related: User::class);
     }
     public function images()
     {

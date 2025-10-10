@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\StbmRepositoryInterface;
 use App\Models\Stbm;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Exception;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
@@ -66,6 +68,23 @@ class StbmController extends Controller
             return response()->json(["message" => "Terjadi kesalahan dengan server"], 500);
         }
     }
+    public function donwloadPdf()
+    {
+        try {
+            $stbm = $this->stbm->all();
+            $pdf = Pdf::loadView('stbm.pdf', [
+                "stbm" => $stbm
+            ])
+                ->setPaper('a3', 'landscape');
+
+            return $pdf->stream('STBM' . '.pdf', [
+                'Content-Type' => 'application/pdf',
+            ]);
+
+        } catch (Exception $e) {
+            return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
+        }
+    }
 
 
     public function update(Request $request, $id)
@@ -114,7 +133,7 @@ class StbmController extends Controller
                 $actionBtn .= $canEdit ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
+                                data-name="' . ($row->user->name ?? "-") . '"
                                 class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
                 $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
@@ -124,7 +143,10 @@ class StbmController extends Controller
                 return $actionBtn;
             })
             ->addColumn("location", function ($row) {
-                return $row->location->name;
+                return $row->location->name ?? "-";
+            })
+            ->addColumn("name", function ($row) {
+                return $row->user->name ?? "-";
             })
             // ->addColumn("participant", function ($row) {
             //     return $row->location->name;
@@ -136,6 +158,9 @@ class StbmController extends Controller
                 if ($search = request()->get('search')['value']) {
                     $query->where(function ($q) use ($search) {
                         $q->orWhereHas('location', function ($q2) use ($search) {
+                            $q2->where('name', 'like', "%{$search}%");
+                        });
+                        $q->orWhereHas('user', function ($q2) use ($search) {
                             $q2->where('name', 'like', "%{$search}%");
                         });
                     });

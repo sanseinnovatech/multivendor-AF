@@ -31,7 +31,7 @@ class StbmController extends Controller
     public function store(Request $request)
     {
         request()->validate([
-            "name" => "required|string|max:100",
+            // "name" => "required|string|max:100",
             "location_id" => "required|integer|exists:locations,id",
             "date" => "required|date",
             "topic" => "required|string|max:255",
@@ -75,7 +75,7 @@ class StbmController extends Controller
     public function update(Request $request, $id)
     {
         request()->validate([
-            "name" => "required|string|max:100",
+            // "name" => "required|string|max:100",
             "location_id" => "required|integer|exists:locations,id",
             "date" => "required|date",
             "topic" => "required|string|max:255",

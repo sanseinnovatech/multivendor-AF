@@ -72,10 +72,11 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('api')->group(function () {
         Route::get('/get-role-akses/{id}', [RolesController::class, 'getRoleAkses'])->name('roles.akses');
     });
+    Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
+    Route::post('/daily-report/download-all', [DailyController::class, 'downloadAll'])->name('daily-report.downloadAll');
+    Route::get('/stbm/pdf/download', [StbmController::class, 'donwloadPdf'])->name('stbm.pdf');
 });
 
-Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
-Route::post('/daily-report/download-all', [DailyController::class, 'downloadAll'])->name('daily-report.downloadAll');
 
 
 

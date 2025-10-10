@@ -22,7 +22,7 @@ class StbmRepository implements StbmRepositoryInterface
     public function all()
     {
         $isAdmin = strtolower(auth()->user()->role->role) == "admin";
-        $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant"]);
+        $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant", "user"]);
 
         if (!$isAdmin) {
             $query->where("location_id", auth()->user()->location_id);
@@ -33,7 +33,7 @@ class StbmRepository implements StbmRepositoryInterface
     public function datatable()
     {
         $isAdmin = strtolower(auth()->user()->role->role) == "admin";
-        $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant"]);
+        $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant", "user"]);
 
         if (!$isAdmin) {
             $query->where("location_id", auth()->user()->location_id);
@@ -44,11 +44,12 @@ class StbmRepository implements StbmRepositoryInterface
 
     public function find($id)
     {
-        return $this->action->with(["location", "images", "participant"])->findOrFail($id);
+        return $this->action->with(["location", "images", "participant", "user"])->findOrFail($id);
     }
 
     public function create(array $data)
     {
+        $data["user_id"] = auth()->user()->id;
         $result = $this->action->create($data);
 
 
@@ -85,6 +86,7 @@ class StbmRepository implements StbmRepositoryInterface
     public function update($id, array $data)
     {
         $stbm = $this->action->findOrFail($id);
+        $data["user_id"] = auth()->user()->id;
 
         $stbm->update($data);
 

@@ -3,10 +3,12 @@
 
 {{-- modal --}}
 @section('content')
-    @if ($canCreate)
-        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Tambah STBM</x-primary-button>
-    @endif
-
+    <div class="mb-4">
+        @if ($canCreate)
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">Tambah STBM</button>
+        @endif
+        <a class="btn btn-primary" href="/stbm/pdf/download">Export</a>
+    </div>
     <div class="card">
         <div class="card-body">
             <table id="activeTable" class="table table-striped data-table">
@@ -151,7 +153,7 @@
                     url: "stbm/" + id,
                     method: "get",
                     success: (res) => {
-                        $("#edit-name").val(res.name)
+                        $("#edit-name").val(res.user.name)
                         $("#edit-topic").val(res.topic)
                         $("#edit-description").val(res.description)
                         $("#edit-location_id").val(res.location_id).trigger("change")
@@ -172,11 +174,11 @@
                         $(wrapper2).empty()
                         res.images.forEach(i => {
                             wrapper2.append(`
-                                                                                                         <tr>
-                                                                    <td>${i.image}</td>
-                                                                    <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                                </tr>
-                                                                                                            `)
+                                                                                                                                                 <tr>
+                                                                                                            <td>${i.image}</td>
+                                                                                                            <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                                                                        </tr>
+                                                                                                                                                    `)
                         })
                     }
                 })
