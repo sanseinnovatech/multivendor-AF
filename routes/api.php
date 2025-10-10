@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CheckListController;
 use App\Http\Controllers\Api\MasterController;
 use App\Http\Controllers\ChecklistController as ControllersChecklistController;
 use Illuminate\Http\Request;
+Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf'])->name('stbm.pdf');
 use App\Http\Controllers\Api\StbmController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,7 +54,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 
-Route::resource("/stbm", StbmController::class);
+    Route::resource("/stbm", StbmController::class);
+    Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf']);
 
 });
 
