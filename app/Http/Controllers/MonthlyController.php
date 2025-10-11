@@ -71,6 +71,8 @@ class MonthlyController extends Controller
     {
         // $daily = Daily::with('shift', 'user', 'equipment.type', 'form.section.items', 'daily_items')->where('code_report', $code_report)->first();
         try {
+            $allAccess = PermissionHelper::hasAllAccess();
+
             $shift = Shift::find($shift);
             $equipment = Unit::with([
                 'daily' => function ($query) use ($shift) {
@@ -79,6 +81,9 @@ class MonthlyController extends Controller
                 'daily.detail.formItem',
                 'unittype',
             ])
+                ->when(!$allAccess, function ($rw) {
+                    $rw->where("location_id", auth()->user()->location_id);
+                })
                 ->findOrFail($untId);
 
             $formItemsStatus = $this->extractFormItemsStatus($equipment, $month, $year);

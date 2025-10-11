@@ -5,6 +5,7 @@ use App\Interfaces\ApiInterface\MasterRepositoryInterface;
 use App\Models\Form;
 use App\Models\Unit;
 use App\Models\User;
+use PermissionHelper;
 
 class MasterRepository implements MasterRepositoryInterface
 {
@@ -21,23 +22,28 @@ class MasterRepository implements MasterRepositoryInterface
 
     public function getAllUser($search = null)
     {
+        $allAccess = PermissionHelper::hasAllAccess();
+
         $query = $this->user
             ->select('id', 'name', 'email', 'role_id')
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("location_id", auth()->user()->location_id);
+            })
             ->with(['role']);
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
-                ->orWhere('email', 'LIKE', "%{$search}%");
+                    ->orWhere('email', 'LIKE', "%{$search}%");
             });
         }
 
         return $query->get()->map(function ($user) {
             return [
-                'id'    => $user->id,
-                'name'  => $user->name,
+                'id' => $user->id,
+                'name' => $user->name,
                 'email' => $user->email,
-                'role'  => $user->role->role,
+                'role' => $user->role->role,
             ];
         });
     }
@@ -45,6 +51,8 @@ class MasterRepository implements MasterRepositoryInterface
 
     public function getAllUnit($search = null, $user = null)
     {
+        $allAccess = PermissionHelper::hasAllAccess();
+
         $query = $this->unit
             ->select(
                 'id',
@@ -54,15 +62,18 @@ class MasterRepository implements MasterRepositoryInterface
                 'serial_number_unit',
                 'serial_number_chassis',
                 'hours_meter',
-                'location_id',       
-                'type_id',           
-                'manufacture_id'     
+                'location_id',
+                'type_id',
+                'manufacture_id'
             )
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("location_id", auth()->user()->location_id);
+            })
             ->with(['location', 'unittype', 'manufacture']);
 
-        if ($user && $user->role_id !== 1) {
-            $query->where('location_id', $user->location_id);
-        }
+        // if ($user && $user->role_id !== 1) {
+        //     $query->where('location_id', $user->location_id);
+        // }
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -73,38 +84,43 @@ class MasterRepository implements MasterRepositoryInterface
                     ->orWhere('serial_number_chassis', 'LIKE', "%{$search}%")
                     ->orWhere('hours_meter', 'LIKE', "%{$search}%");
             })
-            ->orWhereHas('location', function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%");
-            })
-            ->orWhereHas('unittype', function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%");
-            })
-            ->orWhereHas('manufacture', function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%");
-            });
+                ->orWhereHas('location', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('unittype', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                })
+                ->orWhereHas('manufacture', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', "%{$search}%");
+                });
         }
 
         return $query->get()->map(function ($unit) {
             return [
-                'id'                      => $unit->id,
-                'unit_code'               => $unit->unit_code,
-                'location'                => $unit->location->name,
-                'type_unit'               => $unit->unittype->name,
-                'manufacture'             => $unit->manufacture->name,
-                'unit_type'               => $unit->unit_type,
-                'production_year'         => $unit->production_year,
-                'serial_number_unit'      => $unit->serial_number_unit,
-                'serial_number_chassis'   => $unit->serial_number_chassis,
-                'hours_meter'             => $unit->hours_meter,
+                'id' => $unit->id,
+                'unit_code' => $unit->unit_code,
+                'location' => $unit->location->name,
+                'type_unit' => $unit->unittype->name,
+                'manufacture' => $unit->manufacture->name,
+                'unit_type' => $unit->unit_type,
+                'production_year' => $unit->production_year,
+                'serial_number_unit' => $unit->serial_number_unit,
+                'serial_number_chassis' => $unit->serial_number_chassis,
+                'hours_meter' => $unit->hours_meter,
             ];
         });
     }
 
-    
+
     public function getAllForm($search = null)
     {
+        $allAccess = PermissionHelper::hasAllAccess();
+
         $query = $this->form->select(['id', 'title', 'note', 'type_unit_id'])
-                    ->with('typeUnit');
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("site_id", auth()->user()->location_id);
+            })
+            ->with('typeUnit');
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
@@ -114,18 +130,22 @@ class MasterRepository implements MasterRepositoryInterface
 
         return $query->get()->map(function ($user) {
             return [
-                'id'    => $user->id,
-                'title'  => $user->title,
+                'id' => $user->id,
+                'title' => $user->title,
                 'note' => $user->note,
-                'typeunit'  => $user->typeunit->name,
+                'typeunit' => $user->typeunit->name,
             ];
         });
     }
 
     public function getAllAproval($search = null)
     {
+        $allAccess = PermissionHelper::hasAllAccess();
         $query = $this->user
             ->join('roles', 'users.role_id', '=', 'roles.id')
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("site_id", auth()->user()->location_id);
+            })
             ->select(
                 'users.id',
                 'users.name',
@@ -138,9 +158,9 @@ class MasterRepository implements MasterRepositoryInterface
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('users.name', 'LIKE', "%{$search}%")
-                ->orWhere('users.email', 'LIKE', "%{$search}%")
-                ->orWhere('users.username', 'LIKE', "%{$search}%")
-                ->orWhere('roles.role', 'LIKE', "%{$search}%");
+                    ->orWhere('users.email', 'LIKE', "%{$search}%")
+                    ->orWhere('users.username', 'LIKE', "%{$search}%")
+                    ->orWhere('roles.role', 'LIKE', "%{$search}%");
             });
         }
 
@@ -151,7 +171,7 @@ class MasterRepository implements MasterRepositoryInterface
     {
         $user = User::find($id);
 
-        if (! $user) {
+        if (!$user) {
             return null;
         }
 
