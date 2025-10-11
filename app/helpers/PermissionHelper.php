@@ -95,6 +95,12 @@ class PermissionHelper
 
     public static function hasAllAccess()
     {
-        return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]);
+        $text = strtolower(auth()->user()->role->role);
+        $allAccess = false;
+        if (stripos($text, 'All site') !== false) {
+            $allAccess = true;
+        }
+
+        return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]) && $allAccess;
     }
 }

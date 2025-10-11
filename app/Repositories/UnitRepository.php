@@ -37,7 +37,7 @@ class UnitRepository implements UnitRepositoryInterface
 
         return $unitStats;
     }
-
+    
     public function datatableMonthly()
     {
         $user = auth()->user();
