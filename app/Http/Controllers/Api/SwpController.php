@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Http\Controllers\Controller;
 use App\Interfaces\SwpRepositoryInterface;
 use Exception;
+use Illuminate\Support\Facades\Storage;
 
 class SwpController extends Controller
 {
@@ -26,7 +27,7 @@ class SwpController extends Controller
     }
 
 
-    public function donwloadPdf($id)
+    public function downloadPdf($id)
     {
         try {
             $swp = $this->swp->find($id);
@@ -38,17 +39,19 @@ class SwpController extends Controller
                 ], 404);
             }
 
-            if (empty($swp->file) || !file_exists(public_path($swp->file))) {
+            if (empty($swp->file) || !Storage::disk('public')->exists($swp->file)) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'File tidak ditemukan.'
                 ], 404);
             }
 
-            $filePath = public_path($swp->file);
+            $filePath = Storage::disk('public')->path($swp->file);
             $fileName = basename($filePath);
 
-            return response()->download($filePath, $fileName);
+            return response()->file($filePath, [
+                'Content-Disposition' => 'inline; filename="' . $fileName . '"'
+            ]);
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -56,5 +59,6 @@ class SwpController extends Controller
             ], 500);
         }
     }
+
 
 }

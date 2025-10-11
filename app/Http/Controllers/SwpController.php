@@ -52,27 +52,18 @@ class SwpController extends Controller
             'file' => '',
         ]);
 
+        
         if ($request->hasFile('file')) {
             $safeTitle = Str::slug($validated['title']);
 
-            $destinationPath = public_path("SWP/{$swp->id}");
+            $filePath = $request->file('file')->storeAs(
+                "SWP/{$swp->id}",
+                "{$safeTitle}.pdf",
+                'public'
+            );
 
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-
-            $fileName = "{$safeTitle}.pdf";
-
-            $request->file('file')->move($destinationPath, $fileName);
-
-            $filePath = "SWP/{$swp->id}/{$fileName}";
-            $data = [
-                'file' => $filePath
-            ];
-
-            $this->swp->update($swp->id, $data);
+            $swp->update(['file' => $filePath]);
         }
-
 
         return response()->json(['message' => 'SWP berhasil ditambahkan.']);
     }
@@ -80,23 +71,14 @@ class SwpController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        $swp = $this->swp->find($id);
-
-        if (!$swp) {
-            abort(404, 'Data tidak ditemukan');
-        }
-
-        $filePath = public_path($swp->file);
-
-        if (!$swp->file || !file_exists($filePath)) {
-            abort(404, 'File tidak ditemukan');
-        }
-
-        return response()->file($filePath);
+    public function show(string $id) { 
+        $swp = $this->swp->find($id); 
+        if (!$swp->file || !Storage::disk('public')->exists($swp->file)) { 
+            abort(404, 'File tidak ditemukan'); 
+        } 
+        $filePath = Storage::disk('public')->path($swp->file); 
+        return response()->file($filePath); 
     }
-
 
     /**
      * Show the form for editing the specified resource.
@@ -123,27 +105,15 @@ class SwpController extends Controller
         ];
 
         if ($request->hasFile('file')) {
-
-            if ($swp->file && file_exists(public_path($swp->file))) {
-                unlink(public_path($swp->file));
-            }
-
-            $safeTitle = Str::slug($validated['title']);
-
-            $destinationPath = public_path("SWP/{$swp->id}");
-
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0777, true);
-            }
-
-            $fileName = "{$safeTitle}.pdf";
-
-            $request->file('file')->move($destinationPath, $fileName);
-
-            $updateData['file'] = "SWP/{$swp->id}/{$fileName}";
+             if ($swp->file && Storage::disk('public')->exists($swp->file)) { 
+                Storage::disk('public')->delete($swp->file); 
+            } 
+            $safeTitle = Str::slug($validated['title']); 
+            $filePath = $request->file('file')->storeAs( "SWP/{$swp->id}", "{$safeTitle}.pdf", 'public' ); 
+            $updateData['file'] = $filePath; 
         }
 
-        $this->swp->update($id, $updateData);
+        $swp->update($updateData);
 
         return response()->json(['message' => 'SWP berhasil diperbarui.']);
     }
@@ -152,23 +122,13 @@ class SwpController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        $swp = $this->swp->find($id);
-
-        if (!$swp) {
-            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
-        }
-
-        if (!empty($swp->file) && file_exists(public_path($swp->file))) {
-            unlink(public_path($swp->file));
-        }
-
-        $this->swp->delete($id);
-
-        return response()->json(['message' => 'SWP dan file berhasil dihapus.']);
-    }
-
+    public function destroy(string $id) { 
+        $swp = $this->swp->find($id); 
+        if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) { 
+            Storage::disk('public')->delete($swp->file); 
+        } 
+        $this->swp->delete($id); 
+        return response()->json(['message' => 'SWP berhasil dihapus.']); }
 
     public function datatable($data)
     {
