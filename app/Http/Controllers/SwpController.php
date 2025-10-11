@@ -55,14 +55,24 @@ class SwpController extends Controller
         if ($request->hasFile('file')) {
             $safeTitle = Str::slug($validated['title']);
 
-            $filePath = $request->file('file')->storeAs(
-                "SWP/{$swp->id}",
-                "{$safeTitle}.pdf",
-                'public'
-            );
+            $destinationPath = public_path("SWP/{$swp->id}");
 
-            $swp->update(['file' => $filePath]);
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0777, true);
+            }
+
+            $fileName = "{$safeTitle}.pdf";
+
+            $request->file('file')->move($destinationPath, $fileName);
+
+            $filePath = "SWP/{$swp->id}/{$fileName}";
+            $data = [
+                'file' => $filePath
+            ];
+
+            $this->swp->update($swp->id, $data);
         }
+
 
         return response()->json(['message' => 'SWP berhasil ditambahkan.']);
     }
@@ -74,14 +84,19 @@ class SwpController extends Controller
     {
         $swp = $this->swp->find($id);
 
-        if (!$swp->file || !Storage::disk('public')->exists($swp->file)) {
+        if (!$swp) {
+            abort(404, 'Data tidak ditemukan');
+        }
+
+        $filePath = public_path($swp->file);
+
+        if (!$swp->file || !file_exists($filePath)) {
             abort(404, 'File tidak ditemukan');
         }
 
-        $filePath = Storage::disk('public')->path($swp->file);
-
         return response()->file($filePath);
     }
+
 
     /**
      * Show the form for editing the specified resource.
@@ -109,22 +124,26 @@ class SwpController extends Controller
 
         if ($request->hasFile('file')) {
 
-            if ($swp->file && Storage::disk('public')->exists($swp->file)) {
-                Storage::disk('public')->delete($swp->file);
+            if ($swp->file && file_exists(public_path($swp->file))) {
+                unlink(public_path($swp->file));
             }
 
             $safeTitle = Str::slug($validated['title']);
 
-            $filePath = $request->file('file')->storeAs(
-                "SWP/{$swp->id}",
-                "{$safeTitle}.pdf",
-                'public'
-            );
+            $destinationPath = public_path("SWP/{$swp->id}");
 
-            $updateData['file'] = $filePath;
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0777, true);
+            }
+
+            $fileName = "{$safeTitle}.pdf";
+
+            $request->file('file')->move($destinationPath, $fileName);
+
+            $updateData['file'] = "SWP/{$swp->id}/{$fileName}";
         }
 
-        $swp->update($updateData);
+        $this->swp->update($id, $updateData);
 
         return response()->json(['message' => 'SWP berhasil diperbarui.']);
     }
@@ -137,14 +156,19 @@ class SwpController extends Controller
     {
         $swp = $this->swp->find($id);
 
-        if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) {
-            Storage::disk('public')->delete($swp->file);
+        if (!$swp) {
+            return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+        }
+
+        if (!empty($swp->file) && file_exists(public_path($swp->file))) {
+            unlink(public_path($swp->file));
         }
 
         $this->swp->delete($id);
 
         return response()->json(['message' => 'SWP dan file berhasil dihapus.']);
     }
+
 
     public function datatable($data)
     {
