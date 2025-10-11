@@ -102,7 +102,7 @@ class StbmController extends Controller
         try {
 
             $this->stbm->update($id, request()->all());
-            return response()->json(["message" => "Stbm berhasil diubah"], 200);
+            return response()->json(["message" => "Stbm berhasil diubah", request()->all()], 200);
         } catch (\Throwable $th) {
             return response()->json(["message" => "Stbm gagal diubah"], 500);
         }

@@ -57,11 +57,15 @@ class StbmRepository implements StbmRepositoryInterface
             foreach (request()->file('images') as $image) {
                 $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
 
-                $path = $image->storeAs(
-                    "STBM/{$result->id}",
-                    $filename,
-                    'public'
-                );
+                $destinationPath = public_path("STBM/{$result->id}");
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0777, true);
+                }
+
+                $image->move($destinationPath, $filename);
+
+                // Simpan path relatif untuk database (opsional)
+                $path = "STBM/{$result->id}/{$filename}";
 
                 // Simpan path ke database
                 $this->stbmImage->create([
@@ -94,11 +98,16 @@ class StbmRepository implements StbmRepositoryInterface
             foreach (request()->file('images') as $image) {
                 $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
 
-                $path = $image->storeAs(
-                    "STBM/{$stbm->id}",
-                    $filename,
-                    'public'
-                );
+                $destinationPath = public_path("STBM/{$stbm->id}");
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0777, true);
+                }
+
+                $image->move($destinationPath, $filename);
+
+                // Simpan path relatif untuk database (opsional)
+                $path = "STBM/{$stbm->id}/{$filename}";
+
 
                 $this->stbmImage->create([
                     "stbm_id" => $stbm->id,
@@ -110,10 +119,12 @@ class StbmRepository implements StbmRepositoryInterface
         if (!empty($data['deleted_images'])) {
             foreach ($data['deleted_images'] as $imageId) {
                 $image = $this->stbmImage->find($imageId);
-                if ($image) {
-                    \Storage::disk('public')->delete($image->image);
-                    $image->delete();
+                $filePath = public_path($image->image);
+
+                if (file_exists($filePath)) {
+                    unlink($filePath);
                 }
+                $image->delete();
             }
         }
 
@@ -140,8 +151,11 @@ class StbmRepository implements StbmRepositoryInterface
             return false;
         }
         foreach ($stbm->images as $image) {
-            \Storage::disk('public')->delete($image->image);
-            $image->delete();
+            $filePath = public_path($image->image);
+
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
         }
         $this->stbmParticipant->where('stbm_id', $stbm->id)->delete();
         return $stbm->delete();
