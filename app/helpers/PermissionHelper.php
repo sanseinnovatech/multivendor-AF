@@ -96,11 +96,14 @@ class PermissionHelper
     public static function hasAllAccess()
     {
         $text = strtolower(auth()->user()->role->role);
-        $allAccess = false;
-        if (stripos($text, 'All site') !== false) {
-            $allAccess = true;
-        }
+        $role = auth()->user()->role;
+        // $allAccess = false;
+        // if (stripos($text, 'All site') !== false) {
+        //     $allAccess = true;
+        // }
 
-        return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]) && $allAccess;
+        // return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]) && $allAccess;
+
+        return $role->isAllLocation == "1" || $role->isAllLocation == 1 || $role->isAllLocation == true;
     }
 }
