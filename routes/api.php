@@ -58,7 +58,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf']);
     
     Route::get('/swp', [SwpController::class, 'index']);
-    Route::get('/swp/pdf/{id}', [SwpController::class, 'donwloadPdf']);
+    Route::get('/swp/pdf/{id}', [SwpController::class, 'downloadPdf']);
     
 });
 
