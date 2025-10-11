@@ -11,7 +11,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('roles', function (Blueprint $table) {
-            $table->boolean("isAllLocation")->default(false);
+            $table->boolean("isAllLocation")->after('role')->default(false);
         });
     }
 

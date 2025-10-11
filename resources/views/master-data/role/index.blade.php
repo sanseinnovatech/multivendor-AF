@@ -8,8 +8,8 @@
 
         foreach ($actions as $val) {
             $actionsFormat[$val->parent_menu][] = (object) [
-                "id" => $val->id,
-                "name" => $val->name
+                'id' => $val->id,
+                'name' => $val->name,
             ];
         }
 
@@ -33,6 +33,7 @@
                             <tr>
                                 <th id="no">No</th>
                                 <th>Role</th>
+                                <th>All Location</th>
                                 <th width="105px">Action</th>
                             </tr>
                         </thead>
@@ -50,6 +51,7 @@
                             <tr>
                                 <th id="no">No</th>
                                 <th>Role</th>
+                                <th>All Location</th>
                                 <th width="105px">Action</th>
                             </tr>
                         </thead>
@@ -67,39 +69,43 @@
 @endsection
 @push('extraJS')
     <script type="text/javascript">
-        $(document).ready(function () {
-            $(function () {
+        $(document).ready(function() {
+            $(function() {
                 var table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('roles.index') }}",
-                        data: function (d) {
+                        data: function(d) {
                             d.option = "active";
                         },
                     },
                     columnDefs: [{
-                        width: "50px",
-                        targets: 0
-                    } // 0 adalah index kolom 'id'
+                            width: "50px",
+                            targets: 0
+                        } // 0 adalah index kolom 'id'
                     ],
                     columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'role',
-                        name: 'role'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex',
+                            className: 'text-center',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'role',
+                            name: 'role'
+                        },
+                        {
+                            data: 'all_site',
+                            name: 'all_site'
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
                     ]
                 });
                 var table2 = $('#trashTable').DataTable({
@@ -107,39 +113,43 @@
                     serverSide: true,
                     ajax: {
                         url: "{{ route('roles.index') }}",
-                        data: function (d) {
+                        data: function(d) {
                             d.option = "trash"
                         },
                     },
                     columnDefs: [{
-                        width: "50px",
-                        targets: 0
-                    } // 0 adalah index kolom 'id'
+                            width: "50px",
+                            targets: 0
+                        } // 0 adalah index kolom 'id'
                     ],
                     columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'role',
-                        name: 'role'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
+                            data: 'DT_RowIndex',
+                            name: 'DT_RowIndex',
+                            className: 'text-center',
+                            orderable: false,
+                            searchable: false
+                        },
+                        {
+                            data: 'role',
+                            name: 'role'
+                        },
+                        {
+                            data: 'all_site',
+                            name: 'all_site'
+                        },
+                        {
+                            data: 'action',
+                            name: 'action',
+                            orderable: false,
+                            searchable: false
+                        },
                     ]
                 });
 
             });
 
             // tambah
-            $('#formTambahRole').on('submit', function (e) {
+            $('#formTambahRole').on('submit', function(e) {
                 e.preventDefault();
 
                 const form = $(this);
@@ -161,7 +171,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: form.serialize(),
-                    success: function (response) {
+                    success: function(response) {
                         $('#modalTambahRole').modal('hide');
                         form.trigger("reset");
 
@@ -176,16 +186,24 @@
                         $('.data-table').DataTable().ajax.reload();
 
 
-                        $('#modalTambahRole [name="read-all"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="update-all"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="create-all"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="delete-all"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="reads[]"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="updates[]"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="creates[]"]').prop('checked', false).trigger('change');
-                        $('#modalTambahRole [name="deletes[]"]').prop('checked', false).trigger('change');
+                        $('#modalTambahRole [name="read-all"]').prop('checked', false).trigger(
+                            'change');
+                        $('#modalTambahRole [name="update-all"]').prop('checked', false)
+                            .trigger('change');
+                        $('#modalTambahRole [name="create-all"]').prop('checked', false)
+                            .trigger('change');
+                        $('#modalTambahRole [name="delete-all"]').prop('checked', false)
+                            .trigger('change');
+                        $('#modalTambahRole [name="reads[]"]').prop('checked', false).trigger(
+                            'change');
+                        $('#modalTambahRole [name="updates[]"]').prop('checked', false).trigger(
+                            'change');
+                        $('#modalTambahRole [name="creates[]"]').prop('checked', false).trigger(
+                            'change');
+                        $('#modalTambahRole [name="deletes[]"]').prop('checked', false).trigger(
+                            'change');
                     },
-                    error: function (xhr) {
+                    error: function(xhr) {
                         let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
                         Swal.fire({
                             icon: 'error',
@@ -197,14 +215,20 @@
             });
 
             // edit
-            $(document).on('click', '.edit', function () {
+            $(document).on('click', '.edit', function() {
                 let id = $(this).data('id');
                 let role = $(this).data('role');
+                let all_site = $(this).data('all-site');
                 let actions = $(this).data('actions');
 
                 $('#edit-id').val(id);
                 $('#edit-role').val(role);
                 $('#modalEditRole').modal('show');
+                if (all_site == 1) {
+                    $('#edit-all-site').prop('checked', true);
+                } else {
+                    $('#edit-all-site').prop('checked', false);
+                }
 
                 $('#modalEditRole [name="read-all"]').prop('checked', false).trigger('change');
                 $('#modalEditRole [name="update-all"]').prop('checked', false).trigger('change');
@@ -221,10 +245,18 @@
                     method: "GET",
                     success: (data) => {
                         data.access.forEach(d => {
-                            $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`).prop('checked', d.read == true || d.read == 1 || d.read === "1").trigger('change');
-                            $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`).prop('checked', d.update == true || d.update == 1 || d.update === "1").trigger('change');
-                            $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`).prop('checked', d.create == true || d.create == 1 || d.create === "1").trigger('change');
-                            $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`).prop('checked', d.delete == true || d.delete == 1 || d.delete === "1").trigger('change');
+                            $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`)
+                                .prop('checked', d.read == true || d.read == 1 || d
+                                    .read === "1").trigger('change');
+                            $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`)
+                                .prop('checked', d.update == true || d.update == 1 || d
+                                    .update === "1").trigger('change');
+                            $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`)
+                                .prop('checked', d.create == true || d.create == 1 || d
+                                    .create === "1").trigger('change');
+                            $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`)
+                                .prop('checked', d.delete == true || d.delete == 1 || d
+                                    .delete === "1").trigger('change');
                         });
 
                     }
@@ -234,7 +266,7 @@
             });
 
             // Handle form submit edit
-            $('#formEditRole').on('submit', function (e) {
+            $('#formEditRole').on('submit', function(e) {
                 e.preventDefault();
                 const form = $(this);
 
@@ -258,7 +290,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: form.serialize(),
-                    success: function (response) {
+                    success: function(response) {
                         $('#modalEditRole').modal('hide');
 
                         Swal.fire({
@@ -271,8 +303,9 @@
 
                         $('.data-table').DataTable().ajax.reload();
                     },
-                    error: function (xhr) {
-                        let message = xhr.responseJSON?.message || 'Terjadi kesalahan saat update.';
+                    error: function(xhr) {
+                        let message = xhr.responseJSON?.message ||
+                            'Terjadi kesalahan saat update.';
                         Swal.fire({
                             icon: 'error',
                             title: 'Gagal Update',
@@ -282,13 +315,14 @@
                 });
             });
             // delete
-            $(document).on("click", ".delete", function () {
+            $(document).on("click", ".delete", function() {
                 var id = $(this).data("id");
                 var option = $(this).data("option");
 
                 Swal.fire({
                     title: 'Apakah kamu yakin?',
-                    text: option == "restore" ? "Data akan dipulihkan" : (option == "delete" ? "Data akan dihapus sementara" : "Data akan dihapus secara permanen!"),
+                    text: option == "restore" ? "Data akan dipulihkan" : (option == "delete" ?
+                        "Data akan dihapus sementara" : "Data akan dihapus secara permanen!"),
                     icon: 'warning',
                     showCancelButton: true,
                     cancelButtonColor: '#3085d6',
@@ -303,11 +337,12 @@
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
-                            success: function (res) {
-                                Swal.fire(option == "restore" ? "Dipulihkan" : 'Terhapus!', res.message, 'success');
+                            success: function(res) {
+                                Swal.fire(option == "restore" ? "Dipulihkan" :
+                                    'Terhapus!', res.message, 'success');
                                 $('.data-table').DataTable().ajax.reload();
                             },
-                            error: function (xhr) {
+                            error: function(xhr) {
                                 Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                             }
                         });
@@ -320,27 +355,27 @@
 
             // HANDLE checkbox ALL
 
-            $(document).on("click", "[name='read-all']", function () {
+            $(document).on("click", "[name='read-all']", function() {
                 const status = $(this).is(":checked");
                 $(this).closest(".modal").find("[name='reads[]']").prop("checked", status);
                 $(this).closest(".modal").find("[name='read-all-menu']").prop("checked", status);
             });
 
-            $(document).on("click", "[name='create-all']", function () {
+            $(document).on("click", "[name='create-all']", function() {
                 const status = $(this).is(":checked");
                 $(this).closest(".modal").find("[name='creates[]']").prop("checked", status);
                 $(this).closest(".modal").find("[name='create-all-menu']").prop("checked", status);
 
             });
 
-            $(document).on("click", "[name='update-all']", function () {
+            $(document).on("click", "[name='update-all']", function() {
                 const status = $(this).is(":checked");
                 $(this).closest(".modal").find("[name='updates[]']").prop("checked", status);
                 $(this).closest(".modal").find("[name='update-all-menu']").prop("checked", status);
 
             });
 
-            $(document).on("click", "[name='delete-all']", function () {
+            $(document).on("click", "[name='delete-all']", function() {
                 const status = $(this).is(":checked");
                 $(this).closest(".modal").find("[name='deletes[]']").prop("checked", status);
                 $(this).closest(".modal").find("[name='delete-all-menu']").prop("checked", status);
@@ -350,28 +385,32 @@
 
 
             // menu
-            $(document).on("click", ".parent-menu [name='read-all-menu']", function () {
+            $(document).on("click", ".parent-menu [name='read-all-menu']", function() {
                 const status = $(this).is(":checked");
                 const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='reads[]']").prop("checked", status).trigger("change");
+                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='reads[]']")
+                    .prop("checked", status).trigger("change");
             });
 
-            $(document).on("click", ".parent-menu [name='create-all-menu']", function () {
+            $(document).on("click", ".parent-menu [name='create-all-menu']", function() {
                 const status = $(this).is(":checked");
                 const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='creates[]']").prop("checked", status).trigger("change");
+                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
+                    " [name='creates[]']").prop("checked", status).trigger("change");
             });
 
-            $(document).on("click", ".parent-menu [name='update-all-menu']", function () {
+            $(document).on("click", ".parent-menu [name='update-all-menu']", function() {
                 const status = $(this).is(":checked");
                 const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='updates[]']").prop("checked", status).trigger("change");
+                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
+                    " [name='updates[]']").prop("checked", status).trigger("change");
             });
 
-            $(document).on("click", ".parent-menu [name='delete-all-menu']", function () {
+            $(document).on("click", ".parent-menu [name='delete-all-menu']", function() {
                 const status = $(this).is(":checked");
                 const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='deletes[]']").prop("checked", status).trigger("change");
+                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
+                    " [name='deletes[]']").prop("checked", status).trigger("change");
             });
 
 
@@ -379,43 +418,59 @@
             // ==========================
             // Tambahan: kalau semua child dicentang → parent ikut
             // ==========================
-            $(document).on("change", "[name='reads[]']", function () {
+            $(document).on("change", "[name='reads[]']", function() {
                 const $modal = $(this).closest(".modal");
                 const parentMenu = $(this).parent().parent().data("menu"); // tambahkan: ambil parentMenu
-                const allChecked = $modal.find("[name='reads[]']").length === $modal.find("[name='reads[]']:checked").length;
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']").length === $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']:checked").length;
+                const allChecked = $modal.find("[name='reads[]']").length === $modal.find(
+                    "[name='reads[]']:checked").length;
+                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']")
+                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']:checked")
+                    .length;
                 $modal.find("[name='read-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='read-all-menu']").prop("checked", allCheckedMenu).trigger("change");
+                $modal.find("[data-menu='" + parentMenu + "'] [name='read-all-menu']").prop("checked",
+                    allCheckedMenu).trigger("change");
             });
 
-            $(document).on("change", "[name='creates[]']", function () {
+            $(document).on("change", "[name='creates[]']", function() {
                 const $modal = $(this).closest(".modal");
-                const allChecked = $modal.find("[name='creates[]']").length === $modal.find("[name='creates[]']:checked").length;
+                const allChecked = $modal.find("[name='creates[]']").length === $modal.find(
+                    "[name='creates[]']:checked").length;
                 const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']").length === $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']:checked").length;
+                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']")
+                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']:checked")
+                    .length;
 
                 $modal.find("[name='create-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='create-all-menu']").prop("checked", allCheckedMenu).trigger("change");
+                $modal.find("[data-menu='" + parentMenu + "'] [name='create-all-menu']").prop("checked",
+                    allCheckedMenu).trigger("change");
             });
 
-            $(document).on("change", "[name='updates[]']", function () {
+            $(document).on("change", "[name='updates[]']", function() {
                 const $modal = $(this).closest(".modal");
-                const allChecked = $modal.find("[name='updates[]']").length === $modal.find("[name='updates[]']:checked").length;
+                const allChecked = $modal.find("[name='updates[]']").length === $modal.find(
+                    "[name='updates[]']:checked").length;
                 const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']").length === $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']:checked").length;
+                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']")
+                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']:checked")
+                    .length;
 
                 $modal.find("[name='update-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='update-all-menu']").prop("checked", allCheckedMenu).trigger("change");
+                $modal.find("[data-menu='" + parentMenu + "'] [name='update-all-menu']").prop("checked",
+                    allCheckedMenu).trigger("change");
             });
 
-            $(document).on("change", "[name='deletes[]']", function () {
+            $(document).on("change", "[name='deletes[]']", function() {
                 const $modal = $(this).closest(".modal");
                 const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']").length === $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']:checked").length;
-                const allChecked = $modal.find("[name='deletes[]']").length === $modal.find("[name='deletes[]']:checked").length; // perbaiki: hilangkan spasi ekstra
+                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']")
+                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']:checked")
+                    .length;
+                const allChecked = $modal.find("[name='deletes[]']").length === $modal.find(
+                    "[name='deletes[]']:checked").length; // perbaiki: hilangkan spasi ekstra
 
                 $modal.find("[name='delete-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='delete-all-menu']").prop("checked", allCheckedMenu).trigger("change");
+                $modal.find("[data-menu='" + parentMenu + "'] [name='delete-all-menu']").prop("checked",
+                    allCheckedMenu).trigger("change");
             });
 
         })

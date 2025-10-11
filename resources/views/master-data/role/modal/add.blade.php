@@ -7,10 +7,21 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="role" class="form-label">Nama Role</label>
-                        <input type="text" name="role" id="role" required class="form-control"
-                            placeholder="Contoh: Admin">
+                    <div class="row mb-3">
+                        <div class="col-lg-6">
+                            <label for="role" class="form-label">Nama Role</label>
+                            <input type="text" name="role" id="role" required class="form-control"
+                                placeholder="Contoh: Admin">
+                        </div>
+                        <div class="col-lg-6">
+                            <label for="all_site" class="form-label d-block">All Site</label>
+                            <div class="form-check">
+                                <input type="checkbox" name="all_site" id="all_site" class="form-check-input"
+                                    style="width:30px; height:30px;">
+                                <label class="ms-2 mt-2 form-check-label" for="all_site">Aktifkan untuk semua
+                                    site</label>
+                            </div>
+                        </div>
                     </div>
                     <label for="akses" class="form-label fw-semibold mb-2">Akses</label>
                     <div class="table-responsive">
@@ -57,8 +68,8 @@
                             </thead>
                             <tbody>
                                 @foreach ($actionsFormat as $name => $action)
-                                    <tr class="parent-menu " data-menu="{{$name}}">
-                                        <td><strong>{{$name}}</strong></td>
+                                    <tr class="parent-menu " data-menu="{{ $name }}">
+                                        <td><strong>{{ $name }}</strong></td>
                                         <td>
                                             <label
                                                 style="display: flex; align-items: center; gap: 6px; justify-content: start;user-select: none">
@@ -94,7 +105,7 @@
                                         </td>
                                     </tr>
                                     @foreach ($action as $val)
-                                        <tr class="parent-menu-item " data-menu="{{$name}}">
+                                        <tr class="parent-menu-item " data-menu="{{ $name }}">
                                             <td>{{ $val->name }}</td>
                                             <td><input type="checkbox" name="creates[]" value="{{ $val->id }}"
                                                     style="width:20px; height:20px;"></td>
@@ -106,7 +117,6 @@
                                                     style="width:20px; height:20px;"></td>
                                         </tr>
                                     @endforeach
-
                                 @endforeach
                             </tbody>
                         </table>

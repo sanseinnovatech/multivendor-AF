@@ -49,7 +49,8 @@ class RolesController extends Controller
             "deletes" => "array",
         ]);
         $data = [
-            "role" => $request->role
+            "role" => $request->role,
+            'isAllLocation' => $request->has('all_site') ? 1 : 0,
         ];
         $result = $this->role->create($data);
         $allActions = collect($request->reads)
@@ -104,7 +105,8 @@ class RolesController extends Controller
         ]);
 
         $role = $this->role->update($id, [
-            "role" => $request->role
+            "role" => $request->role,
+            'isAllLocation' => $request->has('all_site') ? 1 : 0,
         ]);
 
 
@@ -152,9 +154,20 @@ class RolesController extends Controller
     {
         return DataTables::of($data)
             ->addIndexColumn()
+            ->addColumn('all_site', function ($row) {
+                if ($row->isAllLocation == 1) {
+                    return '<i class="fa fa-check text-success"></i>';
+                } else {
+                    return '-';
+                }
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= request()->option == "active" ? '<a href="javascript:void(0)"  data-id="' . $row->id . '"  data-role="' . $row->role . '" class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
+                $actionBtn .= request()->option == "active" ? '<a href="javascript:void(0)"  
+                    data-id="' . $row->id . '"  
+                    data-role="' . $row->role . '" 
+                    data-all-site="' . $row->isAllLocation . '" 
+                    class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
 
                 if ($row->id != 1 && request()->option == "active") {
                     $actionBtn .= '<a href="javascript:void(0)"
@@ -171,7 +184,7 @@ class RolesController extends Controller
                 $actionBtn .= "</div>";
                 return $actionBtn;
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', 'all_site'])
             ->make(true);
     }
 }
