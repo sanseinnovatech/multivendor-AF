@@ -6,6 +6,7 @@ use App\Interfaces\StatusRepositoryInterface;
 use App\Models\Form;
 use App\Models\Role;
 use App\Models\Status;
+use PermissionHelper;
 
 class FormRepository implements FormRepositoryInterface
 {
@@ -18,19 +19,31 @@ class FormRepository implements FormRepositoryInterface
 
     public function all()
     {
-        return $this->form->orderBy("id", "desc")->get();
+        $isAdmin = PermissionHelper::hasAllAccess();
+
+        $query = $this->form->orderBy("id", "desc");
+        if (!$isAdmin) {
+            $query->where("site_id", auth()->user()->location_id);
+        }
+        return $query;
     }
-    
+
     public function datatable()
     {
-        return $this->form->orderBy("id", "desc");
+        $isAdmin = PermissionHelper::hasAllAccess();
+
+        $query = $this->form->orderBy("id", "desc");
+        if (!$isAdmin) {
+            $query->where("site_id", auth()->user()->location_id);
+        }
+        return $query;
     }
 
     public function find($id)
     {
         return $this->form->findOrFail($id);
     }
-    
+
     public function findByUnit($id)
     {
         return $this->form->where('type_unit_id', $id)->get();

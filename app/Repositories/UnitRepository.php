@@ -4,6 +4,7 @@ namespace App\Repositories;
 use App\Interfaces\UnitRepositoryInterface;
 use App\Models\Unit;
 use Illuminate\Support\Facades\DB;
+use PermissionHelper;
 
 class UnitRepository implements UnitRepositoryInterface
 {
@@ -18,13 +19,13 @@ class UnitRepository implements UnitRepositoryInterface
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->get();
         }
 
         return $this->model->orderBy('location_id', 'asc')->orderBy('id', 'desc')->get();
     }
-    
+
     public function getDashboard()
     {
         $unitStats = DB::table('unit as e')
@@ -33,15 +34,15 @@ class UnitRepository implements UnitRepositoryInterface
             ->groupBy('t.id', 't.name')
             ->orderByDesc('total_unit')
             ->get();
-            
+
         return $unitStats;
     }
-    
+
     public function datatableMonthly()
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc');
         }
 

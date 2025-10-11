@@ -5,6 +5,7 @@ use App\Interfaces\DailyRepositoryInterface;
 use App\Models\Daily;
 use App\Models\DetailDaily;
 use Illuminate\Support\Facades\File;
+use PermissionHelper;
 
 class DailyRepository implements DailyRepositoryInterface
 {
@@ -17,8 +18,13 @@ class DailyRepository implements DailyRepositoryInterface
 
     public function all()
     {
+        $isAdmin = PermissionHelper::hasAllAccess();
+        $query = $this->daily->orderBy("id", "desc");
+        if (!$isAdmin) {
+            $query->where("location_id", auth()->user()->location_id);
+        }
 
-        return $this->daily->orderBy("id", "desc")->get();
+        return $query->get();
     }
 
     public function datatable(
@@ -26,14 +32,21 @@ class DailyRepository implements DailyRepositoryInterface
         ?int $shiftId = null,
         ?string $date = null
     ) {
-        return $this->daily->with(["form"])
+        $isAdmin = PermissionHelper::hasAllAccess();
+        $query = $this->daily->with(["form"])
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
             ->when($date, fn($q) => $q->whereDate('date', $date))
-            ->when(auth()->user()->role_id != 1, function ($q) {
-                $q->where('location_id', auth()->user()->location_id);
-            })
+            // ->when(auth()->user()->role_id != 1, function ($q) {
+            //     $q->where('location_id', auth()->user()->location_id);
+            // })
             ->orderBy("id", "desc");
+
+        if (!$isAdmin) {
+            $query->where("location_id", auth()->user()->location_id);
+        }
+
+        return $query;
     }
 
     public function find($id)

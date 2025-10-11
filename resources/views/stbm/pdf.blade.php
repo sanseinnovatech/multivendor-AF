@@ -160,7 +160,7 @@
                     <td style="vertical-align: top;width:40px">{{ $loop->iteration }}</td>
 
                     <td style="vertical-align: top;">
-                        <img src="{{ public_path( $img->image) }}"
+                        <img src="{{ public_path("storage/" . $img->image) }}"
                             style="display: inline-block;width: 100px;height: auto;max-height: 100px;margin: 3px;object-fit: contain;border: 1px solid #ddd;vertical-align: top;"
                             alt="">
                     </td>

@@ -5,6 +5,7 @@ use App\Interfaces\StbmRepositoryInterface;
 use App\Models\Stbm;
 use App\Models\Stbm_Image;
 use App\Models\Stbm_Participant;
+use PermissionHelper;
 
 class StbmRepository implements StbmRepositoryInterface
 {
@@ -21,22 +22,33 @@ class StbmRepository implements StbmRepositoryInterface
 
     public function all()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $isAdmin = PermissionHelper::hasAllAccess();
         $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant", "user"]);
 
         if (!$isAdmin) {
             $query->where("location_id", auth()->user()->location_id);
         }
 
+        $isSO = strtolower(auth()->user()->role->role) == "so";
+
+        if ($isSO) {
+            $query->where("user_id", auth()->user()->user_id);
+        }
+        
         return $query->get();
     }
     public function datatable()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $isAdmin = PermissionHelper::hasAllAccess();
         $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant", "user"]);
 
         if (!$isAdmin) {
             $query->where("location_id", auth()->user()->location_id);
+        }
+
+        $isSO = strtolower(auth()->user()->role->role) == "so";
+        if ($isSO) {
+            $query->where("user_id", auth()->user()->user_id);
         }
 
         return $query;
@@ -57,15 +69,21 @@ class StbmRepository implements StbmRepositoryInterface
             foreach (request()->file('images') as $image) {
                 $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
 
-                $destinationPath = public_path("STBM/{$result->id}");
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
+                // $destinationPath = public_path("STBM/{$result->id}");
+                // if (!file_exists($destinationPath)) {
+                //     mkdir($destinationPath, 0777, true);
+                // }
 
-                $image->move($destinationPath, $filename);
+                // $image->move($destinationPath, $filename);
 
-                // Simpan path relatif untuk database (opsional)
-                $path = "STBM/{$result->id}/{$filename}";
+                // // Simpan path relatif untuk database (opsional)
+                // $path = "STBM/{$result->id}/{$filename}";
+
+                $path = $image->storeAs(
+                    "STBM/{$result->id}",
+                    $filename,
+                    'public'
+                );
 
                 // Simpan path ke database
                 $this->stbmImage->create([
@@ -98,17 +116,21 @@ class StbmRepository implements StbmRepositoryInterface
             foreach (request()->file('images') as $image) {
                 $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
 
-                $destinationPath = public_path("STBM/{$stbm->id}");
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0777, true);
-                }
+                // $destinationPath = public_path("STBM/{$stbm->id}");
+                // if (!file_exists($destinationPath)) {
+                //     mkdir($destinationPath, 0777, true);
+                // }
 
-                $image->move($destinationPath, $filename);
+                // $image->move($destinationPath, $filename);
 
-                // Simpan path relatif untuk database (opsional)
-                $path = "STBM/{$stbm->id}/{$filename}";
+                // // Simpan path relatif untuk database (opsional)
+                // $path = "STBM/{$stbm->id}/{$filename}";
 
-
+                $path = $image->storeAs(
+                    "STBM/{$stbm->id}",
+                    $filename,
+                    'public'
+                );
                 $this->stbmImage->create([
                     "stbm_id" => $stbm->id,
                     "image" => $path
@@ -121,6 +143,10 @@ class StbmRepository implements StbmRepositoryInterface
                 $image = $this->stbmImage->find($imageId);
                 $filePath = public_path($image->image);
 
+                if ($image) {
+                    \Storage::disk('public')->delete($image->image);
+                    $image->delete();
+                }
                 if (file_exists($filePath)) {
                     unlink($filePath);
                 }
@@ -152,7 +178,10 @@ class StbmRepository implements StbmRepositoryInterface
         }
         foreach ($stbm->images as $image) {
             $filePath = public_path($image->image);
-
+            if ($image) {
+                \Storage::disk('public')->delete($image->image);
+                $image->delete();
+            }
             if (file_exists($filePath)) {
                 unlink($filePath);
             }

@@ -3,6 +3,7 @@ namespace App\Repositories;
 
 use App\Models\Location;
 use App\Interfaces\LocationRepositoryInterface;
+use PermissionHelper;
 
 class LocationRepository implements LocationRepositoryInterface
 {
@@ -13,15 +14,22 @@ class LocationRepository implements LocationRepositoryInterface
         $this->model = $location;
     }
 
-    public function forAll(){
-        return $this->model->orderBy('id')->get();  
-    } 
+    public function forAll()
+    {
+        $user = auth()->user();
+
+        if (!PermissionHelper::hasAllAccess()) {
+            return $this->model->where('id', $user->location_id)->get();
+        }
+
+        return $this->model->orderBy('id')->get();
+    }
 
     public function all()
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->get();
         }
 

@@ -93,4 +93,8 @@ class PermissionHelper
     }
 
 
+    public static function hasAllAccess()
+    {
+        return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]);
+    }
 }
