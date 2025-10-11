@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use PermissionHelper;
 
 class ChecklistRepository implements ChecklistRepositoryInterface
 {
@@ -28,14 +29,21 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ->get()
             ->map(function ($form) use ($today) {
 
+                $allAccess = PermissionHelper::hasAllAccess();
                 $units = DB::table('units')
                     ->join('type_units', 'units.type_id', '=', 'type_units.id')
                     ->where('type_units.id', '=', $form->type_unit_id ?? $form->id)
+                    ->when(!$allAccess, function ($rw) {
+                        $rw->where("location_id", auth()->user()->location_id);
+                    })
                     ->pluck('units.id');
 
                 $dailiesToday = DB::table('dailies')
                     ->where('form_id', $form->id)
                     ->whereDate('date', $today)
+                    ->when(!$allAccess, function ($rw) {
+                        $rw->where("location_id", auth()->user()->location_id);
+                    })
                     ->pluck('id');
 
                 $checkedUnits = DB::table('detail_dailies')
@@ -137,7 +145,12 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function getHistory($userId = null, $isAdmin = false)
     {
+        $allAccess = PermissionHelper::hasAllAccess();
+
         $query = DB::table('dailies')
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("location_id", auth()->user()->location_id);
+            })
             ->join('units', 'dailies.unit_id', '=', 'units.id')
             ->join('type_units', 'units.type_id', '=', 'type_units.id')
             ->join('forms', 'dailies.form_id', '=', 'forms.id')
@@ -240,7 +253,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             // Jalankan setelah commit sukses (bukan saat rollback)
             DB::afterCommit(function () use ($daily, $location, $shift, $unit) {
                 try {
-                    
+
                     $this->generatePdf($daily, $location, $shift, $unit);
                     // Update status jadi "completed" hanya jika PDF sukses dibuat
                     $daily->update(["status_daily" => "completed"]);
