@@ -22,7 +22,18 @@ class StbmController extends Controller
     }
     public function index()
     {
-        $data = $this->stbm->all();
+        $data = $this->stbm->all()->map(function ($post) {
+            return [
+                'id' => $post->id,
+                'name' => $post->user->name,
+                'topic' => $post->topic,
+                'description' => $post->description,
+                'location' => $post->location->name,
+                'images' => $post->images->pluck("image"),
+                'participant' => $post->participant->pluck("name"),
+            ];
+        });
+        ;
         return response()->json([
             'status' => 'success',
             'data' => $data
