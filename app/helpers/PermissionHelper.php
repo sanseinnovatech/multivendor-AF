@@ -95,6 +95,10 @@ class PermissionHelper
 
     public static function hasAllAccess()
     {
+        if (!auth()->check()) {
+            return true;
+        }
+
         $text = strtolower(auth()->user()->role->role);
         $role = auth()->user()->role;
         // $allAccess = false;
