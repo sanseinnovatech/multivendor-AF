@@ -33,7 +33,7 @@ class StbmController extends Controller
             ->orWhereHas("user", function ($rw) use ($search) {
                 $rw->where("name", "LIKE", "%{$search}%");
             })
-
+            ->get()
             ->map(function ($post) {
                 return [
                     'id' => $post->id,
