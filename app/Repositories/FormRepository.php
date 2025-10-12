@@ -4,6 +4,8 @@ namespace App\Repositories;
 use App\Interfaces\FormRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
 use App\Models\Form;
+use App\Models\FormItem;
+use App\Models\FormSection;
 use App\Models\Role;
 use App\Models\Status;
 use PermissionHelper;
@@ -11,10 +13,14 @@ use PermissionHelper;
 class FormRepository implements FormRepositoryInterface
 {
     private $form;
+    private $formSect;
+    private $formItem;
 
-    public function __construct(Form $form)
+    public function __construct(Form $form, FormSection $formSect, FormItem $formItem)
     {
         $this->form = $form;
+        $this->formSect = $formSect;
+        $this->formItem = $formItem;
     }
 
     public function all()
@@ -63,7 +69,13 @@ class FormRepository implements FormRepositoryInterface
 
     public function delete($id)
     {
+
+        $this->formSect->where("forms_id", $id)->delete();
         $form = $this->form->find($id);
+        foreach ($form->section as $sect) {
+            $sect->items()->delete();
+            $sect->delete();
+        }
         return $form->delete();
 
     }
