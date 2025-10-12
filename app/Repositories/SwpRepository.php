@@ -15,7 +15,6 @@ class SwpRepository implements SwpRepositoryInterface
 
     public function all()
     {
-
         return $this->swp->orderBy("id", "asc")->get();
     }
     public function datatable()
