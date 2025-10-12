@@ -149,7 +149,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
         $query = DB::table('dailies')
             ->when(!$allAccess, function ($rw) {
-                $rw->where("location_id", auth()->user()->location_id);
+                $rw->where("dailies.location_id", auth()->user()->location_id);
             })
             ->join('units', 'dailies.unit_id', '=', 'units.id')
             ->join('type_units', 'units.type_id', '=', 'type_units.id')
