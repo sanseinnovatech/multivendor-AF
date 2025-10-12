@@ -33,11 +33,7 @@ class StbmController extends Controller
                     return [
                         'image' => public_path("storage/" . $img->image),
                     ];
-                })
-
-
-                ,
-            ,
+                }),
                 'participant' => $post->participant()->select("name")->get(),
             ];
         });
