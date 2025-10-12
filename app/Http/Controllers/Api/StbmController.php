@@ -29,8 +29,8 @@ class StbmController extends Controller
                 'topic' => $post->topic,
                 'description' => $post->description,
                 'location' => $post->location->name,
-                'images' => $post->images->pluck("image"),
-                'participant' => $post->participant->pluck("name"),
+                'images' => $post->images->select("image")->get(),
+                'participant' => $post->participant->select("name")->get(),
             ];
         });
         ;
