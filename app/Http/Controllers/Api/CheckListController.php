@@ -149,7 +149,6 @@ class CheckListController extends Controller
     {
         try {
             $daily = Daily::where('id', $id)->firstOrFail();
-            $isPreview = request()->isPreview;
             $year = \Carbon\Carbon::parse($daily->date)->format('Y');
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $fileName = "{$daily->code_report}.pdf";
