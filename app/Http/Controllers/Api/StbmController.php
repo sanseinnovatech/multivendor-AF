@@ -29,7 +29,15 @@ class StbmController extends Controller
                 'topic' => $post->topic,
                 'description' => $post->description,
                 'location' => $post->location->name,
-                'images' => $post->images()->select("image")->get(),
+                'images' => $post->images()->select("image")->get()->map(function ($img) {
+                    return [
+                        'image' => public_path("storage/" . $img->image),
+                    ];
+                })
+
+
+                ,
+            ,
                 'participant' => $post->participant()->select("name")->get(),
             ];
         });
