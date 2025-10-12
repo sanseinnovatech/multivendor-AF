@@ -216,7 +216,8 @@
                                 $('.data-table').DataTable().ajax.reload();
                             },
                             error: function (xhr) {
-                                Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
+                                console.log(xhr);
+                                Swal.fire('Gagal!', 'Gagal menghapus data, Data sedang digunakan.', 'error');
                             }
                         });
                     }
