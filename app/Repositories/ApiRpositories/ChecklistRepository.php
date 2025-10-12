@@ -214,7 +214,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function createDailyWithDetails($data)
     {
-        // Jalankan transaksi database
         $daily = DB::transaction(function () use ($data) {
 
             $unit = Unit::findOrFail($data["unit_id"]);
@@ -227,7 +226,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 $shift->name . '_' .
                 str_replace(' ', '_', auth()->user()->name);
 
-            // Simpan data utama
             $daily = Daily::create([
                 'form_id' => $data['form_id'],
                 'user_id' => $data['user_id'],
@@ -237,9 +235,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'code_report' => $code_report,
                 'date' => now(),
                 'status_daily' => $data['status_daily'] ?? 'pending',
+                'comment' => $data['comment']
             ]);
 
-            // Simpan detail
             foreach ($data['details'] as $detail) {
                 DetailDaily::create([
                     'dailies_id' => $daily->id,
@@ -250,12 +248,10 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 ]);
             }
 
-            // Jalankan setelah commit sukses (bukan saat rollback)
             DB::afterCommit(function () use ($daily, $location, $shift, $unit) {
                 try {
 
                     $this->generatePdf($daily, $location, $shift, $unit);
-                    // Update status jadi "completed" hanya jika PDF sukses dibuat
                     $daily->update(["status_daily" => "completed"]);
 
                     Log::info("✅ PDF dan status berhasil dibuat untuk daily_id={$daily->id}");
@@ -267,7 +263,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             return $daily;
         });
 
-        // Return data lengkap setelah transaksi selesai
         return $daily->load('detail');
     }
 
