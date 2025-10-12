@@ -22,17 +22,29 @@ class StbmController extends Controller
     }
     public function index()
     {
-        $data = $this->stbm->all()->map(function ($post) {
-            return [
-                'id' => $post->id,
-                'name' => $post->user->name,
-                'topic' => $post->topic,
-                'description' => $post->description,
-                'location' => $post->location->name,
-                'images' => $post->images->pluck("image"),
-                'participant' => $post->participant->pluck("name"),
-            ];
-        });
+        $search = request()->query('search');
+        $data = $this->stbm->datatable()
+            ->where("topic", "LIKE", "%{$search}%")
+            ->orWhere("description", "LIKE", "%{$search}%")
+            ->orWhere("date", "LIKE", "%{$search}%")
+            ->orWhereHas("location", function ($rw) use ($search) {
+                $rw->where("name", "LIKE", "%{$search}%");
+            })
+            ->orWhereHas("user", function ($rw) use ($search) {
+                $rw->where("name", "LIKE", "%{$search}%");
+            })
+            ->get()
+            ->map(function ($post) {
+                return [
+                    'id' => $post->id,
+                    'name' => $post->user->name,
+                    'topic' => $post->topic,
+                    'description' => $post->description,
+                    'location' => $post->location->name,
+                    'images' => $post->images()->select("image")->get()->map(fn($img) => asset('storage/' . $img->image)),
+                    'participant' => $post->participant()->select("name")->get(),
+                ];
+            });
         ;
         return response()->json([
             'status' => 'success',
