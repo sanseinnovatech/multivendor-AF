@@ -31,23 +31,37 @@ class FormRepository implements FormRepositoryInterface
     {
         $isAdmin = PermissionHelper::hasAllAccess();
 
-        $query = $this->form->orderBy("id", "desc");
+        $query = $this->form
+            ->with(['typeUnit', 'typeUnit.units.location'])
+            ->orderBy("id", "desc");
+
         if (!$isAdmin) {
-            $query->where("site_id", auth()->user()->location_id);
+            $query->whereHas('typeUnit.units.location', function ($q) {
+                $q->where('id', auth()->user()->location_id);
+            });
         }
-        return $query;
+
+        return $query->get();
+
     }
 
     public function datatable()
     {
         $isAdmin = PermissionHelper::hasAllAccess();
 
-        $query = $this->form->orderBy("id", "desc");
+        $query = $this->form
+            ->with(['typeUnit', 'typeUnit.units.location'])
+            ->orderBy("id", "desc");
+
         if (!$isAdmin) {
-            $query->where("site_id", auth()->user()->location_id);
+            $query->whereHas('typeUnit.units.location', function ($q) {
+                $q->where('id', auth()->user()->location_id);
+            });
         }
+
         return $query;
     }
+
 
     public function find($id)
     {

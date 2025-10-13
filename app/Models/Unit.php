@@ -19,7 +19,6 @@ class Unit extends Model
         return $this->belongsTo(Manufacture::class);
     }
 
-
     public function location()
     {
         return $this->belongsTo(Location::class);
@@ -29,5 +28,4 @@ class Unit extends Model
     {
         return $this->hasMany(Daily::class, "unit_id");
     }
-
 }
