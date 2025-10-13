@@ -28,6 +28,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
 
+     Route::post('/user/update-password', [AuthController::class, 'updatePassword']);
+
     Route::get('/all-user', [MasterController::class, 'getAllUser']);
 
     Route::get('/all-unit', [MasterController::class, 'getAllUnit']);

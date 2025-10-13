@@ -72,4 +72,32 @@ class AuthController extends Controller
             "message" => "Logout Success"
         ], 200);
     }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:6|confirmed',
+        ]);
+
+        $userId = auth()->id();
+
+        $result = $this->authrepository->updatePassword(
+            $userId,
+            $request->old_password,
+            $request->new_password
+        );
+
+        if (!$result['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => $result['message']
+            ], 400);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => $result['message']
+        ]);
+    }
 }
