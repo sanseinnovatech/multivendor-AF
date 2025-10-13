@@ -398,7 +398,7 @@
                         const url = `/daily-report/${id}`;
                         window.location.href = url;
                     } else if (result.isDenied) {
-                        const url = `/daily-report/${id}?isPreview = true`;
+                        const url = `/daily-report/${id}?isPreview=true`;
                         window.open(url, '_blank'); // ubah URL sesuai kebutuhan
                     } else if (result.dismiss === Swal.DismissReason.cancel) {
                         // Aksi ketika tombol Batal ditekan
