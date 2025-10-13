@@ -110,4 +110,13 @@ class PermissionHelper
 
         return $role->isAllLocation == "1" || $role->isAllLocation == 1 || $role->isAllLocation == true;
     }
+    public static function IsOperator()
+    {
+        if (!auth()->check()) {
+            return true;
+        }
+        $role = auth()->user()->role;
+        
+        return $role->isOperator == "1" || $role->isOperator == 1 || $role->isOperator == true;
+    }
 }
