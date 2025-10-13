@@ -148,7 +148,7 @@
 
                         // Tambahkan tanda * merah jika belum ada
                         if (tdLabel.find('span.text-danger').length === 0) {
-                            tdLabel.append(' <span class="text-danger">*</span>');
+                            tdLabel.append(' <span class="text-danger" style="font-size:20px;">*</span>');
                         }
 
                         // Simpan error pertama
