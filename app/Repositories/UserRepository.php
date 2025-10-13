@@ -4,6 +4,7 @@ namespace App\Repositories;
 use App\Interfaces\UserRepositoryInterface;
 use App\Models\UserRoles;
 use App\Models\User;
+use PermissionHelper;
 
 class UserRepository implements UserRepositoryInterface
 {
@@ -29,43 +30,54 @@ class UserRepository implements UserRepositoryInterface
             })
             ->get();
     }
+    
     public function datatable()
     {
+        $user = auth()->user();
 
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
-
-        return $this->model->orderBy("id", "Desc")
+        $query = $this->model->orderBy("id", "desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
             })
             ->whereHas("location", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang location-nya aktif
-            })
-            ->when(!$isAdmin, function ($row) {
-                $row->where("location_id", request()->location_id);
             });
+
+        if (!PermissionHelper::hasAllAccess()) {
+            $query->where("location_id", $user->location_id);
+        }
+
+        return $query;
     }
+    
     public function datatableApprove()
     {
+        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
         return $this->model
             ->where(function ($query) {
                 $query->where('approve', 0)
                     ->orWhereNull('approve');
             })
+            ->when(!$isAdmin, function ($row) { $row->where("location_id", auth()->user()->location_id); })
             ->orderByRaw('approve IS NOT NULL')
             ->orderBy('id', 'desc');
     }
 
     public function datatableTrash()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $user = auth()->user();
 
-        return $this->model->onlyTrashed()->orderBy("id", "Desc")
+        $query = $this->model
+            ->onlyTrashed()
+            ->orderBy("id", "desc");
 
-            ->when(!$isAdmin, function ($row) {
-                $row->where("location_id", request()->location_id);
-            });
+        if (!PermissionHelper::hasAllAccess()) {
+            $query->where("location_id", $user->location_id);
+        }
+
+        return $query;
     }
+
 
     public function find($id)
     {

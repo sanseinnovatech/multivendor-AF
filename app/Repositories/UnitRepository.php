@@ -18,7 +18,6 @@ class UnitRepository implements UnitRepositoryInterface
     public function all()
     {
         $user = auth()->user();
-
         if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->get();
         }
@@ -37,7 +36,7 @@ class UnitRepository implements UnitRepositoryInterface
 
         return $unitStats;
     }
-    
+
     public function datatableMonthly()
     {
         $user = auth()->user();
@@ -76,7 +75,7 @@ class UnitRepository implements UnitRepositoryInterface
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc');
         }
 

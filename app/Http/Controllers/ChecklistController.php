@@ -18,9 +18,9 @@ class ChecklistController extends Controller
     protected $form;
     protected $typeUnit;
     protected $status;
-    
+
     public function __construct(
-        FormRepositoryInterface $form, 
+        FormRepositoryInterface $form,
         TypeunitRepositoryInterface $typeUnit,
         StatusRepositoryInterface $StatusRepositoryInterface,
         )
@@ -85,7 +85,7 @@ class ChecklistController extends Controller
         $canUpdate = PermissionHelper::hasPermission("checklist-sections")->update;
         $canDelete = PermissionHelper::hasPermission("checklist-sections")->delete;
         $status = $this->status->all();
-        
+
         return view("checklist.detail", compact("form", "canCreate", "canDelete", "canUpdate", "status"));
     }
 
@@ -138,6 +138,12 @@ class ChecklistController extends Controller
                     '</a>';
             })
             ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("checklist")->update;
+                $canDelete = PermissionHelper::hasPermission("checklist")->delete;
+
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex gap-2'>";
 
                 $actionBtn .= '<a href="' . route("checklist.show", $row->id) . '"

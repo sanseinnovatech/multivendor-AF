@@ -75,7 +75,7 @@ class LocationRepository implements LocationRepositoryInterface
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
 
@@ -85,7 +85,7 @@ class LocationRepository implements LocationRepositoryInterface
     {
         $user = auth()->user();
 
-        if ($user->role->role !== 'Admin') {
+        if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
 
