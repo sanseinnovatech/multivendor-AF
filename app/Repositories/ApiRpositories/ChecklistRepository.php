@@ -165,6 +165,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'forms.title as form_title',
                 'users.name as user_name',
                 'locations.name as location_name',
+                'dailies.date',
 
                 DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
 
