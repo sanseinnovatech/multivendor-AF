@@ -34,6 +34,7 @@
                                 <th id="no">No</th>
                                 <th>Role</th>
                                 <th>All Location</th>
+                                <th>Is Operator</th>
                                 <th width="105px">Action</th>
                             </tr>
                         </thead>
@@ -52,6 +53,7 @@
                                 <th id="no">No</th>
                                 <th>Role</th>
                                 <th>All Location</th>
+                                <th>Is Operator</th>
                                 <th width="105px">Action</th>
                             </tr>
                         </thead>
@@ -101,6 +103,10 @@
                             name: 'all_site'
                         },
                         {
+                            data: 'is_Operator',
+                            name: 'is_Operator'
+                        },
+                        {
                             data: 'action',
                             name: 'action',
                             orderable: false,
@@ -136,6 +142,10 @@
                         {
                             data: 'all_site',
                             name: 'all_site'
+                        },
+                        {
+                            data: 'is_Operator',
+                            name: 'is_Operator'
                         },
                         {
                             data: 'action',
@@ -219,6 +229,7 @@
                 let id = $(this).data('id');
                 let role = $(this).data('role');
                 let all_site = $(this).data('all-site');
+                let is_Operator = $(this).data('is-Operator');
                 let actions = $(this).data('actions');
 
                 $('#edit-id').val(id);
@@ -228,6 +239,11 @@
                     $('#edit-all-site').prop('checked', true);
                 } else {
                     $('#edit-all-site').prop('checked', false);
+                }
+                if (is_Operator == 1) {
+                    $('#is-operator').prop('checked', true);
+                } else {
+                    $('#is-operator').prop('checked', false);
                 }
 
                 $('#modalEditRole [name="read-all"]').prop('checked', false).trigger('change');

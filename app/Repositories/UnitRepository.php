@@ -19,10 +19,10 @@ class UnitRepository implements UnitRepositoryInterface
     {
         $user = auth()->user();
         if (!PermissionHelper::hasAllAccess()) {
-            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->get();
+            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->FilterByRole()->get();
         }
 
-        return $this->model->orderBy('location_id', 'asc')->orderBy('id', 'desc')->get();
+        return $this->model->orderBy('location_id', 'asc')->FilterByRole()->orderBy('id', 'desc')->get();
     }
 
     public function getDashboard()
@@ -75,10 +75,13 @@ class UnitRepository implements UnitRepositoryInterface
     {
         $user = auth()->user();
 
+        $query = $this->model->orderBy('id', 'desc');
+
         if (!PermissionHelper::hasAllAccess()) {
-            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc');
+            $query->where('location_id', $user->location_id);
         }
 
-        return $this->model->orderBy('id', 'desc');
+        return $query->filterByRole();
     }
+
 }

@@ -97,16 +97,21 @@ class ShiftController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("shift")->update;
+                $canDelete = PermissionHelper::hasPermission("shift")->delete;
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= request()->option == "active" ?
+                $actionBtn .= $canEdit && request()->option == "active" ?
                     '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
                                 data-name="' . $row->name . '"
                                 class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
 
-                $actionBtn .= '<a href="javascript:void(0)"
+                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
                                 data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>';
+                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
 
                 $actionBtn .= "</div>";
                 return $actionBtn;

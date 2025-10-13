@@ -99,6 +99,9 @@ class StatusController extends Controller
             ->addColumn('action', function ($row) {
                 $canEdit = PermissionHelper::hasPermission("status-checklist")->update;
                 $canDelete = PermissionHelper::hasPermission("status-checklist")->delete;
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= $canEdit && request()->option == "active" ?
                     '<a href="javascript:void(0)"

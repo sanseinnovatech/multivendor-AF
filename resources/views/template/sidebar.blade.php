@@ -94,7 +94,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('status-checklist')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="ti ti-map-pin"></i></span>
                                     <span class="hide-menu">Status Checklist</span>
                                 </a>
@@ -171,7 +172,8 @@
                     <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
                         @if (PermissionHelper::hasPermission('daily-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('daily-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('daily-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Isi Checklist Harian</span>
                                 </a>
@@ -179,7 +181,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('monthly-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Bulanan</span>
                                 </a>

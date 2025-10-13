@@ -70,10 +70,10 @@
         }
 
         .table th,
-        .table td {
+        .table td 
+        {
             border: 1px solid #000;
             padding: 4px;
-            text-align: center;
         }
 
         .table th {
@@ -197,10 +197,10 @@
                     @endphp
                     <tr>
                         <td>{{ $no++ }}</td>
-                        <td class="text-left">{{ $item->name }}</td>
+                        <td>{{ $item->name }}</td>
 
                         @foreach ($status as $st)
-                            <td>
+                            <td style="text-align:center;">
                                 @if ($currentDailyItem && $currentDailyItem->status_id == $st->id)
                                     @php
                                         $color = '#000000';
@@ -217,7 +217,7 @@
                             </td>
                         @endforeach
 
-                        <td class="text-left">{{ $currentDailyItem->note ?? '' }}</td>
+                        <td>{{ $currentDailyItem->note ?? '' }}</td>
                     </tr>
                 @endforeach
             @endforeach

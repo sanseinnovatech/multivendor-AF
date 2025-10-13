@@ -140,6 +140,10 @@ class ManufactureController extends Controller
                 $canEdit = PermissionHelper::hasPermission("manufactures")->update;
                 $canDelete = PermissionHelper::hasPermission("manufactures")->delete;
 
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
+                
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm" data-id="' . $row->id . '" data-name="' . $row->name . '"><i class="fa fa-pencil"></i></a> ' : "";
                 $actionBtn .= $canDelete ? '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm" data-id="' . $row->id . '"><i class="fa fa-trash"></i></a>' : "";

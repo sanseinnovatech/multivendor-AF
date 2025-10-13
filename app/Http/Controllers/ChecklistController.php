@@ -132,15 +132,27 @@ class ChecklistController extends Controller
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('title', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("checklist")->update;
                 $url = route('checklist.show', $row->id);
-                return '<a href="' . $url . '" class="text-primary fw-semibold">'
-                        . e($row->title) .
-                    '</a>';
+
+                if ($canEdit) {
+                    return '<a href="' . $url . '" class="text-primary fw-semibold">'
+                            . e($row->title) .
+                        '</a>';
+                }
+
+                return '<span>' . e($row->title) . '</span>';
             })
             ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("checklist")->update;
+                $canDelete = PermissionHelper::hasPermission("checklist")->delete;
+
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex gap-2'>";
 
-                $actionBtn .= '<a href="' . route("checklist.show", $row->id) . '"
+                $actionBtn .=  '<a href="' . route("checklist.show", $row->id) . '"
                                 data-id="' . $row->id . '"
                                 class="detail btn btn-primary btn-sm"><i class="fa fa-eye"/></i></a>';
 

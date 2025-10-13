@@ -90,8 +90,12 @@
                                                 <select id="role_id" name="role_id" class="form-select" required>
                                                     <option value="">Pilih Role</option>
                                                     @foreach ($role as $item)
-                                                        <option value="{{ $item->id }}">{{ $item->role }}</option>
+                                                        @if (stripos($item->role, 'operator') !== false || stripos($item->role, 'driver') !== false)
+                                                            <option value="{{ $item->id }}">{{ $item->role }}
+                                                            </option>
+                                                        @endif
                                                     @endforeach
+
                                                 </select>
                                                 <x-input-error :messages="$errors->get('role')" class="mt-2" />
                                             </div>
