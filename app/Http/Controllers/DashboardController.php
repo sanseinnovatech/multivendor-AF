@@ -37,26 +37,26 @@ class DashboardController extends Controller
                 $total = $daily->detail->count();
                 $baik = $daily->detail->where('status_id', '1')->count();
                 if ($total === 0) {
-                    $daily->status_checklist = 'Tidak Tersedia';
+                    $daily->status_checklist = 'N/A';
                 } else {
                     $persen = ($baik / $total) * 100;
 
                     if ($persen == 100) {
                         $daily->status_checklist = 'Baik';
                     } elseif ($persen >= 60) {
-                        $daily->status_checklist = 'Layak Pakai';
+                        $daily->status_checklist = 'Cukup';
                     } elseif ($persen >= 50) {
                         $daily->status_checklist = 'Rusak';
                     } else {
-                        $daily->status_checklist = 'Tidak Tersedia';
+                        $daily->status_checklist = 'N/A';
                     }
                 }
                 return $daily;
             });
+
         $groupedBySiteShift = $dailyList->groupBy(function ($item) {
             return $item->unit->id . "_" . $item->shift_id ?? 'Unknown Site';
         })->map(fn($rows) => $rows->first());
-
         return view('dashboard', compact('equipmentStats', 'groupedBySiteShift', "sites"));
     }
 }
