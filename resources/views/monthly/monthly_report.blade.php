@@ -144,20 +144,16 @@
                             @if (isset($statuses[$day]))
                                 @if ($statuses[$day] == 'Baik')
                                     <!-- Centang hijau -->
-                                    <i class="fa fa-check-circle-o" aria-hidden="true"
-                                        style="color:green; font-size:20px;"></i>
+                                    <i class="fa fa-check-circle-o" aria-hidden="true" style="color:green; font-size:20px;"></i>
                                 @elseif ($statuses[$day] == 'Rusak')
                                     <!-- Silang merah -->
-                                    <i class="fa fa-times-circle-o" aria-hidden="true"
-                                        style="color:red; font-size:20px;"></i>
-                                @elseif ($statuses[$day] == 'Layak Pakai')
+                                    <i class="fa fa-times-circle-o" aria-hidden="true" style="color:red; font-size:20px;"></i>
+                                @elseif ($statuses[$day] == 'Cukup')
                                     <!-- Centang kuning -->
-                                    <i class="fa fa-check-circle-o" aria-hidden="true"
-                                        style="color:#FFDE21; font-size:20px;"></i>
-                                @elseif ($statuses[$day] == 'Tidak Tersedia')
+                                    <i class="fa fa-check-circle-o" aria-hidden="true" style="color:#FFDE21; font-size:20px;"></i>
+                                @elseif ($statuses[$day] == 'N/A')
                                     <!-- Silang hitam -->
-                                    <i class="fa fa-times-circle-o" aria-hidden="true"
-                                        style="color:black; font-size:20px;"></i>
+                                    <i class="fa fa-times-circle-o" aria-hidden="true" style="color:black; font-size:20px;"></i>
                                 @else
                                     -
                                 @endif
@@ -195,7 +191,7 @@
                     style="color:#FFDE21;font-size: 20px"></i>
 
             </td>
-            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">layak Pakai
+            <td colspan="2" style="text-align:center !important;border: 1px solid #000;font-size:13px;">Cukup
             </td>
         </tr>
         <tr>
