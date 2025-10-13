@@ -23,12 +23,12 @@
                             </div>
                         </div>
                         <div class="col-lg-5">
-                            <label for="is_operator" class="form-label d-block">Is Operator</label>
+                            <label for="is_operator" class="form-label d-block">User Operator</label>
                             <div class="form-check">
                                 <input type="checkbox" name="is_operator" id="is_operator" class="form-check-input"
                                     style="width:30px; height:30px;">
                                 <label class="ms-2 mt-2 form-check-label" for="is_operator">
-                                    Centang jika hanya untuk Excavator dan Loader
+                                    Excavator dan Loader
                                 </label>
                             </div>
                             <small class="text-muted d-block mt-1">

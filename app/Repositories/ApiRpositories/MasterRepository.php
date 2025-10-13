@@ -95,7 +95,7 @@ class MasterRepository implements MasterRepositoryInterface
                 });
         }
 
-        return $query->get()->map(function ($unit) {
+        return $query->FilterByRole()->get()->map(function ($unit) {
             return [
                 'id' => $unit->id,
                 'unit_code' => $unit->unit_code,
