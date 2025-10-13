@@ -2,8 +2,9 @@
 namespace App\Repositories;
 
 use App\Interfaces\TypeunitRepositoryInterface;
-use App\Models\Oil;
 use App\Models\TypeUnit;
+use PermissionHelper;
+
 class TypeunitRepository implements TypeunitRepositoryInterface
 {
     protected $model;
@@ -15,8 +16,27 @@ class TypeunitRepository implements TypeunitRepositoryInterface
 
     public function all()
     {
+        $role = strtolower(auth()->user()->role->role);
+
+        if ($role == 'operator' || $role == 'driver' ) {
+            // operator
+            if (PermissionHelper::IsOperator()) {
+                return $this->model
+                    ->whereIn('name', ['Excavator', 'WHEEL LOADER'])
+                    ->orderBy('id', 'desc')
+                    ->get();
+            } else {
+                //  bukan operator
+                return $this->model
+                    ->whereNotIn('name', ['Excavator', 'WHEEL LOADER'])
+                    ->orderBy('id', 'desc')
+                    ->get();
+            }
+        }
+
         return $this->model->orderBy('id', 'desc')->get();
     }
+
 
     public function find($id)
     {

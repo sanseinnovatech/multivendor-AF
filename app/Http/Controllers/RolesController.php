@@ -51,6 +51,7 @@ class RolesController extends Controller
         $data = [
             "role" => $request->role,
             'isAllLocation' => $request->has('all_site') ? 1 : 0,
+            'isOperator' => $request->has('is_operator') ? 1 : 0,
         ];
         $result = $this->role->create($data);
         $allActions = collect($request->reads)
@@ -107,6 +108,7 @@ class RolesController extends Controller
         $role = $this->role->update($id, [
             "role" => $request->role,
             'isAllLocation' => $request->has('all_site') ? 1 : 0,
+            'isOperator' => $request->has('is_operator') ? 1 : 0,
         ]);
 
 
@@ -161,12 +163,20 @@ class RolesController extends Controller
                     return '-';
                 }
             })
+            ->addColumn('is_Operator', function ($row) {
+                if ($row->isOperator == 1) {
+                    return '<i class="fa fa-check text-success"></i>';
+                } else {
+                    return '-';
+                }
+            })
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= request()->option == "active" ? '<a href="javascript:void(0)"  
                     data-id="' . $row->id . '"  
                     data-role="' . $row->role . '" 
                     data-all-site="' . $row->isAllLocation . '" 
+                    data-is-Operator="' . $row->isOperator . '" 
                     class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
 
                 if ($row->id != 1 && request()->option == "active") {
@@ -184,7 +194,7 @@ class RolesController extends Controller
                 $actionBtn .= "</div>";
                 return $actionBtn;
             })
-            ->rawColumns(['action', 'all_site'])
+            ->rawColumns(['action', 'all_site', 'is_Operator'])
             ->make(true);
     }
 }

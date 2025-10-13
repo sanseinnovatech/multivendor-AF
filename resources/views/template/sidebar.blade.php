@@ -24,10 +24,12 @@
                     request()->routeIs('roles.*') ||
                     request()->routeIs('actions.*') ||
                     request()->routeIs('locations.*') ||
+                    request()->routeIs('manufactures.*') ||
                     PermissionHelper::hasPermission('users')->read ||
                     PermissionHelper::hasPermission('roles')->read ||
                     PermissionHelper::hasPermission('actions')->read ||
-                    PermissionHelper::hasPermission('locations')->read;
+                    PermissionHelper::hasPermission('locations')->read ||
+                    PermissionHelper::hasPermission('manufactures')->read;
             @endphp
 
             <li class="dropdown sidebar-item">
@@ -40,8 +42,6 @@
                                 request()->routeIs('roles.*') ||
                                 request()->routeIs('actions.*') ||
                                 request()->routeIs('locations.*') ||
-                                request()->routeIs('unit-type.*') ||
-                                request()->routeIs('units.*') ||
                                 request()->routeIs('manufactures.*');
                         @endphp
 
@@ -92,25 +92,10 @@
                                 </a>
                             </li>
                         @endif
-                        @if (PermissionHelper::hasPermission('unit-type')->read)
-                            <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('unit-type.index') }}" aria-expanded="false">
-                                    <span><i class="fa-solid fa-clipboard-list"></i></span>
-                                    <span class="hide-menu">Unit Type</span>
-                                </a>
-                            </li>
-                        @endif
-                        @if (PermissionHelper::hasPermission('units')->read)
-                            <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('units.index') }}" aria-expanded="false">
-                                    <span><i class="fa-solid fa-clipboard-list"></i></span>
-                                    <span class="hide-menu">Unit List</span>
-                                </a>
-                            </li>
-                        @endif
                         @if (PermissionHelper::hasPermission('status-checklist')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="ti ti-map-pin"></i></span>
                                     <span class="hide-menu">Status Checklist</span>
                                 </a>
@@ -137,6 +122,24 @@
                 </div>
             </li>
 
+            @if (PermissionHelper::hasPermission('unit-type')->read)
+                <li class="sidebar-item">
+                    <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
+                        href="{{ route('unit-type.index') }}" aria-expanded="false">
+                        <span><i class="fa-solid fa-clipboard-list"></i></span>
+                        <span class="hide-menu">Unit Type</span>
+                    </a>
+                </li>
+            @endif
+            @if (PermissionHelper::hasPermission('units')->read)
+                <li class="sidebar-item">
+                    <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
+                        href="{{ route('units.index') }}" aria-expanded="false">
+                        <span><i class="fa-solid fa-clipboard-list"></i></span>
+                        <span class="hide-menu">Unit List</span>
+                    </a>
+                </li>
+            @endif
             @if (PermissionHelper::hasPermission('checklist')->read)
                 <li class="sidebar-item">
                     <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
@@ -169,7 +172,8 @@
                     <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
                         @if (PermissionHelper::hasPermission('daily-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('daily-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('daily-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Harian</span>
                                 </a>
@@ -177,7 +181,8 @@
                         @endif
                         @if (PermissionHelper::hasPermission('monthly-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}" aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}"
+                                    aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Bulanan</span>
                                 </a>

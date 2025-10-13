@@ -8,12 +8,12 @@
                 </div>
                 <div class="modal-body">
                     <div class="row mb-3">
-                        <div class="col-lg-6">
+                        <div class="col-lg-4">
                             <label for="role" class="form-label">Nama Role</label>
                             <input type="text" name="role" id="role" required class="form-control"
-                                placeholder="Contoh: Admin">
+                                placeholder=".....">
                         </div>
-                        <div class="col-lg-6">
+                        <div class="col-lg-3">
                             <label for="all_site" class="form-label d-block">All Site</label>
                             <div class="form-check">
                                 <input type="checkbox" name="all_site" id="all_site" class="form-check-input"
@@ -21,6 +21,19 @@
                                 <label class="ms-2 mt-2 form-check-label" for="all_site">Aktifkan untuk semua
                                     site</label>
                             </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <label for="is_operator" class="form-label d-block">Is Operator</label>
+                            <div class="form-check">
+                                <input type="checkbox" name="is_operator" id="is_operator" class="form-check-input"
+                                    style="width:30px; height:30px;">
+                                <label class="ms-2 mt-2 form-check-label" for="is_operator">
+                                    Centang jika hanya untuk Excavator dan Loader
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                Kosongkan untuk semua type unit
+                            </small>
                         </div>
                     </div>
                     <label for="akses" class="form-label fw-semibold mb-2">Akses</label>
