@@ -124,6 +124,7 @@ class CheckListController extends Controller
             'details.*.form_item_id' => 'required|exists:form_items,id',
             'details.*.status_id' => 'required|exists:status,id',
             'details.*.note' => 'nullable|string',
+            'comment' => 'nullable|string'
         ]);
 
         try {

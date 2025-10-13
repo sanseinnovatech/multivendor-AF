@@ -235,7 +235,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'code_report' => $code_report,
                 'date' => now(),
                 'status_daily' => $data['status_daily'] ?? 'pending',
-                'comment' => $data['comment']
+                'comment' => $data['comment'] ?? null
             ]);
 
             foreach ($data['details'] as $detail) {
