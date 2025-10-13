@@ -26,6 +26,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $today = Carbon::today();
 
         $forms = Form::with(['user', 'location'])
+            ->FilterByRole()
             ->get()
             ->map(function ($form) use ($today) {
 
