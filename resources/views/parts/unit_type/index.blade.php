@@ -3,7 +3,9 @@
 
 {{-- modal --}}
 @section('content')
-    <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Add Unit Type</x-primary-button>
+    @if ($canCreate)
+        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Add Unit Type</x-primary-button>
+    @endif
     <div class="card">
         <div class="card-body">
             <table class="table table-striped data-table">
@@ -24,52 +26,52 @@
 @endsection
 @push('extraJS')
     <script type="text/javascript">
-        $(function () {
+        $(function() {
             var table = $('.data-table').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: "{{ route('unit-type.index') }}",
                 columnDefs: [{
-                    width: "50px",
-                    targets: 0
-                } // 0 adalah index kolom 'id'
+                        width: "50px",
+                        targets: 0
+                    } // 0 adalah index kolom 'id'
                 ],
                 columns: [{
-                    data: 'DT_RowIndex',
-                    name: 'DT_RowIndex',
-                    className: 'text-center',
-                    orderable: false,
-                    searchable: false
-                },
-                {
-                    data: 'name',
-                    name: 'name'
-                },
-                {
-                    data: 'action',
-                    name: 'action',
-                    orderable: false,
-                    searchable: false
-                },
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        className: 'text-center',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false
+                    },
                 ]
             });
 
         });
 
         // tambah
-        $('#formTambah').on('submit', function (e) {
+        $('#formTambah').on('submit', function(e) {
             e.preventDefault();
 
             const form = $(this);
             let name = $('[name="name[]"]');
             $.ajax({
-                url: '{{ route("unit-type.store") }}',
+                url: '{{ route('unit-type.store') }}',
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 },
                 data: form.serialize(),
-                success: function (response) {
+                success: function(response) {
                     $('#modalTambah').modal('hide');
                     form.trigger("reset");
 
@@ -82,7 +84,7 @@
                         timer: 1500 // otomatis hilang setelah 1,5 detik
                     });
                 },
-                error: function (xhr) {
+                error: function(xhr) {
                     let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
                     Swal.fire({
                         icon: 'error',
@@ -94,7 +96,7 @@
         });
 
         // edit
-        $(document).on('click', '.edit', function () {
+        $(document).on('click', '.edit', function() {
             let id = $(this).data('id');
             let = $(this).data('');
             let name = $(this).data('name');
@@ -104,7 +106,7 @@
             $('#modalEdit').modal('show');
         });
 
-        $('#formEdit').on('submit', function (e) {
+        $('#formEdit').on('submit', function(e) {
             e.preventDefault();
             const form = $(this);
 
@@ -120,7 +122,7 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 },
                 data: form.serialize(),
-                success: function (response) {
+                success: function(response) {
                     $('#modalEdit').modal('hide');
                     form.trigger("reset");
 
@@ -134,7 +136,7 @@
                         timer: 1500 // otomatis hilang setelah 1,5 detik
                     });
                 },
-                error: function (xhr) {
+                error: function(xhr) {
                     $('.data-table').DataTable().ajax.reload();
                     let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
                     Swal.fire({
@@ -143,7 +145,7 @@
                         text: message
                     });
                 },
-                complete: function () {
+                complete: function() {
                     $('.data-table').DataTable().ajax.reload();
                     $(".loading").hide();
                 }
@@ -151,7 +153,7 @@
         });
 
         // delete
-        $(document).on("click", ".delete", function () {
+        $(document).on("click", ".delete", function() {
             var id = $(this).data("id");
 
             Swal.fire({
@@ -175,11 +177,11 @@
                         headers: {
                             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                         },
-                        success: function (res) {
+                        success: function(res) {
                             Swal.fire('Data berhasil Dihapus!', res.message, 'success');
                             $('.data-table').DataTable().ajax.reload();
                         },
-                        error: function (xhr) {
+                        error: function(xhr) {
                             Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                         }
                     });
