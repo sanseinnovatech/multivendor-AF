@@ -163,16 +163,16 @@
                     </td>
                 @endforeach
             </tr>
-            <tr>
-                {{-- <td style="background-color: #e0e0e0; font-weight:bold;">Meter Reading</td>
+            {{-- <tr>
+                <td style="background-color: #e0e0e0; font-weight:bold;">Meter Reading</td>
                 @foreach ($days as $i => $day)
                 <td>
                     @if ($i === $currentDayIndex)
                     {{ $daily->meter_reading ?? '0 Hours' }}
                     @endif
                 </td>
-                @endforeach --}}
-            </tr>
+                @endforeach
+            </tr> --}}
         </tbody>
     </table>
 
