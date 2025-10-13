@@ -164,6 +164,8 @@ class MasterRepository implements MasterRepositoryInterface
             });
         }
 
+        $query->orderByRaw('CASE WHEN users.approve IS NULL THEN 0 ELSE 1 END ASC');
+
         return $query->get();
     }
 
