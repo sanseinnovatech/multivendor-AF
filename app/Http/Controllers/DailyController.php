@@ -111,7 +111,7 @@ class DailyController extends Controller
                 $location->name . '_' .
                 $unit->unit_code . '_' .
                 $shift->name . '_' .
-                auth()->user()->name;
+                str_replace(" ", "_", auth()->user()->name);
 
             $daily = $this->daily->create([
                 "form_id" => $request->form_id,
@@ -151,8 +151,9 @@ class DailyController extends Controller
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
+            $locationName = str_replace(' ', '_', $daily->location->name);
 
-            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}");
+            $filePath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}");
 
             if (!File::exists($filePath)) {
                 return back()->with('error', 'File PDF tidak ditemukan di folder public.');
@@ -192,8 +193,9 @@ class DailyController extends Controller
             $shift = Shift::find($shiftId);
             // Folder public tempat PDF disimpan
             $shiftName = str_replace(' ', '_', $shift->name);
+            $locationName = str_replace(' ', '_', $location->name);
 
-            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shiftName}");
+            $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shiftName}");
 
 
             if (!File::exists($folderPath)) {
@@ -212,7 +214,7 @@ class DailyController extends Controller
             }
 
             // Nama file zip
-            $zipFileName = "do_" . $tanggal->toDateString() . "_$location->name" . "_" . "$shift->name.zip";
+            $zipFileName = "do_" . $tanggal->toDateString() . "_$locationName" . "_" . "$shift->name.zip";
             $zipPath = storage_path("app/public/{$zipFileName}");
 
             // Hapus zip lama jika ada
@@ -259,7 +261,7 @@ class DailyController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // dd("DAS");
+
         $formsItemsId = request()->forms_items_id;
         $daily = $this->daily->find($id);
         $location = $this->location->find($daily->location_id);
@@ -284,8 +286,8 @@ class DailyController extends Controller
 
         $year = now()->format('Y');
         $month = now()->format('m');
-
-        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$location->name}/{$shift->name}");
+        $locationName = str_replace(" ", "_", $location->name);
+        $folderPath = public_path("PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}");
 
         if (!File::exists($folderPath)) {
             File::makeDirectory($folderPath, 0777, true, true);
@@ -295,7 +297,7 @@ class DailyController extends Controller
         $fileName = "{$daily->code_report}.pdf";
         $filePath = "{$folderPath}/{$fileName}";
 
-        $pdf = Pdf::loadView('checklist.pdf.index', [
+        $pdf = Pdf::loadView('daily.pdf.index', [
             'daily' => $daily,
             'unit' => $unit,
             'location' => $location,

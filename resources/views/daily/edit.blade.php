@@ -3,7 +3,7 @@
 
 {{-- modal --}}
 @section('content')
-    <form action="{{ route('daily-report.update', $daily->id) }}" method="POST">
+    <form novalidate action="{{ route('daily-report.update', $daily->id) }}" method="POST">
         @csrf
         @method('PUT')
         <style>
@@ -82,10 +82,10 @@
                                                             @elseif($stTd->name === 'Rusak' && in_array('Rusak', $statusItem))
                                                                 <label class="btn btn-outline-danger"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
-                                                            @elseif($stTd->name === 'Layak Pakai' && in_array('Layak Pakai', $statusItem))
+                                                            @elseif($stTd->name === 'Cukup' && in_array('Cukup', $statusItem))
                                                                 <label class="btn btn-outline-warning"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
-                                                            @elseif($stTd->name === 'Tidak Tersedia' && in_array('Tidak Tersedia', $statusItem))
+                                                            @elseif($stTd->name === 'N/A' && in_array('N/A', $statusItem))
                                                                 <label class="btn btn-outline-primary"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
                                                             @endif
@@ -119,17 +119,95 @@
 @endsection
 @push('extraJS')
     <script>
-        $('form').on('submit', function () {
-            $(document).ready(function () {
-                Swal.fire({
-                    title: 'Sedang Proses',
-                    text: 'Mohon tunggu sebentar',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
+        $(document).ready(function () {
+            $('form').on('submit', function (e) {
+                let valid = true;
+                let firstInvalid = null;
+
+                // Hapus tanda * lama
+                $('table tr td:first span.text-danger').remove();
+
+                // Loop tiap input radio unik berdasarkan nama
+                const radioNames = [];
+                $('input[type="radio"]').each(function () {
+                    const name = $(this).attr('name');
+                    if (!radioNames.includes(name)) {
+                        radioNames.push(name);
                     }
                 });
+
+                // Periksa setiap pertanyaan
+                radioNames.forEach(function (name) {
+                    const group = $(`input[name='${name}']`);
+                    const hasChecked = group.is(':checked');
+
+                    if (!hasChecked) {
+                        valid = false;
+                        const firstRow = group.first().closest('tr');
+                        const tdLabel = firstRow.find('td:first');
+
+                        // Tambahkan tanda * merah jika belum ada
+                        if (tdLabel.find('span.text-danger').length === 0) {
+                            tdLabel.append(' <span class="text-danger">*</span>');
+                        }
+
+                        // Simpan error pertama
+                        if (!firstInvalid) firstInvalid = firstRow;
+
+                        // Ambil nomor group utama dari name (contoh: status[4][9] → 4)
+                        const mainGroup = name.match(/status\[(\d+)\]/);
+                        if (mainGroup && mainGroup[1]) {
+                            const groupId = mainGroup[1];
+
+                            // Buka accordion parent berdasarkan group ID
+                            const collapse = $(`#collapse-${groupId}`);
+                            if (collapse.length) {
+                                const trigger = $(`button[data-bs-target="#collapse-${groupId}"]`);
+                                trigger.removeClass('collapsed');
+                                collapse.addClass('show');
+                            }
+                        }
+                    }
+                });
+
+                // Kalau ada error
+                if (!valid) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validasi Gagal',
+                        text: 'Masih ada pertanyaan yang belum dijawab!',
+                        confirmButtonText: 'Periksa Kembali'
+                    });
+
+                    // Scroll ke pertanyaan pertama yang error
+                    if (firstInvalid) {
+                        $('html, body').animate({
+                            scrollTop: firstInvalid.offset().top - 150
+                        }, 600);
+                    }
+                    e.preventDefault();
+
+                    return;
+                }
+
+                // Jika semua valid
+                Swal.fire({
+                    title: 'Sedang Proses',
+                    text: 'Mohon tunggu sebentar...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                this.submit();
             });
-        })
+
+            // Hapus tanda * kalau user pilih salah satu radio
+            $(document).on('change', 'input[type="radio"]', function () {
+                const name = $(this).attr('name');
+                const firstRow = $(`input[name='${name}']`).first().closest('tr');
+                firstRow.find('td:first span.text-danger').remove();
+            });
+        });
+
     </script>
 @endpush

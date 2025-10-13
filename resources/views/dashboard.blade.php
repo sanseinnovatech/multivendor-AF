@@ -73,11 +73,11 @@
 
                                         $map = [
                                             'Baik' => ['color' => 'info', 'label' => 'Baik'],
-                                            'Layak Pakai' => ['color' => 'success', 'label' => 'Layak Pakai'],
+                                            'Cukup' => ['color' => 'success', 'label' => 'Cukup'],
                                             'Rusak' => ['color' => 'danger', 'label' => 'Rusak'],
                                             'Rusak Fatal' => ['color' => 'black', 'label' => 'Rusak Fatal'],
                                             'Belum Checklist' => ['color' => 'primary', 'label' => 'Belum Checklist'],
-                                            'Tidak Tersedia' => ['color' => 'secondary', 'label' => 'Tidak Tersedia'],
+                                            'N/A' => ['color' => 'secondary', 'label' => 'N/A'],
                                         ];
 
                                         $prefix = strtolower(strtok($item->unit_code, '-'));
