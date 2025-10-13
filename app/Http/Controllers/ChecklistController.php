@@ -138,6 +138,12 @@ class ChecklistController extends Controller
                     '</a>';
             })
             ->addColumn('action', function ($row) {
+                $canEdit = PermissionHelper::hasPermission("checklist")->update;
+                $canDelete = PermissionHelper::hasPermission("checklist")->delete;
+
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex gap-2'>";
 
                 $actionBtn .= '<a href="' . route("checklist.show", $row->id) . '"

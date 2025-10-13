@@ -140,6 +140,9 @@ class LocationController extends Controller
             ->addColumn('action', function ($row) {
                 $canEdit = PermissionHelper::hasPermission("locations")->update && request()->option == "active";
                 $canDelete = PermissionHelper::hasPermission("locations")->delete;
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
 
                 $actionBtn = "<div class='gap-2 d-flex'>";
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm" data-id="' . $row->id . '" data-name="' . $row->name . '"><i class="fa fa-pencil"></i></a> ' : "";

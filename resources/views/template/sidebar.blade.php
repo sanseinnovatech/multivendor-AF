@@ -129,7 +129,7 @@
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('manufactures.index') }}" aria-expanded="false">
                                     <span><i class="fa-solid fa-industry"></i></span>
-                                    <span class="hide-menu">Vendor</span>
+                                    <span class="hide-menu">Manufacture</span>
                                 </a>
                             </li>
                         @endif
