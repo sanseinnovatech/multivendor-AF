@@ -19,7 +19,7 @@ class UserRepository implements UserRepositoryInterface
     {
         $isAdmin = strtolower(auth()->user()->role->role) == "admin";
 
-        return $this->model->orderBy("id", "Desc")
+        return $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
             })
@@ -35,7 +35,7 @@ class UserRepository implements UserRepositoryInterface
     {
         $user = auth()->user();
 
-        $query = $this->model->orderBy("id", "desc")
+        $query = $this->model->where('approve', 1)->orderBy("id", "desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
             })
