@@ -42,7 +42,7 @@ class CheckListController extends Controller
         ]);
     }
 
-   public function getUnitByForm(Request $request, $id)
+    public function getUnitByForm(Request $request, $id)
     {
         $user = Auth::guard('sanctum')->user();
 
@@ -154,8 +154,8 @@ class CheckListController extends Controller
             $month = \Carbon\Carbon::parse($daily->date)->format('m');
             $fileName = "{$daily->code_report}.pdf";
             $shift = Shift::find($daily->shift_id);
-
-            $relativePath = "PDF_PMM/{$year}/{$month}/{$daily->location->name}/{$shift->name}/{$fileName}";
+            $locationName = str_replace(" ", "_", $daily->location->name);
+            $relativePath = "PDF_PMM/{$year}/{$month}/{$locationName}/{$shift->name}/{$fileName}";
             $filePath = public_path($relativePath);
 
             if (!File::exists($filePath)) {
@@ -165,7 +165,7 @@ class CheckListController extends Controller
                 ]);
             }
 
-            $fileUrl = asset($relativePath); 
+            $fileUrl = asset($relativePath);
 
             return response()->json([
                 'status' => true,

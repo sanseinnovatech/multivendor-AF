@@ -166,7 +166,7 @@
                         <button
                             class="btn btn-outline-primary border-0 dropdown-toggle {{ $isReportActive ? 'active' : '' }}"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Report
+                            Isi Checklist
                         </button>
                     @endif
                     <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
@@ -175,7 +175,7 @@
                                 <a class="sidebar-link" href="{{ route('daily-report.index') }}"
                                     aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
-                                    <span class="hide-menu">Laporan Checklist Harian</span>
+                                    <span class="hide-menu">Isi Checklist Harian</span>
                                 </a>
                             </li>
                         @endif

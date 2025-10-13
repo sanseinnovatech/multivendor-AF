@@ -70,8 +70,7 @@
         }
 
         .table th,
-        .table td 
-        {
+        .table td {
             border: 1px solid #000;
             padding: 4px;
         }
@@ -128,10 +127,10 @@
                 <td><strong>Shift :</strong></td>
                 <td>Shift {{ $daily->shift->name }}</td>
             </tr>
-            <tr>
+            {{-- <tr>
                 <td><strong>Vin # :</strong></td>
                 <td>-</td>
-            </tr>
+            </tr> --}}
         </table>
     </div>
 
@@ -165,14 +164,14 @@
                 @endforeach
             </tr>
             <tr>
-                <td style="background-color: #e0e0e0; font-weight:bold;">Meter Reading</td>
+                {{-- <td style="background-color: #e0e0e0; font-weight:bold;">Meter Reading</td>
                 @foreach ($days as $i => $day)
-                    <td>
-                        @if ($i === $currentDayIndex)
-                            {{ $daily->meter_reading ?? '0 Hours' }}
-                        @endif
-                    </td>
-                @endforeach
+                <td>
+                    @if ($i === $currentDayIndex)
+                    {{ $daily->meter_reading ?? '0 Hours' }}
+                    @endif
+                </td>
+                @endforeach --}}
             </tr>
         </tbody>
     </table>
@@ -208,7 +207,7 @@
                                             $color = 'green';
                                         } elseif ($st->name == 'Rusak') {
                                             $color = 'red';
-                                        } elseif ($st->name == 'Layak Pakai') {
+                                        } elseif ($st->name == 'Cukup') {
                                             $color = '#FFDE21';
                                         }
                                     @endphp
