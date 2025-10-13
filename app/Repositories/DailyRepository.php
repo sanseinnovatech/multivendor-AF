@@ -24,7 +24,7 @@ class DailyRepository implements DailyRepositoryInterface
             $query->where("location_id", auth()->user()->location_id);
         }
 
-        return $query->get();
+        return $query->filterByRole()->get();
     }
 
     public function datatable(
@@ -46,7 +46,7 @@ class DailyRepository implements DailyRepositoryInterface
             $query->where("location_id", auth()->user()->location_id);
         }
 
-        return $query;
+        return $query->filterByRole();
     }
 
     public function find($id)

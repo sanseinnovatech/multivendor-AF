@@ -41,7 +41,7 @@ class FormRepository implements FormRepositoryInterface
             });
         }
 
-        return $query->get();
+        return $query->FilterByRole()->get();
 
     }
 
@@ -59,7 +59,7 @@ class FormRepository implements FormRepositoryInterface
             });
         }
 
-        return $query;
+        return $query->FilterByRole();
     }
 
 

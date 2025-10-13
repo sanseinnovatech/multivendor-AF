@@ -63,4 +63,35 @@ class Daily extends Model
     {
         return $this->belongsTo(Unit::class, 'unit_id');
     }
+
+    public function scopeFilterByRole($query)
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return $query;
+        }
+
+        $roleName = strtolower($user->role->role ?? '');
+
+        if (str_contains($roleName, 'operator') || str_contains($roleName, 'driver')) {
+
+            if (\PermissionHelper::IsOperator()) {
+                return $query->whereHas('unit.unittype', function ($q) {
+                    $q->where('name', 'like', '%excavator%')
+                    ->orWhere('name', 'like', '%loader%');
+                });
+            } else {
+                return $query->whereHas('unit.unittype', function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->where('name', 'not like', '%excavator%')
+                            ->where('name', 'not like', '%loader%');
+                    });
+                });
+            }
+        }
+
+        return $query;
+    }
+
 }
