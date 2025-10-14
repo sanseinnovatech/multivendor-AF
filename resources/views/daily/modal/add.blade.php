@@ -39,13 +39,8 @@
                             @foreach ($unit as $item)
                                 <option data-type_id="{{ $item->unittype->id }}" value="{{ $item->id }}">
                                     {{ $item->unit_code }} - {{ $item->unittype->name }} -
-                                    {{ $item->serial_number_unit }} -
-                                    {{-- {{ $item->location->name }} --}}
-<<<<<<< Updated upstream
-                                    {{ auth()->user()->name == 'Admin' ? $item->location->name : '' }}
-=======
+                                    {{ $item->serial_number_unit }}
                                     {{ auth()->user()->name == 'Admin' ? '- ' . $item->location->name : '' }}
->>>>>>> Stashed changes
                                 </option>
                             @endforeach
                         </select>
