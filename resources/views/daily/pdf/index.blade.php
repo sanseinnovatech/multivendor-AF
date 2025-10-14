@@ -72,7 +72,7 @@
         .table th,
         .table td {
             border: 1px solid #000;
-            padding: 4px;
+            padding: 0px 4px;
         }
 
         .table th {
@@ -211,7 +211,7 @@
                                             $color = '#FFDE21';
                                         }
                                     @endphp
-                                    <span style="color:{{ $color }};font-size:20px">✔</span>
+                                    <span style="color:{{ $color }};font-size:12px">✔</span>
                                 @endif
                             </td>
                         @endforeach
@@ -260,7 +260,7 @@
         </tbody>
     </table>
 
-
+    {{-- @dd("halo") --}}
 </body>
 
 </html>

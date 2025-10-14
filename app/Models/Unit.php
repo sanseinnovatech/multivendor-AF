@@ -50,7 +50,7 @@ class Unit extends Model
             if (PermissionHelper::IsOperator()) {
                 return $query->whereHas('unittype', function ($q) {
                     $q->where('name', 'like', '%excavator%')
-                      ->orWhere('name', 'like', '%loader%');
+                        ->orWhere('name', 'like', '%loader%');
                 });
             } else {
                 return $query->whereHas('unittype', function ($q) {

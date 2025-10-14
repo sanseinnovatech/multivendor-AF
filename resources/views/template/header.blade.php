@@ -17,3 +17,15 @@
 <link rel="stylesheet" href="{{ asset('custom.css') }}">
 <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.10.0/css/bootstrap-datepicker.min.css">
+
+
+<style>
+    .ck-editor__editable {
+        min-height: 200px;
+        /* tinggi minimal */
+        max-height: 200px;
+        /* opsional */
+        width: 100%;
+        /* biar responsif */
+    }
+</style>

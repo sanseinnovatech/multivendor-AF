@@ -34,7 +34,7 @@ class StbmRepository implements StbmRepositoryInterface
         if ($isSO) {
             $query->where("user_id", auth()->user()->user_id);
         }
-        
+
         return $query->get();
     }
     public function datatable()
@@ -96,6 +96,8 @@ class StbmRepository implements StbmRepositoryInterface
 
 
         foreach ($data["participant"] as $part) {
+            if (empty($part))
+                continue;
             $this->stbmParticipant->create([
                 "stbm_id" => $result->id,
                 "name" => $part
@@ -158,6 +160,8 @@ class StbmRepository implements StbmRepositoryInterface
 
         if (!empty($data["participant"])) {
             foreach ($data["participant"] as $part) {
+                if (empty($part))
+                    continue;
                 $this->stbmParticipant->create([
                     "stbm_id" => $stbm->id,
                     "name" => $part

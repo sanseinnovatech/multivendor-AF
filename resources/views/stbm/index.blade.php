@@ -35,8 +35,8 @@
     <template id="participant-template">
         <div class="row">
             <div class="col-lg-10">
-                <input type="text" name="participant[]" class="form-control" value="" placeholder="Masukkan nama"
-                    id="" required>
+                <input type="text" name="participant[]" class="form-control" value="" placeholder="Masukkan nama" id=""
+                    required>
             </div>
             <div class="col-lg-2">
                 <button type="button" class="btn btn-danger delete-participant"><i class="fa fa-trash"></i></button>
@@ -57,73 +57,73 @@
 @endsection
 @push('extraJS')
     <script type="text/javascript">
-        $(document).ready(function() {
-            $(function() {
+        $(document).ready(function () {
+            $(function () {
                 var table = $('#activeTable').DataTable({
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "{{ route('stbm.index') }}",
-                        data: function(d) {
+                        data: function (d) {
                             d.option = "active";
                         },
                     },
                     columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
+                        width: "50px",
+                        targets: 0
+                    } // 0 adalah index kolom 'id'
                     ],
                     columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'name',
-                            name: 'name'
-                        },
-                        {
-                            data: 'location',
-                            name: 'location'
-                        },
-                        {
-                            data: 'topic',
-                            name: 'topic'
-                        },
-                        {
-                            data: 'description',
-                            name: 'description'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        className: 'text-center',
+                        orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'name',
+                        name: 'name'
+                    },
+                    {
+                        data: 'location',
+                        name: 'location'
+                    },
+                    {
+                        data: 'topic',
+                        name: 'topic'
+                    },
+                    {
+                        data: 'description',
+                        name: 'description'
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false
+                    },
                     ]
                 });
             });
-            $(document).on("click", ".add-participant", function() {
+            $(document).on("click", ".add-participant", function () {
                 const wrapper = $(this).closest("div").find(".participant")
                 const count = $(wrapper).children().length;
                 let template = $("#participant-template").html()
                 template = template.replace("participant[]", `participant[${count}]`);
                 $(wrapper).append(template)
             })
-            $(document).on("click", ".delete-participant", function() {
+            $(document).on("click", ".delete-participant", function () {
                 const id = $(this).data("id")
                 $(this).closest(".row").remove()
             })
-            $(document).on("click", ".add-image", function() {
+            $(document).on("click", ".add-image", function () {
                 const wrapper = $(this).closest("div").find(".images")
                 const count = $(wrapper).children().length;
                 let template = $("#images-template").html()
                 template = template.replace("images[]", `images[${count}]`);
                 $(wrapper).append(template)
             })
-            $(document).on("click", ".delete-image", function() {
+            $(document).on("click", ".delete-image", function () {
                 const id = $(this).data("id")
                 const form = $(this).closest("form").find(".deleted-images")
                 $(form).append(
@@ -131,64 +131,22 @@
                 );
                 $(this).closest(".row").remove()
             })
-            $(document).on("click", ".delete-image-table", function() {
+            $(document).on("click", ".delete-image-table", function () {
                 const id = $(this).data("id")
                 const form = $(this).closest("form").find(".deleted-images")
                 $(form).append(
                     `<input type="hidden" name="deleted_images[]" value="${id}">`
                 );
-                $(this).closest("tr").remove()
+                $(`[name='old_images[${id}]']`).remove()
+                $(this).parent().parent().find("input").attr("disabled", false)
+                $(this).parent().remove()
             })
 
 
             // edit
-            $(document).on('click', '.edit', function() {
-                let id = $(this).data('id');
-                $('#edit-id').val(id);
-
-                $('#modalEdit').modal('show');
-                $(".deleted-images").empty();
-                $.ajax({
-                    url: "/stbm/" + id,
-                    method: "get",
-                    success: (res) => {
-                        $("#edit-name").val(res.user.name)
-                        $("#edit-topic").val(res.topic)
-                        $("#edit-description").val(res.description)
-                        $("#edit-location_id").val(res.location_id).trigger("change")
-                        $("#edit-date").val(res.date)
-                        const wrapper1 = $("#formEdit").closest("div").find(".images")
-                        wrapper1.empty();
-                        const wrapper = $("#formEdit").find(".participant")
-                        wrapper.empty();
-                        res.participant.forEach(p => {
-                            const count = $(wrapper).children().length;
-                            let template = $("#participant-template").html()
-                            template = template.replace("participant[]",
-                                `participant[${count}]`);
-                            template = template.replace(`value=""`,
-                                `value='${p.name}'`);
-                            $(wrapper).append(template)
-                        });
-
-                        const wrapper2 = $("#formEdit").find("table tbody")
-                        $(wrapper2).empty()
-                        res.images.forEach(i => {
-                            wrapper2.append(
-                                `
-                                                                                                                                                                     <tr>
-                                                                                                                                <td>${i.image}</td>
-                                                                                                                                <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                                                                                            </tr>
-                                                                                                                                                                        `
-                            )
-                        })
-                    }
-                })
-            });
 
             // delete
-            $(document).on("click", ".delete", function() {
+            $(document).on("click", ".delete", function () {
                 var id = $(this).data("id");
 
                 Swal.fire({
@@ -208,11 +166,11 @@
                             headers: {
                                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                             },
-                            success: function(res) {
+                            success: function (res) {
                                 Swal.fire('Terhapus!', res.message, 'success');
                                 $('.data-table').DataTable().ajax.reload();
                             },
-                            error: function(xhr) {
+                            error: function (xhr) {
                                 Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
                             }
                         });

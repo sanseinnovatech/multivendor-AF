@@ -15,12 +15,14 @@
 <script src="//cdn.datatables.net/2.3.2/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/3.2.4/js/dataTables.buttons.js"></script>
 <script src="https://cdn.datatables.net/buttons/3.2.4/js/dataTables.buttons.js"></script>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.3.1/classic/ckeditor.js"></script>
+
 <script src="{{ asset('custom.js') }}"></script>
 </script>
 @stack('extraJS')
 
 <script>
-    $(function() {
+    $(function () {
         let isDown = false;
         let startX, startY;
         let currentX = 0;
@@ -92,8 +94,31 @@
             }
         });
 
-        $(".topbartoggler").click(function() {
+        $(".topbartoggler").click(function () {
             $("#top-bar").toggleClass("active");
         });
+
+
+        // const editors = new Map(); // simpan semua editor agar bisa diakses nanti
+
+        // // 🔹 Buat semua elemen dengan class .editor jadi CKEditor
+        // document.querySelectorAll('.editor').forEach((el) => {
+        //     ClassicEditor
+        //         .create(el)
+        //         .then(editor => {
+        //             editors.set(el, editor); // simpan relasi textarea ↔ editor
+        //             console.log('CKEditor ready', el.name);
+        //         })
+        //         .catch(error => console.error(error));
+        // });
+
+
+        // // 🔹 Sinkron otomatis ke semua editor sebelum form dikirim
+        // document.addEventListener('submit', (e) => {
+        //     // ambil semua textarea yang pakai CKEditor
+        //     editors.forEach((editor, el) => {
+        //         el.value = editor.getData(); // isi kembali ke textarea
+        //     });
+        // });
     });
 </script>

@@ -8,6 +8,7 @@ use App\Models\Stbm;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -35,17 +36,29 @@ class StbmController extends Controller
 
     public function store(Request $request)
     {
-        request()->validate([
-            "name" => "required|string|max:100",
-            "location_id" => "required|integer|exists:locations,id",
-            "date" => "required|date",
-            "topic" => "required|string|max:255",
-            "description" => "required|string",
-            "images" => "required",
-            "participant" => "required",
-            "images.*" => "required|image|mimes:jpg,jpeg,png,gif,webp|max:2048",
-            "participant.*" => "required|string|max:100"
-        ]);
+        $validated = Validator::make($request->all(), [
+            'name' => 'required|string|max:100',
+            'location_id' => 'required|integer|exists:locations,id',
+            'date' => 'required|date',
+            'topic' => 'required|string|max:255',
+            'description' => 'required|string',
+            // "images" => "required",
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'participant' => 'nullable|array',
+            'participant.*' => 'nullable|string|max:100',
+        ])->after(function ($validator) use ($request) {
+            $participants = collect($request->participant)
+                ->filter(fn($p) => !empty(trim($p))); // ambil yg tidak kosong
+            $images = $request->hasFile("images");
+            ; // ambil yg tidak kosong
+
+            if ($participants->count() < 1) {
+                $validator->errors()->add('participant[0]', 'Minimal 1 peserta harus diisi.');
+            }
+            if (!$images) {
+                $validator->errors()->add('images[0]', 'Minimal 1 dokumentasi harus diisi.');
+            }
+        })->validate();
 
         try {
 
@@ -81,7 +94,6 @@ class StbmController extends Controller
             ]);
 
         } catch (Exception $e) {
-            dd($e);
             return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
         }
     }
@@ -89,15 +101,29 @@ class StbmController extends Controller
 
     public function update(Request $request, $id)
     {
-        request()->validate([
-            "name" => "required|string|max:100",
-            "location_id" => "required|integer|exists:locations,id",
-            "date" => "required|date",
-            "topic" => "required|string|max:255",
-            "description" => "required|string",
-            "images.*" => "required|image|mimes:jpg,jpeg,png,gif,webp|max:2048",
-            "participant.*" => "required|string|max:100"
-        ]);
+        $validated = Validator::make($request->all(), [
+            'name' => 'required|string|max:100',
+            'location_id' => 'required|integer|exists:locations,id',
+            'date' => 'required|date',
+            'topic' => 'required|string|max:255',
+            'description' => 'required|string',
+            'images.*' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'participant' => 'nullable|array',
+            'participant.*' => 'nullable|string|max:100',
+        ])->after(function ($validator) use ($request) {
+            $participants = collect($request->participant)
+                ->filter(fn($p) => !empty(trim($p))); // ambil yg tidak kosong
+            $images = $request->hasFile("images") || count($request->old_images ?? []) > 0;
+            ; // ambil yg tidak kosong
+
+            if ($participants->count() < 1) {
+                $validator->errors()->add('participant[0]', 'Minimal 1 peserta harus diisi.');
+            }
+            if (!$images) {
+                $validator->errors()->add('images[0]', 'Minimal 1 dokumentasi harus diisi.');
+            }
+        })->validate();
+
 
         try {
 
@@ -154,6 +180,9 @@ class StbmController extends Controller
             ->addColumn("name", function ($row) {
                 return $row->user->name ?? "-";
             })
+            ->addColumn("description", function ($row) {
+                return $row->description;
+            })
             // ->addColumn("participant", function ($row) {
             //     return $row->location->name;
             // })
@@ -170,9 +199,11 @@ class StbmController extends Controller
                             $q2->where('name', 'like', "%{$search}%");
                         });
                     });
+                    $query->orWhere("topic", "like", "%{$search}%");
+                    $query->orWhere("description", "like", "%{$search}%");
                 }
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', "description"])
             ->make(true);
     }
 }
