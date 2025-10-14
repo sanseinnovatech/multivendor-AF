@@ -4,60 +4,70 @@
 <head>
     <title>STBM Report</title>
     <link rel="stylesheet" href="{{ public_path('font-awesome-4.7.0/css/font-awesome.min.css') }}">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-
     <style>
         body {
             font-family: Arial, sans-serif;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th,
-        td {
-            border: 1px solid black;
-            text-align: left;
-            padding: 6px;
-            vertical-align: top;
-        }
-
-        th {
-            background-color: #f2f2f2;
+            margin: 40px;
         }
 
         .header {
-            width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: none;
+            margin-bottom: 30px;
         }
 
         .header h1 {
             margin: 0;
-            padding: 0;
+            font-size: 22px;
         }
 
-        .img-table td {
-            border: none;
+        .section-title {
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .topic {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .participants {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            border: 1px solid #000;
+            padding: 10px;
+            font-size: 14px;
             text-align: center;
-            padding: 5px;
         }
 
-        .img-table img {
-            width: 220px;
-            height: 150px;
+        .participant-item {
+            border: 1px solid #000;
+            padding: 6px;
+            min-height: 30px;
+        }
+
+        .description {
+            margin-top: 30px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .images img {
+            width: 48%;
+            height: auto;
+            border: 1px solid #000;
             object-fit: cover;
-            border: 1px solid #ddd;
-            margin: 5px;
-        }
-
-        .no-border {
-            border: none !important;
         }
 
         .page-break {
@@ -69,89 +79,56 @@
 <body>
 
     {{-- HEADER --}}
-    <table class="no-border">
-        <tr class="no-border">
-            <td class="no-border" style="width:70%">
-                <h1><b>STBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}</b></h1>
-                <div>STBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}</div>
-            </td>
-            <td class="no-border" style="text-align:right;">
-                <img src="{{ public_path('images/logo.jpg') }}" style="width:150px;" alt="logo">
-            </td>
-        </tr>
-    </table>
+    <div class="header">
+        <div>
+            <h1>STBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}</h1>
+        </div>
+        <div>
+            <img src="{{ public_path('images/logo.jpg') }}" alt="logo" style="width:150px;">
+        </div>
+    </div>
 
-    {{-- DETAIL --}}
-    <table>
-        <tr>
-            <th>No</th>
-            <th>Name</th>
-            <th>Lokasi</th>
-            <th>Topic</th>
-            <th>Keterangan</th>
-            <th>Tanggal</th>
-        </tr>
-        <tr>
-            <td>1</td>
-            <td>{{ $stbm->user->name }}</td>
-            <td>{{ $stbm->location->name }}</td>
-            <td>{{ $stbm->topic }}</td>
-            <td>{{ $stbm->description }}</td>
-            <td>{{ Helpers::formatDate($stbm->date) }} {{ \Carbon\Carbon::parse($stbm->date)->format('H:i') }}</td>
-        </tr>
-    </table>
+    {{-- TOPIC --}}
+    <div class="section-title">Topik</div>
+    <div class="topic">{{ $stbm->topic }}</div>
 
     {{-- PESERTA --}}
+    <div class="section-title">Nama Peserta</div>
+
     @php
         $chunks = $stbm->participant->chunk(20);
     @endphp
 
     @foreach ($chunks as $index => $group)
         <div class="{{ $index > 0 ? 'page-break' : '' }}">
-            <br>
-            <table>
-                <tr>
-                    <th style="width:40px;">No</th>
-                    <th>Peserta</th>
-                </tr>
-
+            <div class="participants">
                 @for ($i = 0; $i < 20; $i++)
                     @php $peserta = $group[$i] ?? null; @endphp
-                    <tr>
-                        <td>{{ $i + 1 + ($index * 20) }}</td>
-                        <td>{{ $peserta ? $peserta->name : '' }}</td>
-                    </tr>
+                    <div class="participant-item">
+                        {{ $i + 1 + ($index * 20) }}.
+                        {{ $peserta ? $peserta->name : '' }}
+                    </div>
                 @endfor
-            </table>
+            </div>
         </div>
     @endforeach
 
-    {{-- GAMBAR --}}
-    <br>
-    <table class="img-table">
-        <tr>
-            <th colspan="2">Gambar</th>
-        </tr>
+    {{-- DESKRIPSI --}}
+    <div class="section-title">Deskripsi</div>
+    <div class="description">
+        {{ $stbm->description }}
+    </div>
 
-        @if ($stbm->images->isEmpty())
-            <tr>
-                <td colspan="2">Tidak ada gambar</td>
-            </tr>
-        @else
-            @foreach ($stbm->images->chunk(2) as $imgRow)
-                <tr>
-                    @foreach ($imgRow as $img)
-                        <td>
-                            <img src="{{ public_path('storage/' . $img->image) }}" alt="gambar">
-                        </td>
-                    @endforeach
-                    @if ($imgRow->count() < 2)
-                        <td></td>
-                    @endif
-                </tr>
-            @endforeach
-        @endif
-    </table>
+    {{-- GAMBAR --}}
+    <div class="section-title">Dokumentasi</div>
+    <div class="images">
+        @forelse ($stbm->images as $img)
+            <img src="{{ public_path('storage/' . $img->image) }}" alt="gambar">
+        @empty
+            <p>Tidak ada gambar</p>
+        @endforelse
+    </div>
 
 </body>
+
 </html>
