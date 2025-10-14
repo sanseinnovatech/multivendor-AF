@@ -123,11 +123,13 @@
 @endsection
 @push('extraJS')
     <script>
-<<<<<<< Updated upstream
+        let isSubmitted = false;
+        const dailyId = "{{ $daily->id }}";
         $(document).ready(function () {
             $('form').on('submit', function (e) {
                 let valid = true;
                 let firstInvalid = null;
+                isSubmitted = true;
 
                 // Hapus tanda * lama
                 $('table tr td:first span.text-danger').remove();
@@ -212,23 +214,7 @@
                 const firstRow = $(`input[name='${name}']`).first().closest('tr');
                 firstRow.find('td:first span.text-danger').remove();
             });
-        });
-
-=======
-        let isSubmitted = false;
-        const dailyId = "{{ $daily->id }}"; 
-
-        $('form').on('submit', function(e) {
-            isSubmitted = true;
-            Swal.fire({
-                title: 'Sedang Proses',
-                text: 'Mohon tunggu sebentar',
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                }
-            });
-        });
+        }); 
 
         // Saat user keluar dari halaman (klik back / close tab / reload)
         window.addEventListener('beforeunload', function(e) {
@@ -243,6 +229,5 @@
                 navigator.sendBeacon(url, formData);
             }
         });
->>>>>>> Stashed changes
     </script>
 @endpush
