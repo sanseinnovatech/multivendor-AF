@@ -83,15 +83,20 @@
                             </div>
                         @enderror
                     </div>
+                    @php
+                        $isAdmin = strtolower(auth()->user()->role->role) === 'admin';
+                    @endphp
                     <div class="mb-3">
                         <label for="roles" class="form-label">Roles</label>
                         <select name="role_id" id="roles"
                             class="select2 form-control w-100 roles @error('role_id') is-invalid @enderror" required>
                             @foreach ($roles as $role)
-                                <option value="{{ $role->id }}"
-                                    {{ $role->id == old('role_id', []) ? 'selected' : '' }}>
-                                    {{ $role->role }}
-                                </option>
+                                @if ($isAdmin || in_array(strtolower($role->role), ['operator', 'driver']))
+                                    <option value="{{ $role->id }}"
+                                        {{ $role->id == old('role_id', []) ? 'selected' : '' }}>
+                                        {{ ucfirst($role->role) }}
+                                    </option>
+                                @endif
                             @endforeach
                         </select>
                         @error('role_id')
@@ -114,7 +119,7 @@
 
 
 
-{{-- Bootstrap add --}}
+{{-- Bootstrap edit --}}
 <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form action="{{ route('users.update', ['user' => '__ID__']) }}" method="POST" id="editForm">

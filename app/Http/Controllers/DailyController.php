@@ -251,6 +251,9 @@ class DailyController extends Controller
     public function edit($id)
     {
         $daily = Daily::with('form.sections', 'form.sections.items', 'detail')->where('id', $id)->first();
+        if (!$daily) {
+            return redirect()->back()->with('error', 'data daily tidak ditemukan.');
+        }
         $daily_item = DetailDaily::where('dailies_id', $daily->id)->latest()->get();
         $status = $this->status->all();
         return view('daily.edit', compact('daily', 'status'));

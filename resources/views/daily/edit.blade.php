@@ -123,10 +123,43 @@
 @endsection
 @push('extraJS')
     <script>
+        @if (session('success'))
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: "{{ session('success') }}",
+                timer: 2000,
+                showConfirmButton: false
+            });
+        @endif
+
+        @if (session('error'))
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: "{{ session('error') }}",
+            });
+        @endif
+    </script>
+    <script>
         let isSubmitted = false;
         const dailyId = "{{ $daily->id }}";
-        $(document).ready(function () {
-            $('form').on('submit', function (e) {
+
+        $(document).ready(function() {
+            // Jika user sudah pernah keluar dari halaman tanpa submit
+            const isCanceled = localStorage.getItem(`daily_canceled_${dailyId}`);
+            if (isCanceled) {
+                const nextBtn = document.getElementById('nextBtn');
+                if (nextBtn) {
+                    nextBtn.disabled = true;
+                    nextBtn.classList.add('btn-secondary');
+                    nextBtn.classList.remove('btn-primary');
+                    nextBtn.innerText = 'Data sudah dibatalkan';
+                }
+            }
+
+            // Validasi dan submit form
+            $('form').on('submit', function(e) {
                 let valid = true;
                 let firstInvalid = null;
                 isSubmitted = true;
@@ -136,7 +169,7 @@
 
                 // Loop tiap input radio unik berdasarkan nama
                 const radioNames = [];
-                $('input[type="radio"]').each(function () {
+                $('input[type="radio"]').each(function() {
                     const name = $(this).attr('name');
                     if (!radioNames.includes(name)) {
                         radioNames.push(name);
@@ -144,7 +177,7 @@
                 });
 
                 // Periksa setiap pertanyaan
-                radioNames.forEach(function (name) {
+                radioNames.forEach(function(name) {
                     const group = $(`input[name='${name}']`);
                     const hasChecked = group.is(':checked');
 
@@ -155,18 +188,16 @@
 
                         // Tambahkan tanda * merah jika belum ada
                         if (tdLabel.find('span.text-danger').length === 0) {
-                            tdLabel.append(' <span class="text-danger" style="font-size:20px;">*</span>');
+                            tdLabel.append(
+                                ' <span class="text-danger" style="font-size:20px;">*</span>');
                         }
 
-                        // Simpan error pertama
                         if (!firstInvalid) firstInvalid = firstRow;
 
                         // Ambil nomor group utama dari name (contoh: status[4][9] → 4)
                         const mainGroup = name.match(/status\[(\d+)\]/);
                         if (mainGroup && mainGroup[1]) {
                             const groupId = mainGroup[1];
-
-                            // Buka accordion parent berdasarkan group ID
                             const collapse = $(`#collapse-${groupId}`);
                             if (collapse.length) {
                                 const trigger = $(`button[data-bs-target="#collapse-${groupId}"]`);
@@ -177,7 +208,6 @@
                     }
                 });
 
-                // Kalau ada error
                 if (!valid) {
                     Swal.fire({
                         icon: 'error',
@@ -186,14 +216,13 @@
                         confirmButtonText: 'Periksa Kembali'
                     });
 
-                    // Scroll ke pertanyaan pertama yang error
                     if (firstInvalid) {
                         $('html, body').animate({
                             scrollTop: firstInvalid.offset().top - 150
                         }, 600);
                     }
-                    e.preventDefault();
 
+                    e.preventDefault();
                     return;
                 }
 
@@ -205,16 +234,19 @@
                     didOpen: () => Swal.showLoading()
                 });
 
+                // Hapus flag cancel jika berhasil submit
+                localStorage.removeItem(`daily_canceled_${dailyId}`);
+
                 this.submit();
             });
 
             // Hapus tanda * kalau user pilih salah satu radio
-            $(document).on('change', 'input[type="radio"]', function () {
+            $(document).on('change', 'input[type="radio"]', function() {
                 const name = $(this).attr('name');
                 const firstRow = $(`input[name='${name}']`).first().closest('tr');
                 firstRow.find('td:first span.text-danger').remove();
             });
-        }); 
+        });
 
         // Saat user keluar dari halaman (klik back / close tab / reload)
         window.addEventListener('beforeunload', function(e) {
@@ -225,6 +257,9 @@
                 const formData = new FormData();
                 formData.append('_method', 'DELETE');
                 formData.append('_token', csrfToken);
+
+                // Simpan info bahwa user membatalkan
+                localStorage.setItem(`daily_canceled_${dailyId}`, 'true');
 
                 navigator.sendBeacon(url, formData);
             }
