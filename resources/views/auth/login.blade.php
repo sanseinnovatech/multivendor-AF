@@ -52,10 +52,10 @@
                                     </x-primary-submit>
 
                                 </form>
-                                <div class="mt-4 mb-4 d-flex align-items-center justify-content-center">
+                                {{-- <div class="mt-4 mb-4 d-flex align-items-center justify-content-center">
                                     Belum punya akun ? <a class="text-primary fw-bold" href="{{ route('register') }}">
                                         Register disini</a>
-                                </div>
+                                </div> --}}
                                 {{-- <div class="card shadow-sm border-0 text-center p-4 mt-3 download-card"
                                     style="cursor: pointer; transition: all 0.3s ease;">
                                     <h5 class="fw-bold mb-2">Download APK DOCU</h5>

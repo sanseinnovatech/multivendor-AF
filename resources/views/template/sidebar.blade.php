@@ -60,14 +60,14 @@
                                 </a>
                             </li>
                         @endif
-                        @if (PermissionHelper::hasPermission('aprrove')->read)
+                        {{-- @if (PermissionHelper::hasPermission('aprrove')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('aprrove.index') }}" aria-expanded="false">
                                     <span><i class="fas fa-clock"></i></span>
                                     <span class="hide-menu">Approve</span>
                                 </a>
                             </li>
-                        @endif
+                        @endif --}}
                         @if (PermissionHelper::hasPermission('roles')->read)
                             <li class="dropdown-item sidebar-item">
                                 <a class="sidebar-link" href="{{ route('roles.index') }}" aria-expanded="false">
@@ -172,8 +172,7 @@
                     <ul class="dropdown-menu overflow-auto" style="max-height: calc(100vh - 155px)">
                         @if (PermissionHelper::hasPermission('daily-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('daily-report.index') }}"
-                                    aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('daily-report.index') }}" aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Isi Checklist Harian</span>
                                 </a>
@@ -205,7 +204,7 @@
                     <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
                         href="{{ route('stbm.index') }}" aria-expanded="false">
                         <span><i class="fas fa-hard-hat"></i></span>
-                        <span class="hide-menu">STBM</span>
+                        <span class="hide-menu">TBM</span>
                     </a>
                 </li>
             @endif

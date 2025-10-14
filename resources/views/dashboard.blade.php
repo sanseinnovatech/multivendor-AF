@@ -52,20 +52,20 @@
                             </div>
                             <div class="card-body d-flex gap-4 flex-wrap">
                                 @foreach ($site->units->sortBy(function ($item) {
-            if (Str::startsWith($item->unit_code, 'L-')) {
-                return 1;
-            }
-            if (Str::startsWith($item->unit_code, 'E-')) {
-                return 2;
-            }
-            if (Str::startsWith($item->unit_code, 'DT-')) {
-                return 3;
-            }
-            if (Str::startsWith($item->unit_code, 'S-')) {
-                return 4;
-            }
-            return 5;
-        }) as $item)
+                                        if (Str::startsWith($item->unit_code, 'L-')) {
+                                            return 1;
+                                        }
+                                        if (Str::startsWith($item->unit_code, 'E-')) {
+                                            return 2;
+                                        }
+                                        if (Str::startsWith($item->unit_code, 'DT-')) {
+                                            return 3;
+                                        }
+                                        if (Str::startsWith($item->unit_code, 'S-')) {
+                                            return 4;
+                                        }
+                                        return 5;
+                                    }) as $item)
                                     @php
                                         $status =
                                             $groupedBySiteShift[$item->id . '_' . $shift->id]->status_checklist ??

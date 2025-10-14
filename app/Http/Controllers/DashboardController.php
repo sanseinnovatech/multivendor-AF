@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\UnitRepositoryInterface;
 use App\Models\Daily;
 use App\Models\Location;
@@ -11,11 +12,14 @@ use Illuminate\Support\Facades\DB;
 class DashboardController extends Controller
 {
     protected $unit;
+    protected $location;
 
     public function __construct(
         UnitRepositoryInterface $unit,
+        LocationRepositoryInterface $location,
     ) {
         $this->unit = $unit;
+        $this->location = $location;
     }
 
     public function index()
@@ -26,7 +30,7 @@ class DashboardController extends Controller
             ->orderByDesc('total_equipment')
             ->get();
 
-        $sites = Location::all();
+        $sites = $this->location->all();
         $tanggal = request()->tanggal ?? now()->toDateString();
         $dailyList = Daily::with(['shift', 'unit', 'detail'])
             ->select("dailies.unit_id", "dailies.shift_id", "dailies.id")

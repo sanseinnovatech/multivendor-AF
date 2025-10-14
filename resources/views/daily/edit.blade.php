@@ -33,7 +33,8 @@
                             </div>
                         </h2>
 
-                        <div id="section-{{ $index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                        <div id="section-{{ $index }}" class="accordion-collapse collapse"
+                            data-bs-parent="#accordionExample">
                             <div class="accordion-body">
                                 <div class="table-responsive">
                                     <table class="table table-hover table-striped table-condensed table-bordered table-sm">
@@ -56,14 +57,17 @@
                                                     $statusItem = $item->status->pluck('name')->toArray();
                                                 @endphp
                                                 <tr>
-                                                    <input type="hidden" name="forms_items_id[{{ $index }}][{{ $key }}]"
+                                                    <input type="hidden"
+                                                        name="forms_items_id[{{ $index }}][{{ $key }}]"
                                                         value="{{ $item->id }}">
 
                                                     <td>{{ $item->name }}</td>
 
                                                     <td style="width: 30%">
-                                                        <input type="text" name="catatan[{{ $index }}][{{ $key }}]"
-                                                            class="form-control" value="{{ $currentDailyItem->catatan ?? '' }}">
+                                                        <input type="text"
+                                                            name="catatan[{{ $index }}][{{ $key }}]"
+                                                            class="form-control"
+                                                            value="{{ $currentDailyItem->catatan ?? '' }}">
                                                     </td>
 
                                                     @foreach ($status as $statusKey => $stTd)
@@ -75,7 +79,8 @@
                                                             <input required type="radio" class="btn-check"
                                                                 name="status[{{ $index }}][{{ $key }}]"
                                                                 id="status-{{ $index }}-{{ $key }}-{{ $statusKey }}"
-                                                                value="{{ $stTd->id }}" {{ $isChecked ? 'checked' : '' }}>
+                                                                value="{{ $stTd->id }}"
+                                                                {{ $isChecked ? 'checked' : '' }}>
                                                             @if ($stTd->name === 'Baik' && in_array('Baik', $statusItem))
                                                                 <label class="btn btn-outline-success"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
@@ -105,8 +110,7 @@
             {{-- Note Tambahan --}}
             <div class="col-lg-12 mt-4">
                 <div class="form-group mb-3">
-                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5"
-                        placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
+                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5" placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
                 </div>
             </div>
             <div class="d-flex justify-content-between">
@@ -119,6 +123,7 @@
 @endsection
 @push('extraJS')
     <script>
+<<<<<<< Updated upstream
         $(document).ready(function () {
             $('form').on('submit', function (e) {
                 let valid = true;
@@ -209,5 +214,35 @@
             });
         });
 
+=======
+        let isSubmitted = false;
+        const dailyId = "{{ $daily->id }}"; 
+
+        $('form').on('submit', function(e) {
+            isSubmitted = true;
+            Swal.fire({
+                title: 'Sedang Proses',
+                text: 'Mohon tunggu sebentar',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+        });
+
+        // Saat user keluar dari halaman (klik back / close tab / reload)
+        window.addEventListener('beforeunload', function(e) {
+            if (!isSubmitted) {
+                const url = `/daily-report/${dailyId}`;
+                const csrfToken = '{{ csrf_token() }}';
+
+                const formData = new FormData();
+                formData.append('_method', 'DELETE');
+                formData.append('_token', csrfToken);
+
+                navigator.sendBeacon(url, formData);
+            }
+        });
+>>>>>>> Stashed changes
     </script>
 @endpush
