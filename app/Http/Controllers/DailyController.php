@@ -93,7 +93,7 @@ class DailyController extends Controller
                 ->where('form_id', $request->form_id)
                 ->where('shift_id', $request->shift_id)
                 ->where('location_id', $unit->location_id)
-                ->where('unir_id', $unit->id)
+                ->where('unit_id', $unit->id)
                 ->whereDay('date', now()->day)
                 ->whereMonth('date', now()->month)
                 ->whereYear('date', now()->year)
