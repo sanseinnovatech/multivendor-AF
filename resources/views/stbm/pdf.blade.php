@@ -30,24 +30,31 @@
         }
 
         .topic {
-            margin-bottom: 10px;
+            margin-bottom: 20px;
             font-size: 16px;
+        }
+
+        /* GRID PESERTA */
+        .participants-wrapper {
+            border: 1px solid #000;
+            padding: 5px;
+            margin-bottom: 30px;
         }
 
         .participants {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 5px;
-            border: 1px solid #000;
-            padding: 10px;
-            font-size: 14px;
-            text-align: center;
+            border-collapse: collapse;
+            width: 100%;
         }
 
         .participant-item {
             border: 1px solid #000;
-            padding: 6px;
-            min-height: 30px;
+            min-height: 40px;
+            font-size: 14px;
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
         }
 
         .description {
@@ -59,15 +66,21 @@
         .images {
             display: flex;
             flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
             gap: 10px;
-            margin-top: 30px;
         }
 
-        .images img {
+        .img-box {
             width: 48%;
+            text-align: center;
+        }
+
+        .img-box img {
+            width: 100%;
             height: auto;
-            border: 1px solid #000;
             object-fit: cover;
+            border: 1px solid #000;
         }
 
         .page-break {
@@ -88,7 +101,7 @@
         </div>
     </div>
 
-    {{-- TOPIC --}}
+    {{-- TOPIK --}}
     <div class="section-title">Topik</div>
     <div class="topic">{{ $stbm->topic }}</div>
 
@@ -101,14 +114,16 @@
 
     @foreach ($chunks as $index => $group)
         <div class="{{ $index > 0 ? 'page-break' : '' }}">
-            <div class="participants">
-                @for ($i = 0; $i < 20; $i++)
-                    @php $peserta = $group[$i] ?? null; @endphp
-                    <div class="participant-item">
-                        {{ $i + 1 + ($index * 20) }}.
-                        {{ $peserta ? $peserta->name : '' }}
-                    </div>
-                @endfor
+            <div class="participants-wrapper">
+                <div class="participants">
+                    @for ($i = 0; $i < 20; $i++)
+                        @php $peserta = $group[$i] ?? null; @endphp
+                        <div class="participant-item">
+                            {{ $i + 1 + $index * 20 }}.
+                            {{ $peserta ? $peserta->name : '' }}
+                        </div>
+                    @endfor
+                </div>
             </div>
         </div>
     @endforeach
@@ -119,11 +134,16 @@
         {{ $stbm->description }}
     </div>
 
+    <div class="page-break"></div>
+    {{-- GAMBAR --}}
+    <div class="section-title">Dokumentasi</div>
     {{-- GAMBAR --}}
     <div class="section-title">Dokumentasi</div>
     <div class="images">
         @forelse ($stbm->images as $img)
-            <img src="{{ public_path('storage/' . $img->image) }}" alt="gambar">
+            <div class="img-box">
+                <img src="{{ public_path('storage/' . $img->image) }}" alt="gambar">
+            </div>
         @empty
             <p>Tidak ada gambar</p>
         @endforelse
