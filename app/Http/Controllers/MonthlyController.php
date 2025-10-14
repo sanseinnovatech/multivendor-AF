@@ -69,8 +69,9 @@ class MonthlyController extends Controller
 
     public function generatePdf($untId, $month, $year, $shift)
     {
-        // $daily = Daily::with('shift', 'user', 'equipment.type', 'form.section.items', 'daily_items')->where('code_report', $code_report)->first();
+        $start = microtime(true); // mulai hitung waktu
         try {
+
             $allAccess = PermissionHelper::hasAllAccess();
 
             $shift = Shift::find($shift);
@@ -96,6 +97,10 @@ class MonthlyController extends Controller
                 'shift' => $shift,
             ])
                 ->setPaper('a3', 'landscape');
+
+            $end = microtime(true); // waktu selesai
+            $executionTime = $end - $start;
+            logger("Waktu eksekusi generatePdf: {$executionTime} detik");
 
             return $pdf->stream('Monthly-Report-' . $equipment->code_unit . '.pdf', [
                 'Content-Type' => 'application/pdf',

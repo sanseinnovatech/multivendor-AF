@@ -66,7 +66,7 @@
 
 @push('extraJS')
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             $(" #modalTambah .shift").select2({
                 dropdownParent: $('#modalTambah'),
                 width: '100%',
@@ -93,7 +93,7 @@
             var today = new Date().getDay(); // 0 = Min, 1 = Sen, dst
             var $buttons = $('#day-buttons button');
 
-            $buttons.each(function() {
+            $buttons.each(function () {
                 var $btn = $(this);
                 var day = parseInt($btn.data('day'));
 
@@ -103,7 +103,7 @@
                 }
             });
 
-            $('#unit_id').on('change', function() {
+            $('#unit_id').on('change', function () {
                 var unitId = $(this).find(':selected').data('type_id');
                 var $formSelect = $('#form_id');
                 $formSelect.html('<option value="">- Silahkan pilih Unit -</option>');
@@ -112,13 +112,13 @@
                         url: "{{ route('get-form-by-type-unit', '') }}/" + unitId,
                         type: "GET",
                         dataType: "json",
-                        success: function(res) {
+                        success: function (res) {
                             console.log(res);
                             $formSelect.empty();
                             $formSelect.append('<option value="">- Pilih -</option>');
 
                             if (res && res.length > 0) {
-                                $.each(res, function(i, item) {
+                                $.each(res, function (i, item) {
                                     $formSelect.append('<option value="' + item.id +
                                         '">' + item.title + '</option>');
                                 });
@@ -127,7 +127,7 @@
                                     '<option value="">Tidak ada checklist</option>');
                             }
                         },
-                        error: function() {
+                        error: function () {
                             $formSelect.html('<option value="">Gagal memuat data</option>');
                         }
                     });
@@ -136,7 +136,7 @@
                 }
             });
 
-            $('#formTambah').on('submit', function(e) {
+            $('#formTambah').on('submit', function (e) {
                 e.preventDefault();
                 const form = $(this);
 
@@ -148,7 +148,7 @@
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                     },
                     data: form.serialize(),
-                    success: function(response) {
+                    success: function (response) {
 
                         if (response.status === 1) {
                             $('#modalTambah').modal('hide');
@@ -171,7 +171,7 @@
                             });
                         }
                     },
-                    error: function(xhr) {
+                    error: function (xhr) {
                         let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
                         Swal.fire({
                             icon: 'error',

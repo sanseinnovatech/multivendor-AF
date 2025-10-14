@@ -147,7 +147,7 @@
                 $('#edit-id').val(id);
 
                 $('#modalEdit').modal('show');
-                $(".delete-image").empty();
+                $(".deleted-images").empty();
                 $.ajax({
                     url: "/stbm/" + id,
                     method: "get",
@@ -176,11 +176,11 @@
                         res.images.forEach(i => {
                             wrapper2.append(
                                 `
-                                                                                                                                                                 <tr>
-                                                                                                                            <td>${i.image}</td>
-                                                                                                                            <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
-                                                                                                                        </tr>
-                                                                                                                                                                    `
+                                                                                                                                                                     <tr>
+                                                                                                                                <td>${i.image}</td>
+                                                                                                                                <td><button type="button" class="btn btn-danger delete-image-table" data-id="${i.id}"><i class="fa fa-trash"></i></button></td>
+                                                                                                                            </tr>
+                                                                                                                                                                        `
                             )
                         })
                     }

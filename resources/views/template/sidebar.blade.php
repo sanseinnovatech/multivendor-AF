@@ -94,8 +94,7 @@
                         @endif
                         @if (PermissionHelper::hasPermission('status-checklist')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}"
-                                    aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('status-checklist.index') }}" aria-expanded="false">
                                     <span><i class="ti ti-map-pin"></i></span>
                                     <span class="hide-menu">Status Checklist</span>
                                 </a>
@@ -180,8 +179,7 @@
                         @endif
                         @if (PermissionHelper::hasPermission('monthly-report')->read)
                             <li class="dropdown-item sidebar-item">
-                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}"
-                                    aria-expanded="false">
+                                <a class="sidebar-link" href="{{ route('monthly-report.index') }}" aria-expanded="false">
                                     <span><i class="fas fa-sticky-note"></i></span>
                                     <span class="hide-menu">Laporan Checklist Bulanan</span>
                                 </a>

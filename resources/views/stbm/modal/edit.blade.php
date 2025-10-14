@@ -4,7 +4,7 @@
             @csrf
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Ubah Stbm</h5>
+                    <h5 class="modal-title">Ubah TBM</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
@@ -47,28 +47,31 @@
                         <label for="description" class="form-label">Keterangan</label>
                         <textarea name="description" class="form-control" rows="3" id="edit-description"></textarea>
                     </div>
-                    <div class="mb-3 ">
-                        <label for="description" class="form-label w-100">Peserta</label>
-                        <div class="participant d-flex flex-column gap-2"></div>
-                        <button type="button" class="btn btn-primary mt-4 add-participant"><i
-                                class="fa fa-plus"></i></button>
+                    <div class="row">
+                        <div class="col-md-6 col-12 ">
+                            <label for="description" class="form-label w-100">Peserta</label>
+                            <div class="participant d-flex flex-column gap-2"></div>
+                            <button type="button" class="btn btn-primary mt-4 add-participant"><i
+                                    class="fa fa-plus"></i></button>
+                        </div>
+                        <div class="col-md-6 col-12 ">
+                            <label for="description" class="form-label w-100">Gambar</label>
+                            <div class="images d-flex flex-column gap-2"></div>
+                            <button type="button" class="btn btn-primary mt-4 add-image"><i
+                                    class="fa fa-plus"></i></button>
+                        </div>
                     </div>
-                    <div class="mb-3 ">
-                        <label for="description" class="form-label w-100">Gambar</label>
-                        <div class="images d-flex flex-column gap-2"></div>
-                        <button type="button" class="btn btn-primary mt-4 add-image"><i class="fa fa-plus"></i></button>
-                        <table class="table table-striped mt-3">
-                            <thead>
-                                <tr>
-                                    <th>Path</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                    <table class="table table-striped mt-3">
+                        <thead>
+                            <tr>
+                                <th>Path</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
 
-                            </tbody>
-                        </table>
-                    </div>
+                        </tbody>
+                    </table>
                     <div class="deleted-images"></div>
                 </div>
                 <div class="modal-footer">
