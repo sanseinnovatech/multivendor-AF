@@ -18,12 +18,23 @@ class UnitRepository implements UnitRepositoryInterface
     public function all()
     {
         $user = auth()->user();
+
+        $query = $this->model
+            ->whereHas('location', function ($q) {
+                $q->whereNull('deleted_at');
+            });
+
         if (!PermissionHelper::hasAllAccess()) {
-            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc')->FilterByRole()->get();
+            $query->where('location_id', $user->location_id);
         }
 
-        return $this->model->orderBy('location_id', 'asc')->FilterByRole()->orderBy('id', 'desc')->get();
+        return $query
+            ->orderBy('location_id', 'asc')
+            ->FilterByRole()
+            ->orderBy('id', 'desc')
+            ->get();
     }
+
 
     public function getDashboard()
     {
@@ -75,7 +86,12 @@ class UnitRepository implements UnitRepositoryInterface
     {
         $user = auth()->user();
 
-        $query = $this->model->orderBy('id', 'desc');
+        $query = $this->model
+            ->with('location') 
+            ->whereHas('location', function ($q) {
+                $q->whereNull('deleted_at');
+            })
+            ->orderBy('id', 'desc');
 
         if (!PermissionHelper::hasAllAccess()) {
             $query->where('location_id', $user->location_id);
@@ -83,5 +99,6 @@ class UnitRepository implements UnitRepositoryInterface
 
         return $query->filterByRole();
     }
+
 
 }

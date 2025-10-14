@@ -25,29 +25,31 @@ class DailyRepository implements DailyRepositoryInterface
         }
 
         return $query->filterByRole()->get();
-    }
-
-    public function datatable(
+        }
+        public function datatable(
         ?int $sitesId = null,
         ?int $shiftId = null,
         ?string $date = null
     ) {
         $isAdmin = PermissionHelper::hasAllAccess();
-        $query = $this->daily->with(["form"])
+
+        $query = $this->daily
+            ->with(['form', 'location'])
+            ->whereHas('location', function ($q) {
+                $q->whereNull('deleted_at');
+            })
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
             ->when($date, fn($q) => $q->whereDate('date', $date))
-            // ->when(auth()->user()->role_id != 1, function ($q) {
-            //     $q->where('location_id', auth()->user()->location_id);
-            // })
-            ->orderBy("id", "desc");
+            ->orderBy('id', 'desc');
 
         if (!$isAdmin) {
-            $query->where("location_id", auth()->user()->location_id);
+            $query->where('location_id', auth()->user()->location_id);
         }
 
         return $query->filterByRole();
     }
+
 
     public function find($id)
     {
