@@ -41,7 +41,11 @@
                                     {{ $item->unit_code }} - {{ $item->unittype->name }} -
                                     {{ $item->serial_number_unit }} -
                                     {{-- {{ $item->location->name }} --}}
+<<<<<<< Updated upstream
                                     {{ auth()->user()->name == 'Admin' ? $item->location->name : '' }}
+=======
+                                    {{ auth()->user()->name == 'Admin' ? '- ' . $item->location->name : '' }}
+>>>>>>> Stashed changes
                                 </option>
                             @endforeach
                         </select>
