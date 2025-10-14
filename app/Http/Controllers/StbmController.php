@@ -76,7 +76,7 @@ class StbmController extends Controller
                 "stbm" => $stbm
             ])
                 ->setPaper('a3', 'landscape');
-            return $pdf->stream('STBM' . '.pdf', [
+            return $pdf->stream('TBM' . '.pdf', [
                 'Content-Type' => 'application/pdf',
             ]);
 
