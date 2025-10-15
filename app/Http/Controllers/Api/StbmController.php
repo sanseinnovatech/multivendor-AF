@@ -102,6 +102,8 @@ class StbmController extends Controller
                 'data' => $result,
             ], 201);
         } catch (\Throwable $th) {
+            Log::error('STBM Exception: ' . $th->getMessage());
+            Log::error($th->getTraceAsString());
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal menyimpan STBM ' . $th->getMessage(),
@@ -199,6 +201,8 @@ class StbmController extends Controller
                 'data' => $result,
             ], 201);
         } catch (\Throwable $th) {
+            Log::error('STBM Update Exception: ' . $th->getMessage());
+            Log::error($th->getTraceAsString());
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal mengubah STBM ' . $th->getMessage(),
