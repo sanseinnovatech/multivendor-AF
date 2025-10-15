@@ -57,7 +57,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function datatableApprove()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $isAdmin = PermissionHelper::hasAllAccess();
         return $this->model
             ->where(function ($query) {
                 $query->where('approve', 0)
