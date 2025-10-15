@@ -102,7 +102,7 @@ class StbmController extends Controller
             $pdf = Pdf::loadView('stbm.pdf', [
                 "stbm" => $stbm
             ])
-                ->setPaper('a4', 'landscape');
+                ->setPaper('a4', 'portrait');
 
             return $pdf->download('STBM' . '.pdf');
 
