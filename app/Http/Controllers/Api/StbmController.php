@@ -124,6 +124,7 @@ class StbmController extends Controller
                     'topic' => $stbm->topic,
                     'description' => $stbm->description,
                     'location' => $stbm->location->name,
+                    'date' => $stbm->date,
                     'images' => $stbm->images()->select("image")->get()->map(fn($img) => asset('storage/' . $img->image)),
                     'participant' => $stbm->participant()->select("name")->get(),
                 ]
