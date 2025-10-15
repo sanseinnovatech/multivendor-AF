@@ -38,8 +38,7 @@
                         </div>
                         <div class="col-lg-6 mb-3">
                             <label for="nik" class="form-label">NIK</label>
-                            <input type="text" name="nik" id="nik" value="{{ old('nik') }}"
-                                placeholder="Masukkan NIK"
+                            <input type="text" name="nik" id="nik" value="{{ old('nik') }}" placeholder="Masukkan NIK"
                                 class="form-control only-number @error('nik') is-invalid @enderror" required>
                             @error('nik')
                                 <div class="invalid-feedback">
@@ -97,8 +96,7 @@
                                 required>
                                 @if ($isAdmin)
                                     @foreach ($location as $loc)
-                                        <option value="{{ $loc->id }}"
-                                            {{ $loc->id == old('location_id') ? 'selected' : '' }}>
+                                        <option value="{{ $loc->id }}" {{ $loc->id == old('location_id') ? 'selected' : '' }}>
                                             {{ $loc->name }}
                                         </option>
                                     @endforeach
@@ -120,12 +118,11 @@
                             @endphp
                             <label for="roles" class="form-label">Roles</label>
                             <select name="role_id" id="roles"
-                                class="select2 form-control w-100 roles @error('role_id') is-invalid @enderror"
+                                class="select2  form-control w-100 roles @error('role_id') is-invalid @enderror"
                                 required>
                                 @foreach ($roles as $role)
                                     @if ($isAdmin || in_array(strtolower($role->role), ['operator', 'driver']))
-                                        <option value="{{ $role->id }}"
-                                            {{ $role->id == old('role_id', []) ? 'selected' : '' }}>
+                                        <option value="{{ $role->id }}" {{ $role->id == old('role_id', []) ? 'selected' : '' }}>
                                             {{ ucfirst($role->role) }}
                                         </option>
                                     @endif
@@ -218,8 +215,7 @@
 
                         <div class="col-lg-6 mb-3">
                             <label for="password_edit" class="form-label">Password</label>
-                            <input type="password" name="password" id="password_edit"
-                                placeholder="Masukkan Password"
+                            <input type="password" name="password" id="password_edit" placeholder="Masukkan Password"
                                 class="form-control @error('password') is-invalid @enderror" minlength="8">
                             <small class="text-muted">Kosongkan jika tidak ingin mengganti password.</small>
                             @error('password')
@@ -253,7 +249,8 @@
                             @endphp
                             <label for="roles_edit" class="form-label">Roles</label>
                             <select name="role_id" id="roles_edit"
-                                class="select2 form-control w-100 @error('role_id') is-invalid @enderror" required>
+                                class="select2 roles form-control w-100 @error('role_id') is-invalid @enderror"
+                                required>
                                 @foreach ($roles as $role)
                                     @if ($isAdmin || in_array(strtolower($role->role), ['operator', 'driver']))
                                         <option value="{{ $role->id }}">{{ ucfirst($role->role) }}</option>
@@ -278,7 +275,7 @@
 
 @push('extraJS')
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             // Select2 init
             $('#addModal .select2.roles').select2({
                 dropdownParent: $('#addModal'),
@@ -326,7 +323,7 @@
             // });
 
             // Handle Add Form Submission
-            $('#addForm').on('submit', function(e) {
+            $('#addForm').on('submit', function (e) {
                 e.preventDefault();
                 let form = $(this);
                 let url = form.attr('action');
@@ -335,7 +332,7 @@
                 clearErrors(form);
 
                 $.post(url, data)
-                    .done(function() {
+                    .done(function () {
                         $('#addModal').modal('hide');
                         form[0].reset();
                         form.find('.select2').val(null).trigger('change');
@@ -349,7 +346,8 @@
                         $('.data-table').DataTable().ajax.reload();
                         // Tambahkan: reload table atau tampilkan notifikasi sukses
                     })
-                    .fail(function(xhr) {
+                    .fail(function (xhr) {
+                        console.log(xhr);
                         Swal.fire({
                             icon: 'error',
                             title: 'Gagal!',
@@ -362,7 +360,7 @@
             });
 
             // Handle Edit Form Submission
-            $('#editForm').on('submit', function(e) {
+            $('#editForm').on('submit', function (e) {
                 e.preventDefault();
                 let form = $(this);
                 let userId = form.attr('action').replace('__ID__', form.data('id'));
@@ -374,7 +372,7 @@
                     url: userId,
                     method: 'PUT',
                     data: data,
-                }).done(function() {
+                }).done(function () {
                     $('#editModal').modal('hide');
                     Swal.fire({
                         icon: 'success',
@@ -385,7 +383,7 @@
                     });
                     $('.data-table').DataTable().ajax.reload();
                     // reload table or show success
-                }).fail(function(xhr) {
+                }).fail(function (xhr) {
                     console.log(xhr);
                     handleValidationErrors(xhr, form);
                 });
