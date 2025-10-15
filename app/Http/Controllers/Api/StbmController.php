@@ -219,5 +219,15 @@ class StbmController extends Controller
         }
     }
 
+    public function getLocation()
+    {
+        $data = $this->location->all();
+
+        return response()->json([
+            'message' => 'success',
+            'data' => $data
+        ]);
+    }
+
 
 }

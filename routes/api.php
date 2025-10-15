@@ -68,6 +68,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/swp', [SwpController::class, 'index']);
     Route::get('/swp/pdf/{id}', [SwpController::class, 'downloadPdf']);
 
+    Route::get('/all-location', [StbmController::class, 'getLocation']);
+
 });
 
 
