@@ -56,7 +56,7 @@ class StbmController extends Controller
     public function store(Request $request)
     {
         $validated = Validator::make($request->all(), [
-            'name' => 'required|string|max:100',
+            // 'name' => 'required|string|max:100',
             'location_id' => 'required|integer|exists:locations,id',
             'date' => 'required|date',
             'topic' => 'required|string|max:255',
@@ -138,7 +138,7 @@ class StbmController extends Controller
     public function update(Request $request, $id)
     {
         $validated = Validator::make($request->all(), [
-            'name' => 'required|string|max:100',
+            // 'name' => 'required|string|max:100',
             'location_id' => 'required|integer|exists:locations,id',
             'date' => 'required|date',
             'topic' => 'required|string|max:255',
@@ -196,45 +196,4 @@ class StbmController extends Controller
     }
 
 
-    public function datatable($data)
-    {
-        return DataTables::of($data)
-            ->addIndexColumn()
-            ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("stbm")->update;
-                $canDelete = PermissionHelper::hasPermission("stbm")->delete;
-                $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= $canEdit ?
-                    '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
-                                class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
-                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
-
-                $actionBtn .= "</div>";
-                return $actionBtn;
-            })
-            ->addColumn("location", function ($row) {
-                return $row->location->name;
-            })
-            // ->addColumn("participant", function ($row) {
-            //     return $row->location->name;
-            // })
-            // ->addColumn("image", function ($row) {
-            //     return $row->location->name;
-            // })
-            ->filter(function ($query) {
-                if ($search = request()->get('search')['value']) {
-                    $query->where(function ($q) use ($search) {
-                        $q->orWhereHas('location', function ($q2) use ($search) {
-                            $q2->where('name', 'like', "%{$search}%");
-                        });
-                    });
-                }
-            })
-            ->rawColumns(['action'])
-            ->make(true);
-    }
 }
