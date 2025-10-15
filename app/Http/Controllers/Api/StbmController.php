@@ -80,7 +80,7 @@ class StbmController extends Controller
         });
 
         if ($validator->fails()) {
-            Log::error('STBM Validation Error:', $validator->errors()->toArray());
+            Log::error('STBMI Validation Error:', $validator->errors()->toArray());
             Log::error('Request Data:', $request->all());
             return response()->json([
                 'status' => 'error',
@@ -178,6 +178,8 @@ class StbmController extends Controller
         });
 
         if ($validator->fails()) {
+            Log::error('STBMU Validation Error:', $validator->errors()->toArray());
+            Log::error('Request Data:', $request->all());
             return response()->json([
                 'status' => 'error',
                 'message' => 'Validasi gagal',
