@@ -56,7 +56,12 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 
-    Route::apiResource("/stbm", StbmController::class);
+    // Route TBM
+    Route::get("/stbm", [StbmController::class, "index"]);
+    Route::post("/stbm", [StbmController::class, "store"]);
+    Route::get("/stbm/{id}", [StbmController::class, "show"]);
+    Route::post("/stbm/{id}", [StbmController::class, "update"]);
+    Route::delete("/uri: stbm/{id}", [StbmController::class, "destroy"]);
     Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf']);
 
     Route::get('/swp', [SwpController::class, 'index']);
