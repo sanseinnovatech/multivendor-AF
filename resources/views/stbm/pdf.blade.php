@@ -77,11 +77,11 @@
             <tbody>
                 <tr>
                     <td width="100%" class="text-left" style="padding-left:0px;border: none;">
-                        <h1 style="margin: 0; padding-top: 8px;"><b>TBM Report
+                        <h2 style="margin: 0; padding-top: 8px;"><b>TBM Report
                                 {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
-                                {{ date("Y") }}</b></h1>
+                                {{ date("Y") }}</b></h2>
                         <div>
-                            TBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}
+                            {{-- TBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }} --}}
                         </div>
 
                     </td>
@@ -158,7 +158,7 @@
                                 $index = $row + ($col * $rows); // rumus penting
                                 $participant = $participants[$index]->name ?? '';
                             @endphp
-                            <td style="vertical-align: top;">
+                            <td style="vertical-align: top;font-size: 12px">
                                 {{ $index + 1 }}.
                                 @if ($participant)
                                     {{ $participant }}
@@ -171,13 +171,13 @@
         </table>
         <br>
         <h3 style="margin: 0; padding-top: 8px;">Keterangan</h3>
-        <p>{!! $stbm->description !!}</p>
+        <p style="font-size: 12px">{!! $stbm->description !!}</p>
     </div>
 
     <div class="wrapper-page">
         <h3 style="margin: 0; padding-top: 8px;">Dokumentasi</h3>
 
-        <table style="width: 70%; border-collapse: collapse;">
+        <table style="width: 100%; border-collapse: collapse;">
             @for ($i = 0; $i < count($stbm->images); $i += 2)
                 <tr>
                     <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
@@ -188,7 +188,7 @@
                     @if (isset($stbm->images[$i + 1]))
                         <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
                             <img src="{{ public_path('storage/' . $stbm->images[$i + 1]->image) }}"
-                                style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                                style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;" alt="">
                         </td>
                     @else
                         <td style="width: 50%; padding: 5px;border: none;"></td>
