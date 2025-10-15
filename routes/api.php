@@ -28,7 +28,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
 
-     Route::post('/user/update-password', [AuthController::class, 'updatePassword']);
+    Route::post('/user/update-password', [AuthController::class, 'updatePassword']);
 
     Route::get('/all-user', [MasterController::class, 'getAllUser']);
 
@@ -56,12 +56,12 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
     Route::get('/pdf/{id}', [CheckListController::class, 'pdf']);
 
-    Route::resource("/stbm", StbmController::class);
+    Route::apiResource("/stbm", StbmController::class);
     Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf']);
-    
+
     Route::get('/swp', [SwpController::class, 'index']);
     Route::get('/swp/pdf/{id}', [SwpController::class, 'downloadPdf']);
-    
+
 });
 
 
