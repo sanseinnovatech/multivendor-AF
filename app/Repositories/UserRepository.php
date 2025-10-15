@@ -17,7 +17,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function all()
     {
-        $isAdmin = strtolower(auth()->user()->role->role) == "admin";
+        $isAdmin = PermissionHelper::hasAllAccess();
 
         return $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
@@ -33,19 +33,17 @@ class UserRepository implements UserRepositoryInterface
     
     public function datatable()
     {
-        $user = auth()->user();
+         $isAdmin = PermissionHelper::hasAllAccess();
 
-        $query = $this->model->where('approve', 1)->orderBy("id", "desc")
+        $query = $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
             })
             ->whereHas("location", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang location-nya aktif
+            })->when(!$isAdmin, function ($row) {
+                $row->where("location_id", request()->location_id);
             });
-
-        if (!PermissionHelper::hasAllAccess()) {
-            $query->where("location_id", $user->location_id);
-        }
 
         return $query;
     }
