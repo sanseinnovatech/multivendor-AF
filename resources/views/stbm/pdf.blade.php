@@ -94,110 +94,111 @@
         {{-- <br />
         <br /> --}}
         <br />
-        <h4 style="margin: 0; padding-top: 8px;">Topik : <b>{{$stbm->topic}}</b></h3>
-            {{-- <table>
+        <h4 style="margin: 0; padding-top: 8px;">Topik : <b>{{$stbm->topic}}</b></h4>
+        {{-- <table>
+            <tr>
+                <th>No</th>
+                <th>Name</th>
+                <th>Lokasi</th>
+                <th>Topic</th>
+                <th>Keterangan</th>
+
+                <th>Tanggal</th>
+
+            </tr>
+
+            @if (empty($stbm))
+            <tr>
+                <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data Laporan
+                    Kosong
+                </td>
+            </tr>
+            @else
+            <tr>
+                <td style="vertical-align: top;">1</td>
+                <td style="vertical-align: top;">{{ $stbm->user->name }}</td>
+                <td style="vertical-align: top;">{{ $stbm->location->name }}</td>
+                <td style="vertical-align: top;">{{ $stbm->topic }}</td>
+                <td style="vertical-align: top;">{{ $stbm->description }}</td>
+                <td style="vertical-align: top;">
+                    {{ Helpers::formatDate(date: $stbm->date) }} {{
+                    \Carbon\Carbon::parse($stbm->date)->format('H:i') }}
+                </td>
+            </tr>
+            @endif
+        </table> --}}
+        {{-- <br> --}}
+        <br>
+        {{-- <br> --}}
+        <h4 style="margin: 0; padding-top: 8px;"><b>Nama Peserta</b></h4>
+        <br>
+        <table>
+            {{-- <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+            </tr> --}}
+
+            @if (empty($stbm->participant))
                 <tr>
-                    <th>No</th>
-                    <th>Name</th>
-                    <th>Lokasi</th>
-                    <th>Topic</th>
-                    <th>Keterangan</th>
-
-                    <th>Tanggal</th>
-
-                </tr>
-
-                @if (empty($stbm))
-                <tr>
-                    <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data Laporan
-                        Kosong
+                    <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data
+                        peserta
+                        kosong
                     </td>
                 </tr>
-                @else
-                <tr>
-                    <td style="vertical-align: top;">1</td>
-                    <td style="vertical-align: top;">{{ $stbm->user->name }}</td>
-                    <td style="vertical-align: top;">{{ $stbm->location->name }}</td>
-                    <td style="vertical-align: top;">{{ $stbm->topic }}</td>
-                    <td style="vertical-align: top;">{{ $stbm->description }}</td>
-                    <td style="vertical-align: top;">
-                        {{ Helpers::formatDate(date: $stbm->date) }} {{
-                        \Carbon\Carbon::parse($stbm->date)->format('H:i') }}
-                    </td>
-                </tr>
-                @endif
-            </table> --}}
-            {{-- <br> --}}
-            <br>
-            {{-- <br> --}}
-            <h4 style="margin: 0; padding-top: 8px;"><b>Nama Peserta</b></h3>
-                <br>
-                <table>
-                    {{-- <tr>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                    </tr> --}}
-
-                    @if (empty($stbm->participant))
-                        <tr>
-                            <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data
-                                peserta
-                                kosong
+            @else
+                @php
+                    $participants = $stbm->participant;
+                    $cols = 4;
+                    $rows = 5;
+                @endphp
+                @for ($row = 0; $row < $rows; $row++)
+                    <tr>
+                        @for ($col = 0; $col < $cols; $col++)
+                            @php
+                                $index = $row + ($col * $rows); // rumus penting
+                                $participant = $participants[$index]->name ?? '';
+                            @endphp
+                            <td style="vertical-align: top;font-size: 12px">
+                                {{ $index + 1 }}.
+                                @if ($participant)
+                                    {{ $participant }}
+                                @endif
                             </td>
-                        </tr>
-                    @else
-                        @php
-                            $participants = $stbm->participant;
-                            $cols = 4;
-                            $rows = 5;
-                        @endphp
-                        @for ($row = 0; $row < $rows; $row++)
-                            <tr>
-                                @for ($col = 0; $col < $cols; $col++)
-                                    @php
-                                        $index = $row + ($col * $rows); // rumus penting
-                                        $participant = $participants[$index]->name ?? '';
-                                    @endphp
-                                    <td style="vertical-align: top;font-size: 12px">
-                                        {{ $index + 1 }}.
-                                        @if ($participant)
-                                            {{ $participant }}
-                                        @endif
-                                    </td>
-                                @endfor
-                            </tr>
                         @endfor
-                    @endif
-                </table>
-                <br>
-                <h4 style="margin: 0; padding-top: 8px;">Keterangan</h3>
-                    <p style="font-size: 12px">{!! $stbm->description !!}</p>
+                    </tr>
+                @endfor
+            @endif
+        </table>
+        <br>
+        <h4 style="margin: 0; padding-top: 8px;">Keterangan</h4>
+        <br>
+        <p style="font-size: 12px">{!! $stbm->description !!}</p>
     </div>
 
     <div class="wrapper-page">
-        <h4 style="margin: 0; padding-top: 8px;">Dokumentasi</h3>
+        <h4 style="margin: 0; padding-top: 8px;">Dokumentasi</h4>
+        <br>
+        <table style="width: 100%; border-collapse: collapse;">
+            @for ($i = 0; $i < count($stbm->images); $i += 2)
+                <tr>
+                    <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
+                        <img src="{{ public_path('storage/' . $stbm->images[$i]->image) }}"
+                            style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                    </td>
 
-            <table style="width: 100%; border-collapse: collapse;">
-                @for ($i = 0; $i < count($stbm->images); $i += 2)
-                    <tr>
+                    @if (isset($stbm->images[$i + 1]))
                         <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
-                            <img src="{{ public_path('storage/' . $stbm->images[$i]->image) }}"
-                                style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                            <img src="{{ public_path('storage/' . $stbm->images[$i + 1]->image) }}"
+                                style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;" alt="">
                         </td>
-
-                        @if (isset($stbm->images[$i + 1]))
-                            <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
-                                <img src="{{ public_path('storage/' . $stbm->images[$i + 1]->image) }}"
-                                    style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;" alt="">
-                            </td>
-                        @else
-                            <td style="width: 50%; padding: 5px;border: none;"></td>
-                        @endif
-                    </tr>
-                @endfor
-            </table>
+                    @else
+                        <td style="width: 50%; padding: 5px;border: none;"></td>
+                    @endif
+                </tr>
+            @endfor
+        </table>
 
 
 
