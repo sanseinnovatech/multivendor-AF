@@ -218,7 +218,8 @@
 
                         <div class="col-lg-6 mb-3">
                             <label for="password_edit" class="form-label">Password</label>
-                            <input type="password" name="password" id="password_edit" placeholder="Masukkan Password"
+                            <input type="password" name="password" id="password_edit"
+                                placeholder="Masukkan Password"
                                 class="form-control @error('password') is-invalid @enderror" minlength="8">
                             <small class="text-muted">Kosongkan jika tidak ingin mengganti password.</small>
                             @error('password')
@@ -229,7 +230,7 @@
                         <div class="col-lg-6 mb-3">
                             <label for="location_edit" class="form-label">Lokasi</label>
                             <select name="location_id" id="location_edit"
-                                class="select2 form-control w-100 @error('location_id') is-invalid @enderror"
+                                class="select2 location form-control w-100 @error('location_id') is-invalid @enderror"
                                 required>
                                 @if ($isAdmin)
                                     @foreach ($location as $loc)
