@@ -18,7 +18,6 @@ class UserRepository implements UserRepositoryInterface
     public function all()
     {
         $isAdmin = PermissionHelper::hasAllAccess();
-
         return $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
@@ -26,14 +25,17 @@ class UserRepository implements UserRepositoryInterface
             ->whereHas("location", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang location-nya aktif
             })->when(!$isAdmin, function ($row) {
-                $row->where("location_id", request()->location_id);
+                $row->where("location_id", auth()->user()->location_id);
+            })
+            ->when(auth()->user()->role_id != 1, function ($row) {
+                $row->where("role_id", "<>", 1);
             })
             ->get();
     }
-    
+
     public function datatable()
     {
-         $isAdmin = PermissionHelper::hasAllAccess();
+        $isAdmin = PermissionHelper::hasAllAccess();
 
         $query = $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
@@ -41,13 +43,18 @@ class UserRepository implements UserRepositoryInterface
             })
             ->whereHas("location", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang location-nya aktif
-            })->when(!$isAdmin, function ($row) {
-                $row->where("location_id", request()->location_id);
-            });
+            })
+            ->when(!$isAdmin, function ($row) {
+                $row->where("location_id", auth()->user()->location_id);
+            })
+            ->when(auth()->user()->role_id != 1, function ($row) {
+                $row->where("role_id", "<>", 1);
+            })
+        ;
 
         return $query;
     }
-    
+
     public function datatableApprove()
     {
         $isAdmin = strtolower(auth()->user()->role->role) == "admin";
@@ -56,7 +63,9 @@ class UserRepository implements UserRepositoryInterface
                 $query->where('approve', 0)
                     ->orWhereNull('approve');
             })
-            ->when(!$isAdmin, function ($row) { $row->where("location_id", auth()->user()->location_id); })
+            ->when(!$isAdmin, function ($row) {
+                $row->where("location_id", auth()->user()->location_id);
+            })
             ->orderByRaw('approve IS NOT NULL')
             ->orderBy('id', 'desc');
     }

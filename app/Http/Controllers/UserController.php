@@ -30,7 +30,6 @@ class UserController extends Controller
         $roles = $this->rolesRepository->all();
         $location = $this->locationRepository->all();
         $canCreate = PermissionHelper::hasPermission("users")->create;
-
         if (request()->ajax()) {
             return $this->datatable(request()->option == "active" ? $users : $usersTrash);
         }

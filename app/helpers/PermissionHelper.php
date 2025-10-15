@@ -107,7 +107,7 @@ class PermissionHelper
         // }
 
         // return in_array(strtolower(auth()->user()->role->role), ["admin", "so"]) && $allAccess;
-
+        // dd($role);
         return $role->isAllLocation == "1" || $role->isAllLocation == 1 || $role->isAllLocation == true;
     }
     public static function IsOperator()
@@ -116,7 +116,7 @@ class PermissionHelper
             return true;
         }
         $role = auth()->user()->role;
-        
+
         return $role->isOperator == "1" || $role->isOperator == 1 || $role->isOperator == true;
     }
 }
