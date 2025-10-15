@@ -158,6 +158,9 @@ class UserController extends Controller
             ->addColumn('action', function ($row) {
                 $canEdit = PermissionHelper::hasPermission("users")->update && request()->option == "active";
                 $canDelete = PermissionHelper::hasPermission("users")->delete;
+                if (!$canEdit && !$canDelete) {
+                    return "<span class='text-muted fst-italic'>Only View</span>";
+                }
                 $actionBtn = "<div class='d-flex  gap-1'>";
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)"
                         data-id="' . $row->id . '"
