@@ -24,26 +24,34 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getFormsWithUncheckedUnits()
     {
         $today = Carbon::today();
+        $user = auth()->user();
+
+        $isOperator = optional($user->role)->isOperator; 
+        $allAccess = PermissionHelper::hasAllAccess();
 
         $forms = Form::with(['user', 'location'])
             ->FilterByRole()
             ->get()
-            ->map(function ($form) use ($today) {
+            ->map(function ($form) use ($today, $user, $isOperator, $allAccess) {
 
-                $allAccess = PermissionHelper::hasAllAccess();
                 $units = DB::table('units')
                     ->join('type_units', 'units.type_id', '=', 'type_units.id')
-                    ->where('type_units.id', '=', $form->type_unit_id ?? $form->id)
-                    ->when(!$allAccess, function ($rw) {
-                        $rw->where("location_id", auth()->user()->location_id);
+                    ->when($isOperator === 1, function ($query) {
+                        $query->whereIn('type_units.id', [4, 5]);
+                    })
+                    ->when($isOperator === 0, function ($query) {
+                        $query->whereNotIn('type_units.id', [4, 5]);
+                    })
+                    ->when(!$allAccess, function ($query) use ($user) {
+                        $query->where("location_id", $user->location_id);
                     })
                     ->pluck('units.id');
 
                 $dailiesToday = DB::table('dailies')
                     ->where('form_id', $form->id)
                     ->whereDate('date', $today)
-                    ->when(!$allAccess, function ($rw) {
-                        $rw->where("location_id", auth()->user()->location_id);
+                    ->when(!$allAccess, function ($query) use ($user) {
+                        $query->where("location_id", $user->location_id);
                     })
                     ->pluck('id');
 
@@ -58,13 +66,18 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 return [
                     'id' => $form->id,
                     'title' => $form->title,
-                    'catatan' => $form->catatan,
+                    'note' => $form->catatan,
+                    'typeunit' => $form->type_unit->name ?? null,
                     'unit_belum_checklist' => $uncheckedUnits->count(),
                 ];
             });
 
-        return $forms;
+        return response()->json([
+            'status' => 'success',
+            'data' => $forms,
+        ]);
     }
+
 
     public function getFormDetail($formId, $unitId, $shiftId)
     {
