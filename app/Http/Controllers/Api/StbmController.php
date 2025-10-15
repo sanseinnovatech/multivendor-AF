@@ -55,6 +55,11 @@ class StbmController extends Controller
 
     public function store(Request $request)
     {
+        return response()->json([
+            'success' => true,
+            'message' => 'Debugging TBM',
+            'data' => "s",
+        ], 201);
         $validated = Validator::make($request->all(), [
             // 'name' => 'required|string|max:100',
             'location_id' => 'required|integer|exists:locations,id',
