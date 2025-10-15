@@ -41,6 +41,7 @@ class MasterRepository implements MasterRepositoryInterface
                 });
             });
 
+
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
