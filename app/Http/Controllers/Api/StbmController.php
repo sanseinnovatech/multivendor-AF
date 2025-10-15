@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 
 class StbmController extends Controller
 {
@@ -79,6 +80,8 @@ class StbmController extends Controller
         });
 
         if ($validator->fails()) {
+            Log::error('STBM Validation Error:', $validator->errors()->toArray());
+            Log::error('Request Data:', $request->all());
             return response()->json([
                 'status' => 'error',
                 'message' => 'Validasi gagal',
