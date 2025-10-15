@@ -102,7 +102,18 @@ class StbmController extends Controller
     {
         try {
             $stbm = $this->stbm->find($id);
-            return response()->json($stbm, 200);
+            return response()->json([
+                "status" => "success",
+                "data" => [
+                    'id' => $stbm->id,
+                    'name' => $stbm->user->name,
+                    'topic' => $stbm->topic,
+                    'description' => $stbm->description,
+                    'location' => $stbm->location->name,
+                    'images' => $stbm->images()->select("image")->get()->map(fn($img) => asset('storage/' . $img->image)),
+                    'participant' => $stbm->participant()->select("name")->get(),
+                ]
+            ], 200);
         } catch (\Throwable $th) {
             return response()->json(["message" => "Terjadi kesalahan dengan server"], 500);
         }
