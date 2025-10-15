@@ -23,13 +23,23 @@ class MasterRepository implements MasterRepositoryInterface
     public function getAllUser($search = null)
     {
         $allAccess = PermissionHelper::hasAllAccess();
+        $role = auth()->user()->role;
 
         $query = $this->user
             ->select('id', 'name', 'email', 'role_id')
             ->when(!$allAccess, function ($rw) {
                 $rw->where("location_id", auth()->user()->location_id);
             })
-            ->with(['role']);
+            ->with(['role'])
+            ->when(auth()->user()->role_id != 1, function ($row) {
+                $row->where("role_id", "<>", 1);
+            })
+            ->when($role->isAllLocation != "1" || $role->isAllLocation != 1 || $role->isAllLocation != true, function ($row) {
+                $row->whereHas("role", function ($rw) {
+                    $rw->where("isAllLocation", 0);
+                    $rw->orWhereNull("isAllLocation");
+                });
+            });
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
