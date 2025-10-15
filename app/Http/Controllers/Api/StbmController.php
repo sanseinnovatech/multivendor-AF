@@ -55,26 +55,20 @@ class StbmController extends Controller
 
     public function store(Request $request)
     {
-        return response()->json([
-            'success' => true,
-            'message' => 'Debugging TBM',
-            'data' => "s",
-        ], 201);
-        $validated = Validator::make($request->all(), [
-            // 'name' => 'required|string|max:100',
+
+        $validator = Validator::make($request->all(), [
             'location_id' => 'required|integer|exists:locations,id',
             'date' => 'required|date',
             'topic' => 'required|string|max:255',
             'description' => 'required|string',
-            // "images" => "required",
             'images.*' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
             'participant' => 'nullable|array',
             'participant.*' => 'nullable|string|max:100',
-        ])->after(function ($validator) use ($request) {
-            $participants = collect($request->participant)
-                ->filter(fn($p) => !empty(trim($p))); // ambil yg tidak kosong
-            $images = $request->hasFile("images");
-            ; // ambil yg tidak kosong
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+            $participants = collect($request->participant)->filter(fn($p) => !empty(trim($p)));
+            $images = $request->hasFile('images');
 
             if ($participants->count() < 1) {
                 $validator->errors()->add('participant[0]', 'Minimal 1 peserta harus diisi.');
@@ -82,7 +76,18 @@ class StbmController extends Controller
             if (!$images) {
                 $validator->errors()->add('images[0]', 'Minimal 1 dokumentasi harus diisi.');
             }
-        })->validate();
+        });
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
 
         try {
 
@@ -142,8 +147,7 @@ class StbmController extends Controller
 
     public function update(Request $request, $id)
     {
-        $validated = Validator::make($request->all(), [
-            // 'name' => 'required|string|max:100',
+        $validator = Validator::make($request->all(), [
             'location_id' => 'required|integer|exists:locations,id',
             'date' => 'required|date',
             'topic' => 'required|string|max:255',
@@ -151,19 +155,33 @@ class StbmController extends Controller
             'images.*' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
             'participant' => 'nullable|array',
             'participant.*' => 'nullable|string|max:100',
-        ])->after(function ($validator) use ($request) {
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
             $participants = collect($request->participant)
                 ->filter(fn($p) => !empty(trim($p))); // ambil yg tidak kosong
-            $images = $request->hasFile("images") || count($request->old_images ?? []) > 0;
-            ; // ambil yg tidak kosong
+
+            $images = $request->hasFile('images') || count($request->old_images ?? []) > 0;
 
             if ($participants->count() < 1) {
                 $validator->errors()->add('participant[0]', 'Minimal 1 peserta harus diisi.');
             }
+
             if (!$images) {
                 $validator->errors()->add('images[0]', 'Minimal 1 dokumentasi harus diisi.');
             }
-        })->validate();
+        });
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
 
         try {
 
