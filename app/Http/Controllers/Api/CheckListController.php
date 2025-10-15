@@ -53,7 +53,7 @@ class CheckListController extends Controller
             ], 401);
         }
 
-        $locationId = $user->role_id !== 1 ? $user->location_id : null;
+        $locationId = $user->role->isAllLocation == 0 ? $user->location_id : null;
 
         $data = $this->formRepository->getUnit($id, $locationId);
 
