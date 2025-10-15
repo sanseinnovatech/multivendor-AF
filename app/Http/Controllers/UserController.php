@@ -52,6 +52,9 @@ class UserController extends Controller
     {
         $validated = request()->validate([
             "name" => "required",
+            "tgl_lahir" => "required",
+            "nik" => "required",
+            "no_hp" => "required",
             "email" => "required|email|unique:users,email", // disarankan untuk mencegah duplikasi
             "username" => "required|unique:users,username", // disarankan untuk mencegah duplikasi
             "password" => "required|min:8",
@@ -99,6 +102,9 @@ class UserController extends Controller
         // Validasi input
         $validated = $request->validate([
             "name" => "required",
+            "tgl_lahir" => "required",
+            "nik" => "required",
+            "no_hp" => "required",
             "email" => "required|email|unique:users,email,{$id}", // ignore user sendiri
             "username" => "required|unique:users,username,{$id}", // disarankan untuk mencegah duplikasi
             "password" => "nullable|min:8", // opsional
@@ -154,14 +160,17 @@ class UserController extends Controller
                 $canDelete = PermissionHelper::hasPermission("users")->delete;
                 $actionBtn = "<div class='d-flex  gap-1'>";
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
-                                data-email="' . $row->email . '"
-                                data-location="' . $row->location_id . '"
-                                data-roles="' . $row->role->id . '"
-                                data-username="' . $row->username . '"
-                                class="edit btn btn-warning btn-sm">
-                                <i class="fa fa-pencil"></i></a>' : "";
+                        data-id="' . $row->id . '"
+                        data-name="' . e($row->name ?? '') . '"
+                        data-tgl_lahir="' . e($row->tgl_lahir ?? '') . '"
+                        data-nik="' . e($row->nik ?? '') . '"
+                        data-no_hp="' . e($row->no_hp ?? '') . '"
+                        data-email="' . e($row->email ?? '') . '"
+                        data-location="' . e($row->location_id ?? '') . '"
+                        data-roles="' . e($row->role->id ?? '') . '"
+                        data-username="' . e($row->username ?? '') . '"
+                        class="edit btn btn-warning btn-sm">
+                        <i class="fa fa-pencil"></i></a>' : "";
 
                 if ($canDelete && request()->option == "active") {
                     $actionBtn .= $canDelete ? '<a href="javascript:void(0)"

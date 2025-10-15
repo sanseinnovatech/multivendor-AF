@@ -24,6 +24,9 @@ class User extends Authenticatable
         'email',
         'password',
         "role_id",
+        "nik",
+        "tgl_lahir",
+        "no_hp",
         "location_id",
         "approve"
     ];

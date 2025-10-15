@@ -22,6 +22,9 @@
                                 <tr>
                                     <th id="no">No</th>
                                     <th>Nama</th>
+                                    <th>Tgl Lahir</th>
+                                    <th>NIK</th>
+                                    <th>NO HP</th>
                                     <th>Email</th>
                                     <th>Username</th>
                                     <th>Sites</th>
@@ -43,6 +46,9 @@
                                 <tr>
                                     <th id="no">No</th>
                                     <th>Nama</th>
+                                    <th>Tgl Lahir</th>
+                                    <th>NIK</th>
+                                    <th>NO HP</th>
                                     <th>Email</th>
                                     <th>Username</th>
                                     <th>Sites</th>
@@ -93,6 +99,32 @@
                         {
                             data: 'name',
                             name: 'name'
+                        },
+                        {
+                            data: 'tgl_lahir',
+                            name: 'tgl_lahir',
+                            render: function(data, type, row) {
+                                if (!data) return '-';
+                                const date = new Date(data);
+                                const day = String(date.getDate()).padStart(2, '0');
+                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                const year = date.getFullYear();
+                                return `${day}-${month}-${year}`;
+                            }
+                        },
+                        {
+                            data: 'nik',
+                            name: 'nik',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
+                        },
+                        {
+                            data: 'no_hp',
+                            name: 'no_hp',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
                         },
                         {
                             data: 'email',
@@ -148,6 +180,32 @@
                             name: 'name'
                         },
                         {
+                            data: 'tgl_lahir',
+                            name: 'tgl_lahir',
+                            render: function(data, type, row) {
+                                if (!data) return '-';
+                                const date = new Date(data);
+                                const day = String(date.getDate()).padStart(2, '0');
+                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                const year = date.getFullYear();
+                                return `${day}-${month}-${year}`;
+                            }
+                        },
+                        {
+                            data: 'nik',
+                            name: 'nik',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
+                        },
+                        {
+                            data: 'no_hp',
+                            name: 'no_hp',
+                            render: function(data) {
+                                return data ? data : '-';
+                            }
+                        },
+                        {
                             data: 'email',
                             name: 'email'
                         },
@@ -185,6 +243,9 @@
                 $(".invalid-feedback").text("")
                 var id = $(this).data('id');
                 var name = $(this).data('name');
+                var tgl_lahir = $(this).data('tgl_lahir');
+                var nik = $(this).data('nik');
+                var no_hp = $(this).data('no_hp');
                 var email = $(this).data('email');
                 var username = $(this).data('username');
                 var roles = $(this).data('roles');
@@ -194,6 +255,9 @@
                 var updateUrl = `/users/${id}`; // Sesuaikan jika route Anda memiliki prefix lain
                 $("#editModal form").attr("action", updateUrl);
                 $("#name_edit").val(name);
+                $("#tgl_lahir_edit").val(tgl_lahir);
+                $("#nik_edit").val(nik);
+                $("#no_hp_edit").val(no_hp);
                 $("#email_edit").val(email);
                 $("#username_edit").val(username);
                 $("#roles_edit").val(roles).trigger('change'); // trigger agar select2 update
