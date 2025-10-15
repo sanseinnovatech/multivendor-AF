@@ -77,11 +77,11 @@
             <tbody>
                 <tr>
                     <td width="100%" class="text-left" style="padding-left:0px;border: none;">
-                        <h1 style="margin: 0; padding-top: 8px;"><b>TBM Report
+                        <h2 style="margin: 0; padding-top: 8px;"><b>TBM Report
                                 {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
-                                {{ date("Y") }}</b></h1>
+                                {{ date("Y") }}</b></h2>
                         <div>
-                            TBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }}
+                            {{-- TBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }} --}}
                         </div>
 
                     </td>
@@ -91,10 +91,10 @@
                 </tr>
             </tbody>
         </table>
+        {{-- <br />
+        <br /> --}}
         <br />
-        <br />
-        <br />
-        <h3 style="margin: 0; padding-top: 8px;">Topic : <b>{{$stbm->topic}}</b></h3>
+        <h4 style="margin: 0; padding-top: 8px;">Topik : <b>{{$stbm->topic}}</b></h4>
         {{-- <table>
             <tr>
                 <th>No</th>
@@ -121,7 +121,8 @@
                 <td style="vertical-align: top;">{{ $stbm->topic }}</td>
                 <td style="vertical-align: top;">{{ $stbm->description }}</td>
                 <td style="vertical-align: top;">
-                    {{ Helpers::formatDate(date: $stbm->date) }} {{ \Carbon\Carbon::parse($stbm->date)->format('H:i') }}
+                    {{ Helpers::formatDate(date: $stbm->date) }} {{
+                    \Carbon\Carbon::parse($stbm->date)->format('H:i') }}
                 </td>
             </tr>
             @endif
@@ -129,7 +130,7 @@
         {{-- <br> --}}
         <br>
         {{-- <br> --}}
-        <h3 style="margin: 0; padding-top: 8px;"><b>Nama Peserta</b></h3>
+        <h4 style="margin: 0; padding-top: 8px;"><b>Nama Peserta</b></h4>
         <br>
         <table>
             {{-- <tr>
@@ -141,7 +142,8 @@
 
             @if (empty($stbm->participant))
                 <tr>
-                    <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data peserta
+                    <td colspan="{{ \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth + 2 }}">Data
+                        peserta
                         kosong
                     </td>
                 </tr>
@@ -158,7 +160,7 @@
                                 $index = $row + ($col * $rows); // rumus penting
                                 $participant = $participants[$index]->name ?? '';
                             @endphp
-                            <td style="vertical-align: top;">
+                            <td style="vertical-align: top;font-size: 12px">
                                 {{ $index + 1 }}.
                                 @if ($participant)
                                     {{ $participant }}
@@ -170,14 +172,15 @@
             @endif
         </table>
         <br>
-        <h3 style="margin: 0; padding-top: 8px;">Keterangan</h3>
-        <p>{!! $stbm->description !!}</p>
+        <h4 style="margin: 0; padding-top: 8px;">Keterangan</h4>
+        <br>
+        <p style="font-size: 12px">{!! $stbm->description !!}</p>
     </div>
 
     <div class="wrapper-page">
-        <h3 style="margin: 0; padding-top: 8px;">Dokumentasi</h3>
-
-        <table style="width: 70%; border-collapse: collapse;">
+        <h4 style="margin: 0; padding-top: 8px;">Dokumentasi</h4>
+        <br>
+        <table style="width: 100%; border-collapse: collapse;">
             @for ($i = 0; $i < count($stbm->images); $i += 2)
                 <tr>
                     <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
@@ -188,7 +191,7 @@
                     @if (isset($stbm->images[$i + 1]))
                         <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
                             <img src="{{ public_path('storage/' . $stbm->images[$i + 1]->image) }}"
-                                style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                                style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;" alt="">
                         </td>
                     @else
                         <td style="width: 50%; padding: 5px;border: none;"></td>
