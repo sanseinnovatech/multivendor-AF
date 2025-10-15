@@ -72,10 +72,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 ];
             });
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $forms,
-        ]);
+        return $forms;
     }
 
 
