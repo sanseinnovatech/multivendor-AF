@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Interfaces\LocationRepositoryInterface;
 use App\Repositories\ApiRpositories\MasterRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,10 +11,12 @@ use Illuminate\Support\Facades\Auth;
 class MasterController extends Controller
 {
     protected $masterRepository;
+    protected $locationRepository;
 
-    public function __construct(MasterRepository $masterRepository)
+    public function __construct(MasterRepository $masterRepository, LocationRepositoryInterface $locationRepo)
     {
         $this->masterRepository = $masterRepository;
+        $this->locationRepository = $locationRepo;
     }
 
     public function getAllUser(Request $request)
@@ -24,7 +27,18 @@ class MasterController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data
+            'data' => $data
+        ]);
+    }
+    public function getAllLocation(Request $request)
+    {
+        $search = $request->query('search');
+
+        $data = $this->locationRepository->datatable()->where("name", "LIKE", "%$search%")->select("id", "name")->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
         ]);
     }
 
@@ -38,19 +52,19 @@ class MasterController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data
+            'data' => $data
         ]);
     }
 
 
     public function getAllForm(Request $request)
     {
-        $search = $request->query('search'); 
+        $search = $request->query('search');
         $data = $this->masterRepository->getAllForm($search);
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data
+            'data' => $data
         ]);
     }
 
@@ -62,7 +76,7 @@ class MasterController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data'   => $data
+            'data' => $data
         ]);
     }
 
@@ -78,7 +92,7 @@ class MasterController extends Controller
             $request->approve
         );
 
-        if (! $user) {
+        if (!$user) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'User tidak ditemukan'
