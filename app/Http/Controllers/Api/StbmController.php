@@ -83,6 +83,7 @@ class StbmController extends Controller
                 'status' => 'error',
                 'message' => 'Validasi gagal',
                 'errors' => $validator->errors(),
+                "requests" => request()->all()
             ], 422);
         }
 
