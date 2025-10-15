@@ -18,6 +18,7 @@ class UserRepository implements UserRepositoryInterface
     public function all()
     {
         $isAdmin = PermissionHelper::hasAllAccess();
+        $role = auth()->user()->role;
         return $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
@@ -30,12 +31,19 @@ class UserRepository implements UserRepositoryInterface
             ->when(auth()->user()->role_id != 1, function ($row) {
                 $row->where("role_id", "<>", 1);
             })
+            ->when($role->isAllLocation != "1" || $role->isAllLocation != 1 || $role->isAllLocation != true, function ($row) {
+                $row->whereHas("role", function ($rw) {
+                    $rw->where("isAllLocation", 0);
+                    $rw->orWhereNull("isAllLocation");
+                });
+            })
             ->get();
     }
 
     public function datatable()
     {
         $isAdmin = PermissionHelper::hasAllAccess();
+        $role = auth()->user()->role;
 
         $query = $this->model->where('approve', 1)->orderBy("id", "Desc")
             ->whereHas("role", function ($q) {
@@ -50,6 +58,12 @@ class UserRepository implements UserRepositoryInterface
             ->when(auth()->user()->role_id != 1, function ($row) {
                 $row->where("role_id", "<>", 1);
             })
+            ->when($role->isAllLocation != "1" || $role->isAllLocation != 1 || $role->isAllLocation != true, function ($row) {
+                $row->whereHas("role", function ($rw) {
+                    $rw->where("isAllLocation", 0);
+                    $rw->orWhereNull("isAllLocation");
+                });
+            })
         ;
 
         return $query;
@@ -57,6 +71,8 @@ class UserRepository implements UserRepositoryInterface
 
     public function datatableApprove()
     {
+        $role = auth()->user()->role;
+
         $isAdmin = PermissionHelper::hasAllAccess();
         return $this->model
             ->where(function ($query) {
@@ -66,6 +82,15 @@ class UserRepository implements UserRepositoryInterface
             ->when(!$isAdmin, function ($row) {
                 $row->where("location_id", auth()->user()->location_id);
             })
+            ->when(auth()->user()->role_id != 1, function ($row) {
+                $row->where("role_id", "<>", 1);
+            })
+            ->when($role->isAllLocation != "1" || $role->isAllLocation != 1 || $role->isAllLocation != true, function ($row) {
+                $row->whereHas("role", function ($rw) {
+                    $rw->where("isAllLocation", 0);
+                    $rw->orWhereNull("isAllLocation");
+                });
+            })
             ->orderByRaw('approve IS NOT NULL')
             ->orderBy('id', 'desc');
     }
@@ -73,10 +98,20 @@ class UserRepository implements UserRepositoryInterface
     public function datatableTrash()
     {
         $user = auth()->user();
+        $role = auth()->user()->role;
 
         $query = $this->model
             ->onlyTrashed()
-            ->orderBy("id", "desc");
+            ->orderBy("id", "desc")
+            ->when(auth()->user()->role_id != 1, function ($row) {
+                $row->where("role_id", "<>", 1);
+            })
+            ->when($role->isAllLocation != "1" || $role->isAllLocation != 1 || $role->isAllLocation != true, function ($row) {
+                $row->whereHas("role", function ($rw) {
+                    $rw->where("isAllLocation", 0);
+                    $rw->orWhereNull("isAllLocation");
+                });
+            });
 
         if (!PermissionHelper::hasAllAccess()) {
             $query->where("location_id", $user->location_id);
