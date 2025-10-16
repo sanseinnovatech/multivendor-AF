@@ -78,8 +78,8 @@
                 <tr>
                     <td width="100%" class="text-left" style="padding-left:0px;border: none;">
                         <h2 style="margin: 0; padding-top: 8px;"><b>TBM Report
-                                {{ \Carbon\Carbon::createFromFormat('m', date("m"))->format('F') }}
-                                {{ date("Y") }}</b></h2>
+                                {{ \Carbon\Carbon::createFromFormat('m', date('m'))->format('F') }}
+                                {{ date('Y') }}</b></h2>
                         <div>
                             {{-- TBM Report {{ \Carbon\Carbon::parse($stbm->date)->format('F Y') }} --}}
                         </div>
@@ -94,8 +94,34 @@
         {{-- <br />
         <br /> --}}
         <br />
-        
-        <h4 style="margin: 0; padding-top: 8px;">Topik : <b>{{$stbm->topic}}</b></h4>
+
+        @php
+            use Carbon\Carbon;
+        @endphp
+
+        <table style="border-collapse: collapse; width: 100%; margin-top:8px">
+            <tr>
+                <td>
+                    <h4 >Operator : {{ $stbm->operator ?? '-' }}</h4>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <h4 >
+                        Tanggal :
+                        {{ Carbon::parse($stbm->date)->format('d-m-Y H:i:s') }}
+                    </h4>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <h3>
+                        Topik : <b>{{ $stbm->topic ?? '-' }}</b>
+                    </h3>
+                </td>
+            </tr>
+        </table>
+
         {{-- <table>
             <tr>
                 <th>No</th>
@@ -158,7 +184,7 @@
                     <tr>
                         @for ($col = 0; $col < $cols; $col++)
                             @php
-                                $index = $row + ($col * $rows); // rumus penting
+                                $index = $row + $col * $rows; // rumus penting
                                 $participant = $participants[$index]->name ?? '';
                             @endphp
                             <td style="vertical-align: top;font-size: 12px">
@@ -186,13 +212,15 @@
                 <tr>
                     <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
                         <img src="{{ public_path('storage/' . $stbm->images[$i]->image) }}"
-                            style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                            style="width: 100%; height: 450px; object-fit: cover; border: 1px solid #ddd;"
+                            alt="">
                     </td>
 
                     @if (isset($stbm->images[$i + 1]))
                         <td style="width: 50%; padding: 5px; text-align: center; vertical-align: top;border: none;">
                             <img src="{{ public_path('storage/' . $stbm->images[$i + 1]->image) }}"
-                                style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;" alt="">
+                                style="width: 100%; height: 350px; object-fit: cover; border: 1px solid #ddd;"
+                                alt="">
                         </td>
                     @else
                         <td style="width: 50%; padding: 5px;border: none;"></td>
