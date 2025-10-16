@@ -26,7 +26,8 @@ class DailyRepository implements DailyRepositoryInterface
 
         return $query->filterByRole()->get();
         }
-        public function datatable(
+        
+    public function datatable(
         ?int $sitesId = null,
         ?int $shiftId = null,
         ?string $date = null

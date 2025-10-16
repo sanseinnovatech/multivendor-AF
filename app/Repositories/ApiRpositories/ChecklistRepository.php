@@ -157,17 +157,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getHistory($userId = null, $isAdmin = false)
     {
         $allAccess = PermissionHelper::hasAllAccess();
-
-        $query = DB::table('dailies')
-            ->when(!$allAccess, function ($rw) {
-                $rw->where("dailies.location_id", auth()->user()->location_id);
-            })
-            ->join('units', 'dailies.unit_id', '=', 'units.id')
-            ->join('type_units', 'units.type_id', '=', 'type_units.id')
-            ->join('forms', 'dailies.form_id', '=', 'forms.id')
-            ->join('users', 'dailies.user_id', '=', 'users.id')
-            ->join('locations', 'dailies.location_id', '=', 'locations.id')
-            ->join('shifts', 'dailies.shift_id', '=', 'shifts.id')
+        $query = Daily::with(['form', 'location', 'unit.unittype', 'user', 'shift'])
             ->select([
                 'dailies.id',
                 'dailies.code_report',
@@ -177,7 +167,6 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 'users.name as user_name',
                 'locations.name as location_name',
                 'dailies.date',
-
                 DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
 
                 DB::raw('(
@@ -202,13 +191,25 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     END
                 ) as status_checklist'),
             ])
+            ->join('forms', 'forms.id', '=', 'dailies.form_id')
+            ->join('users', 'users.id', '=', 'dailies.user_id')
+            ->join('locations', 'locations.id', '=', 'dailies.location_id')
+            ->join('shifts', 'shifts.id', '=', 'dailies.shift_id')
+            ->join('units', 'units.id', '=', 'dailies.unit_id')
+            ->join('type_units', 'type_units.id', '=', 'units.type_id')
+            ->when(!$allAccess, function ($rw) {
+                $rw->where("dailies.location_id", auth()->user()->location_id);
+            })
+            ->whereHas('location', function ($q) {
+                $q->whereNull('deleted_at');
+            })
             ->orderBy('dailies.id', 'desc');
 
-        if (!$isAdmin && $userId !== null) {
+        if (!$allAccess && $userId !== null) {
             $query->where('dailies.user_id', $userId);
         }
 
-        return $query->get();
+        return $query->filterByRole()->get();
     }
 
     public function getUnit($id, $locationId = null)
