@@ -99,28 +99,27 @@
             use Carbon\Carbon;
         @endphp
 
-        <table style="border-collapse: collapse; width: 100%; margin-top:8px">
+        <table style="width: 100%; border: none; border-collapse: collapse; margin-top: 8px;">
             <tr>
-                <td>
-                    <h4 >Operator : {{ $stbm->operator ?? '-' }}</h4>
+                <td style="padding: 2px 0;">
+                    <h4 style="margin: 0;">Operator : {{ $stbm->user->name ?? '-' }}</h4>
                 </td>
             </tr>
             <tr>
-                <td>
-                    <h4 >
+                <td style="padding: 2px 0;">
+                    <h4 style="margin: 0;">
                         Tanggal :
-                        {{ Carbon::parse($stbm->date)->format('d-m-Y H:i:s') }}
+                        {{ \Carbon\Carbon::parse($stbm->date)->format('d-m-Y H:i:s') }}
                     </h4>
                 </td>
             </tr>
             <tr>
-                <td>
-                    <h3>
-                        Topik : <b>{{ $stbm->topic ?? '-' }}</b>
-                    </h3>
+                <td style="padding: 2px 0;">
+                    <h3 style="margin: 0;">Topik : <b>{{ $stbm->topic ?? '-' }}</b></h3>
                 </td>
             </tr>
         </table>
+
 
         {{-- <table>
             <tr>
