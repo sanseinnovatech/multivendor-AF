@@ -94,6 +94,7 @@
         {{-- <br />
         <br /> --}}
         <br />
+        
         <h4 style="margin: 0; padding-top: 8px;">Topik : <b>{{$stbm->topic}}</b></h4>
         {{-- <table>
             <tr>

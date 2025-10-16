@@ -26,6 +26,7 @@
             <!--  Header End -->
             <div class="container-fluid">
                 <!--  Row 1 -->
+                @include('template.pagetittle')
                 @yield('content')
 
                 @include('template.footer')
