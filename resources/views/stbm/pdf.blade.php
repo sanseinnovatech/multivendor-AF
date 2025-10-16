@@ -98,26 +98,25 @@
         <table style="width: 100%; border-collapse: collapse; border: none; margin-top: 8px;">
             <tr>
                 <td style="padding: 2px 0; border: none;">Operator</td>
-                <td style="padding: 2px 0; border: none;"> : </td>
-                <td style="padding: 2px 0; border: none;">
-                    {{ $stbm->user->name ?? '-' }}
-                </td>
+                <td style="padding: 2px 4px; border: none; width: 5px;">:</td>
+                <td style="padding: 2px 0; border: none;">{{ $stbm->user->name ?? '-' }}</td>
             </tr>
             <tr>
                 <td style="padding: 2px 0; border: none;">Tanggal</td>
-                <td style="padding: 2px 0; border: none;"> : </td>
+                <td style="padding: 2px 4px; border: none; width: 5px;">:</td>
                 <td style="padding: 2px 0; border: none;">
                     {{ \Carbon\Carbon::parse($stbm->date)->format('d-m-Y H:i:s') }}
                 </td>
             </tr>
             <tr>
-                <td style="padding: 2px 0; border: none;">Topik</td>
-                <td style="padding: 2px 0; border: none;"> : </td>
-                <td style="padding: 2px 0; border: none;">
+                <td style="padding: 2px 0; border: none; font-weight: bold;">Topik</td>
+                <td style="padding: 2px 4px; border: none; width: 5px;">:</td>
+                <td style="padding: 2px 0; border: none; font-weight: bold;">
                     {{ $stbm->topic ?? '-' }}
                 </td>
             </tr>
         </table>
+
 
 
 
