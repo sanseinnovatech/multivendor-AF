@@ -28,7 +28,16 @@ class ChecklistSectionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    if (str_word_count($value) > 25) {
+                        $fail('Kolom ' . $attribute . ' maksimal 25 kata.');
+                    }
+                },
+            ],
+
             'form_id' => 'required',
         ]);
 
@@ -48,7 +57,16 @@ class ChecklistSectionController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|string',
+            'name' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    if (str_word_count($value) > 25) {
+                        $fail('Kolom ' . $attribute . ' maksimal 25 kata.');
+                    }
+                },
+            ],
+
             'form_id' => 'required',
         ]);
 
