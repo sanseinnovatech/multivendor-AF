@@ -52,7 +52,7 @@ class SwpController extends Controller
             'file' => '',
         ]);
 
-        
+
         if ($request->hasFile('file')) {
             $safeTitle = Str::slug($validated['title']);
 
@@ -71,13 +71,13 @@ class SwpController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id) { 
-        $swp = $this->swp->find($id); 
-        if (!$swp->file || !Storage::disk('public')->exists($swp->file)) { 
-            abort(404, 'File tidak ditemukan'); 
-        } 
-        $filePath = Storage::disk('public')->path($swp->file); 
-        return response()->file($filePath); 
+    public function show(string $id) {
+        $swp = $this->swp->find($id);
+        if (!$swp->file || !Storage::disk('public')->exists($swp->file)) {
+            abort(404, 'File tidak ditemukan');
+        }
+        $filePath = Storage::disk('public')->path($swp->file);
+        return response()->file($filePath);
     }
 
     /**
@@ -105,12 +105,12 @@ class SwpController extends Controller
         ];
 
         if ($request->hasFile('file')) {
-             if ($swp->file && Storage::disk('public')->exists($swp->file)) { 
-                Storage::disk('public')->delete($swp->file); 
-            } 
-            $safeTitle = Str::slug($validated['title']); 
-            $filePath = $request->file('file')->storeAs( "SWP/{$swp->id}", "{$safeTitle}.pdf", 'public' ); 
-            $updateData['file'] = $filePath; 
+             if ($swp->file && Storage::disk('public')->exists($swp->file)) {
+                Storage::disk('public')->delete($swp->file);
+            }
+            $safeTitle = Str::slug($validated['title']);
+            $filePath = $request->file('file')->storeAs( "SWP/{$swp->id}", "{$safeTitle}.pdf", 'public' );
+            $updateData['file'] = $filePath;
         }
 
         $swp->update($updateData);
@@ -122,12 +122,12 @@ class SwpController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id) { 
-        $swp = $this->swp->find($id); 
-        if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) { 
-            Storage::disk('public')->delete($swp->file); 
-        } 
-        $this->swp->delete($id); 
+    public function destroy(string $id) {
+        $swp = $this->swp->find($id);
+        if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) {
+            Storage::disk('public')->delete($swp->file);
+        }
+        $this->swp->delete($id);
         return response()->json(['message' => 'SWP berhasil dihapus.']); }
 
     public function datatable($data)

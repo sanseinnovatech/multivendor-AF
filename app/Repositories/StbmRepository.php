@@ -40,7 +40,10 @@ class StbmRepository implements StbmRepositoryInterface
     public function datatable()
     {
         $isAdmin = PermissionHelper::hasAllAccess();
-        $query = $this->action->orderBy("id", "desc")->with(["location", "images", "participant", "user"]);
+        $query = $this->action
+            // ->orderBy("id", "desc")
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('stbm.id', 'desc'))
+            ->with(["location", "images", "participant", "user"]);
 
         if (!$isAdmin) {
             $query->where("location_id", auth()->user()->location_id);

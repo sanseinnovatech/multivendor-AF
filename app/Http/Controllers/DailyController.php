@@ -410,6 +410,57 @@ class DailyController extends Controller
                 $actionBtn .= "</div>";
                 return $actionBtn;
             })
+
+            ->orderColumn('vehicle', function ($query, $order) {
+                $query->join('units', 'units.id', '=', 'dailies.unit_id')
+                    ->orderBy('units.unit_code', $order);
+            })
+            ->orderColumn('checklist', function ($query, $order) {
+                $query->join('forms', 'forms.id', '=', 'dailies.form_id')
+                    ->orderBy('forms.title', $order);
+            })
+            ->orderColumn('user', function ($query, $order) {
+                $query->join('users', 'users.id', '=', 'dailies.user_id')
+                    ->orderBy('users.name', $order);
+            })
+            ->orderColumn('location', function ($query, $order) {
+                $query->join('locations', 'locations.id', '=', 'dailies.location_id')
+                    ->orderBy('locations.name', $order);
+            })
+            ->orderColumn('shift', function ($query, $order) {
+                $query->join('shifts', 'shifts.id', '=', 'dailies.shift_id')
+                    ->orderBy('shifts.name', $order);
+            })
+
+            // FILTER
+            ->filterColumn('vehicle', function ($query, $keyword) {
+                $query->whereHas('unit', function ($q) use ($keyword) {
+                    $q->where('unit_code', 'like', "%{$keyword}%")
+                        ->orWhereHas('unittype', function ($u) use ($keyword) {
+                            $u->where('name', 'like', "%{$keyword}%");
+                        });
+                });
+            })
+            ->filterColumn('checklist', function ($query, $keyword) {
+                $query->whereHas('form', function ($q) use ($keyword) {
+                    $q->where('title', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('user', function ($query, $keyword) {
+                $query->whereHas('user', function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('location', function ($query, $keyword) {
+                $query->whereHas('location', function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('shift', function ($query, $keyword) {
+                $query->whereHas('shift', function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
             ->rawColumns(['action', 'status_checklist'])
             ->make(true);
     }

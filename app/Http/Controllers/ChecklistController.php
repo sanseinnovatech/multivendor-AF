@@ -23,8 +23,7 @@ class ChecklistController extends Controller
         FormRepositoryInterface $form,
         TypeunitRepositoryInterface $typeUnit,
         StatusRepositoryInterface $StatusRepositoryInterface,
-        )
-    {
+    ) {
         $this->form = $form;
         $this->typeUnit = $typeUnit;
         $this->status = $StatusRepositoryInterface;
@@ -42,7 +41,8 @@ class ChecklistController extends Controller
     }
 
     // api
-    public function getByType($id){
+    public function getByType($id)
+    {
         $data = $this->form->findByUnit($id);
         return response()->json($data);
     }
@@ -137,7 +137,7 @@ class ChecklistController extends Controller
 
                 if ($canEdit) {
                     return '<a href="' . $url . '" class="text-primary fw-semibold">'
-                            . e($row->title) .
+                        . e($row->title) .
                         '</a>';
                 }
 
@@ -152,7 +152,7 @@ class ChecklistController extends Controller
                 }
                 $actionBtn = "<div class='d-flex gap-2'>";
 
-                $actionBtn .=  '<a href="' . route("checklist.show", $row->id) . '"
+                $actionBtn .= '<a href="' . route("checklist.show", $row->id) . '"
                                 data-id="' . $row->id . '"
                                 class="detail btn btn-primary btn-sm"><i class="fa fa-eye"/></i></a>';
 
@@ -173,6 +173,14 @@ class ChecklistController extends Controller
             })
             ->addColumn("type_unit", function ($qr) {
                 return $qr->typeUnit->name;
+            })
+
+            ->filterColumn('type_unit', function ($query, $keyword) {
+                $query->whereHas('typeUnit', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+            })
+            ->orderColumn('type_unit', function ($query, $order) {
+                $query->join('type_units', 'type_units.id', '=', 'forms.type_unit_id')
+                    ->orderBy('type_units.name', $order);
             })
             ->rawColumns(['action', 'title'])
             ->make(true);

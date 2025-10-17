@@ -53,10 +53,16 @@ class UnitRepository implements UnitRepositoryInterface
         $user = auth()->user();
 
         if (!PermissionHelper::hasAllAccess()) {
-            return $this->model->where('location_id', $user->location_id)->orderBy('id', 'desc');
+            return $this->model->where('location_id', $user->location_id)
+                ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('units.id', 'desc'))
+                // ->orderBy('id', 'desc')
+            ;
         }
 
-        return $this->model->orderBy('id', 'desc');
+        return $this->model
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('units.id', 'desc'))
+            // ->orderBy('id', 'desc')
+        ;
     }
 
     public function find($id)
@@ -87,11 +93,13 @@ class UnitRepository implements UnitRepositoryInterface
         $user = auth()->user();
 
         $query = $this->model
-            ->with('location') 
+            ->with('location')
             ->whereHas('location', function ($q) {
                 $q->whereNull('deleted_at');
             })
-            ->orderBy('id', 'desc');
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('units.id', 'desc'))
+            // ->orderBy('id', 'desc')
+        ;
 
         if (!PermissionHelper::hasAllAccess()) {
             $query->where('location_id', $user->location_id);

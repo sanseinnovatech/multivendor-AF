@@ -199,6 +199,20 @@ class UserController extends Controller
             ->addColumn("sites", function ($row) {
                 return $row->location->name;
             })
+            ->filterColumn('role', function ($query, $keyword) {
+                $query->whereHas('role', fn($q) => $q->where('role', 'like', "%{$keyword}%"));
+            })
+            ->filterColumn('sites', function ($query, $keyword) {
+                $query->whereHas('location', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+            })
+            ->orderColumn('role', function ($query, $order) {
+                $query->join('roles', 'roles.id', '=', 'users.role_id')
+                    ->orderBy('roles.role', $order);
+            })
+            ->orderColumn('sites', function ($query, $order) {
+                $query->join('locations', 'locations.id', '=', 'users.location_id')
+                    ->orderBy('locations.name', $order);
+            })
             ->rawColumns(['action'])
             ->make(true);
     }

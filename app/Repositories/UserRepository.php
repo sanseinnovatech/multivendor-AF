@@ -45,7 +45,8 @@ class UserRepository implements UserRepositoryInterface
         $isAdmin = PermissionHelper::hasAllAccess();
         $role = auth()->user()->role;
 
-        $query = $this->model->where('approve', 1)->orderBy("id", "Desc")
+        $query = $this->model->where('approve', 1)
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('users.id', 'desc'))
             ->whereHas("role", function ($q) {
                 $q->whereNull("deleted_at"); // hanya user yang role-nya aktif
             })
@@ -92,7 +93,9 @@ class UserRepository implements UserRepositoryInterface
                 });
             })
             ->orderByRaw('approve IS NOT NULL')
-            ->orderBy('id', 'desc');
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('users.id', 'desc'))
+            // ->orderBy('id', 'desc')
+        ;
     }
 
     public function datatableTrash()
@@ -102,7 +105,8 @@ class UserRepository implements UserRepositoryInterface
 
         $query = $this->model
             ->onlyTrashed()
-            ->orderBy("id", "desc")
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('users.id', 'desc'))
+            // ->orderBy("id", "desc")
             ->when(auth()->user()->role_id != 1, function ($row) {
                 $row->where("role_id", "<>", 1);
             })

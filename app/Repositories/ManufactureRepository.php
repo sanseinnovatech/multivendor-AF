@@ -43,6 +43,9 @@ class ManufactureRepository implements ManufactureRepositoryInterface
 
     public function datatable()
     {
-        return $this->model->orderBy('id', 'desc');
+        return $this->model
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('manufactures.id', 'desc'))
+            // ->orderBy('id', 'desc')
+        ;
     }
 }

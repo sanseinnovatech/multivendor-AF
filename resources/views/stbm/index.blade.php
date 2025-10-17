@@ -94,7 +94,9 @@
                     },
                     {
                         data: 'description',
-                        name: 'description'
+                        name: 'description',
+                        orderable: false,
+                        searchable: false
                     },
                     {
                         data: 'action',

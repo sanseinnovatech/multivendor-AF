@@ -25,8 +25,8 @@ class DailyRepository implements DailyRepositoryInterface
         }
 
         return $query->filterByRole()->get();
-        }
-        
+    }
+
     public function datatable(
         ?int $sitesId = null,
         ?int $shiftId = null,
@@ -42,7 +42,9 @@ class DailyRepository implements DailyRepositoryInterface
             ->when($sitesId, fn($q) => $q->where('location_id', $sitesId))
             ->when($shiftId, fn($q) => $q->where('shift_id', $shiftId))
             ->when($date, fn($q) => $q->whereDate('date', $date))
-            ->orderBy('id', 'desc');
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('dailies.id', 'desc'))
+            // ->orderBy('id', 'desc')
+        ;
 
         if (!$isAdmin) {
             $query->where('location_id', auth()->user()->location_id);

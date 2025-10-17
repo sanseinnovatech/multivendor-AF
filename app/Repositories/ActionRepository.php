@@ -15,7 +15,7 @@ class ActionRepository implements ActionRepositoryInterface
 
     public function all()
     {
-        return $this->action->orderBy("id", "desc")->get();
+        return $this->action->orderBy("actions.id", "desc")->get();
     }
 
     public function find($id)
