@@ -85,7 +85,9 @@ class CheckListController extends Controller
     {
         try {
             $user = Auth::guard('sanctum')->user();
-
+            $shiftId = request()->query("shift");
+            $sitesId = request()->query("site");
+            $date = request()->query("date");
             if (!$user) {
                 return response()->json([
                     'status' => 'error',
@@ -95,7 +97,7 @@ class CheckListController extends Controller
 
             $isAdmin = $user->role_id == 1 ? true : false;
 
-            $data = $this->formRepository->getHistory($user->id, $isAdmin);
+            $data = $this->formRepository->getHistory($user->id, $isAdmin, $shiftId, $sitesId, $date);
 
             return response()->json([
                 'status' => 'success',

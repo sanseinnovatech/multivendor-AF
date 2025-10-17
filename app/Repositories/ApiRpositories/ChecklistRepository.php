@@ -26,7 +26,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         $today = Carbon::today();
         $user = auth()->user();
 
-        $isOperator = optional($user->role)->isOperator; 
+        $isOperator = optional($user->role)->isOperator;
         $allAccess = PermissionHelper::hasAllAccess();
 
         $forms = Form::with(['user', 'location'])
@@ -154,7 +154,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
-    public function getHistory($userId = null, $isAdmin = false)
+    public function getHistory($userId = null, $isAdmin = false, $shiftId = null, $sitesId = null, $date = null)
     {
         $allAccess = PermissionHelper::hasAllAccess();
         $query = Daily::with(['form', 'location', 'unit.unittype', 'user', 'shift'])
@@ -197,6 +197,9 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             ->join('shifts', 'shifts.id', '=', 'dailies.shift_id')
             ->join('units', 'units.id', '=', 'dailies.unit_id')
             ->join('type_units', 'type_units.id', '=', 'units.type_id')
+            ->when($sitesId, fn($q) => $q->where('dailies.location_id', $sitesId))
+            ->when($shiftId, fn($q) => $q->where('dailies.shift_id', $shiftId))
+            ->when($date, fn($q) => $q->whereDate('dailies.date', $date))
             ->when(!$allAccess, function ($rw) {
                 $rw->where("dailies.location_id", auth()->user()->location_id);
             })
