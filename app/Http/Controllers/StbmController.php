@@ -6,6 +6,7 @@ use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\StbmRepositoryInterface;
 use App\Models\Stbm;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -87,9 +88,14 @@ class StbmController extends Controller
             $stbm = $this->stbm->find($id);
             $pdf = Pdf::loadView('stbm.pdf', [
                 "stbm" => $stbm
-            ])
-                ->setPaper('a4', 'portrait');
-            return $pdf->stream('TBM' . '.pdf', [
+            ])->setPaper('a4', 'portrait');
+
+        $fileName = "TBM_" 
+            . Carbon::parse($stbm->date)->format('dmY') . "_" 
+            . $stbm->location->name . "_" 
+            . $stbm->user->name;
+
+            return $pdf->stream($fileName, [
                 'Content-Type' => 'application/pdf',
             ]);
 

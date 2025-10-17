@@ -109,6 +109,13 @@
                 </td>
             </tr>
             <tr>
+                <td style="padding: 2px 0; border: none; font-weight: bold;">Site</td>
+                <td style="padding: 2px 4px; border: none; width: 5px;">:</td>
+                <td style="padding: 2px 0; border: none; font-weight: bold;">
+                    {{ $stbm->location->name ?? '-' }}
+                </td>
+            </tr>
+            <tr>
                 <td style="padding: 2px 0; border: none; font-weight: bold;">Topik</td>
                 <td style="padding: 2px 4px; border: none; width: 5px;">:</td>
                 <td style="padding: 2px 0; border: none; font-weight: bold;">
