@@ -107,13 +107,27 @@ class StbmRepository implements StbmRepositoryInterface
         return $result;
     }
 
-    public function update($id, array $data)
+    public function update($id, array $data, $fromApi = false)
     {
         $stbm = $this->action->findOrFail($id);
         $data["user_id"] = auth()->user()->id;
 
         $stbm->update($data);
 
+        if ($fromApi) {
+            foreach ($stbm->images as $img) {
+                $filePath = public_path($img->image);
+
+                if ($img) {
+                    \Storage::disk('public')->delete($img->image);
+                    $img->delete();
+                }
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+                $img->delete();
+            }
+        }
         if (request()->hasFile('images')) {
             foreach (request()->file('images') as $image) {
                 $filename = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
