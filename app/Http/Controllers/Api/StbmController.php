@@ -192,7 +192,7 @@ class StbmController extends Controller
 
         try {
 
-            $result = $this->stbm->update($id, request()->all());
+            $result = $this->stbm->update($id, request()->all(), true);
             return response()->json([
                 'success' => true,
                 'message' => 'STBM berhasil diubah',
