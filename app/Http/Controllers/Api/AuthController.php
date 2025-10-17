@@ -47,7 +47,7 @@ class AuthController extends Controller
 
         $user->tokens()->delete();
         $token = $user->createToken('rahasia')->plainTextToken;
-
+        $role = $user->role;
         return response()->json([
             'status' => 'success',
             'message' => 'Login Berhasil',
@@ -59,7 +59,7 @@ class AuthController extends Controller
                 'role' => $user->role->role,
                 'location_id' => $user->location->id,
                 'location' => $user->location->name,
-                "all_site" => $user->role->isAllLocation
+                "all_site" => $role->isAllLocation == "1" || $role->isAllLocation == 1 || $role->isAllLocation == true
             ]
         ], 200);
     }
