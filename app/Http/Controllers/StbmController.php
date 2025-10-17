@@ -90,10 +90,10 @@ class StbmController extends Controller
                 "stbm" => $stbm
             ])->setPaper('a4', 'portrait');
 
-        $fileName = "TBM_" 
-            . Carbon::parse($stbm->date)->format('dmY') . "_" 
-            . $stbm->location->name . "_" 
-            . $stbm->user->name;
+            $fileName = "TBM_"
+                . Carbon::parse($stbm->date)->format('dmY') . "_"
+                . $stbm->location->name . "_"
+                . $stbm->user->name;
 
             return $pdf->stream($fileName, [
                 'Content-Type' => 'application/pdf',
@@ -189,26 +189,34 @@ class StbmController extends Controller
             ->addColumn("description", function ($row) {
                 return $row->description;
             })
-            // ->addColumn("participant", function ($row) {
-            //     return $row->location->name;
-            // })
-            // ->addColumn("image", function ($row) {
-            //     return $row->location->name;
-            // })
-            ->filter(function ($query) {
-                if ($search = request()->get('search')['value']) {
-                    $query->where(function ($q) use ($search) {
-                        $q->orWhereHas('location', function ($q2) use ($search) {
-                            $q2->where('name', 'like', "%{$search}%");
-                        });
-                        $q->orWhereHas('user', function ($q2) use ($search) {
-                            $q2->where('name', 'like', "%{$search}%");
-                        });
-                    });
-                    $query->orWhere("topic", "like", "%{$search}%");
-                    $query->orWhere("description", "like", "%{$search}%");
-                }
+            ->filterColumn('location', function ($query, $keyword) {
+                $query->whereHas('location', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
             })
+            ->orderColumn('location', function ($query, $order) {
+                $query->join('locations', 'locations.id', '=', 'stbm.location_id')
+                    ->orderBy('locations.name', $order);
+            })
+            ->filterColumn('name', function ($query, $keyword) {
+                $query->whereHas('user', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+            })
+            ->orderColumn('name', function ($query, $order) {
+                $query->join('users', 'users.id', '=', 'stbm.user_id')
+                    ->orderBy('users.name', $order);
+            })
+            // ->filter(function ($query) {
+            //     if ($search = request()->get('search')['value']) {
+            //         $query->where(function ($q) use ($search) {
+            //             $q->orWhereHas('location', function ($q2) use ($search) {
+            //                 $q2->where('name', 'like', "%{$search}%");
+            //             });
+            //             $q->orWhereHas('user', function ($q2) use ($search) {
+            //                 $q2->where('name', 'like', "%{$search}%");
+            //             });
+            //         });
+            //         $query->orWhere("topic", "like", "%{$search}%");
+            //         $query->orWhere("description", "like", "%{$search}%");
+            //     }
+            // })
             ->rawColumns(['action', "description"])
             ->make(true);
     }

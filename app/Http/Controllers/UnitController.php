@@ -205,6 +205,20 @@ class UnitController extends Controller
             ->addColumn("location", function ($row) {
                 return $row->location->name ?? "-";
             })
+            ->filterColumn('location', function ($query, $keyword) {
+                $query->whereHas('location', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+            })
+            ->orderColumn('location', function ($query, $order) {
+                $query->join('locations', 'locations.id', '=', 'units.location_id')
+                    ->orderBy('locations.name', $order);
+            })
+            ->filterColumn('unit_type', function ($query, $keyword) {
+                $query->whereHas('unittype', fn($q) => $q->where('name', 'like', "%{$keyword}%"));
+            })
+            ->orderColumn('unit_type', function ($query, $order) {
+                $query->join('type_units', 'type_units.id', '=', 'units.type_id')
+                    ->orderBy('type_units.name', $order);
+            })
             ->rawColumns(['action'])
             ->make(true);
     }

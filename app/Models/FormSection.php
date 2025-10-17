@@ -13,6 +13,6 @@ class FormSection extends Model
 
     public function items()
     {
-        return $this->hasMany(FormItem::class, "form_section_id");
+        return $this->hasMany(FormItem::class, "form_section_id")->has('items');
     }
 }

@@ -79,7 +79,9 @@ class LocationRepository implements LocationRepositoryInterface
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
 
-        return $this->model->orderBy('id', 'asc');
+        return $this->model->query()
+            // ->orderBy('id', 'asc')
+        ;
     }
     public function datatableTrash()
     {
@@ -89,6 +91,8 @@ class LocationRepository implements LocationRepositoryInterface
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
 
-        return $this->model->onlyTrashed()->orderBy('id', 'asc');
+        return $this->model->onlyTrashed()
+            // ->orderBy('id', 'asc')
+        ;
     }
 }

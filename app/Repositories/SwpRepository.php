@@ -19,7 +19,10 @@ class SwpRepository implements SwpRepositoryInterface
     }
     public function datatable()
     {
-        return $this->swp->orderBy("id", "desc");
+        return $this->swp
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', fn($q) => $q->orderBy('swp.id', 'desc'))
+            // ->orderBy("id", "desc")
+        ;
     }
 
 

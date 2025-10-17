@@ -149,17 +149,18 @@ class MonthlyController extends Controller
             ->addColumn("hours_meter", function ($item) {
                 return $item->hours_meter ?? "0";
             })
-            ->filter(function ($query) {
-                if ($search = request()->get('search')['value']) {
-                    $query->where(function ($q) use ($search) {
-                        $q->where('unit_code', 'like', "%{$search}%")
-                            ->orWhere('serial_number_unit', 'like', "%{$search}%")
-                            ->orWhereHas('unittype', function ($q2) use ($search) {
-                                $q2->where('name', 'like', "%{$search}%");
-                            });
-                    });
-                }
+            ->filterColumn('vehicle', function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('units.unit_code', 'like', "%{$keyword}%")
+                        ->orWhere('units.serial_number_unit', 'like', "%{$keyword}%")
+                        ->orWhereHas('unittype', fn($u) => $u->where('name', 'like', "%{$keyword}%"));
+                });
             })
+            ->orderColumn('vehicle', function ($query, $order) {
+                $query->join('type_units', 'type_units.id', '=', 'units.type_id')
+                    ->orderByRaw("CONCAT(units.unit_code, ' - ', units.serial_number_unit, ' - ', type_units.name) {$order}");
+            })
+
             ->addColumn('action', function ($row) {
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= '<a href="javascript:void(0)"

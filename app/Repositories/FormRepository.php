@@ -49,9 +49,15 @@ class FormRepository implements FormRepositoryInterface
     {
         $isAdmin = PermissionHelper::hasAllAccess();
 
+        $order = request('order');
+        \Log::info('Order parameter:', ['order' => $order]);
+
         $query = $this->form
             ->with(['typeUnit', 'typeUnit.units.location'])
-            ->orderBy("id", "desc");
+            ->when(empty(request('order')) || (request('order')[0]['name'] ?? 'DT_RowIndex') === 'DT_RowIndex', function ($q) {
+                \Log::info('Default orderBy dijalankan');
+                $q->orderBy('forms.id', 'desc');
+            });
 
         if (!$isAdmin) {
             $query->whereHas('typeUnit.units.location', function ($q) {
@@ -61,6 +67,7 @@ class FormRepository implements FormRepositoryInterface
 
         return $query->FilterByRole();
     }
+
 
 
     public function find($id)
