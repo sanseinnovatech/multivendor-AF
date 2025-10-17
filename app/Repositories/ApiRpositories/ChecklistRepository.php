@@ -157,19 +157,18 @@ class ChecklistRepository implements ChecklistRepositoryInterface
     public function getHistory($userId = null, $isAdmin = false, $shiftId = null, $sitesId = null, $date = null)
     {
         $allAccess = PermissionHelper::hasAllAccess();
-        $query = Daily::with(['form', 'location', 'unit.unittype', 'user', 'shift'])
-            ->select([
-                'dailies.id',
-                'dailies.code_report',
-                'units.unit_code',
-                'type_units.name as unit_type_name',
-                'forms.title as form_title',
-                'users.name as user_name',
-                'locations.name as location_name',
-                DB::raw("DATE_FORMAT(dailies.date, '%d-%m-%Y %H:%i:%s') as date"),
-                DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
+        $query = Daily::select([
+            'dailies.id',
+            'dailies.code_report',
+            'units.unit_code',
+            'type_units.name as unit_type_name',
+            'forms.title as form_title',
+            'users.name as user_name',
+            'locations.name as location_name',
+            DB::raw("DATE_FORMAT(dailies.date, '%d-%m-%Y %H:%i:%s') as date"),
+            DB::raw("CONCAT('Shift - ', shifts.name) as shift_name"),
 
-                DB::raw('(
+            DB::raw('(
                     SELECT COUNT(*)
                     FROM detail_dailies
                     JOIN status ON status.id = detail_dailies.status_id
@@ -177,7 +176,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                     AND status.name LIKE "%rusak%"
                 ) as rusak_count'),
 
-                DB::raw('(
+            DB::raw('(
                     CASE
                         WHEN (
                             SELECT COUNT(*)
@@ -190,7 +189,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                         ELSE "Completed"
                     END
                 ) as status_checklist'),
-            ])
+        ])
             ->join('forms', 'forms.id', '=', 'dailies.form_id')
             ->join('users', 'users.id', '=', 'dailies.user_id')
             ->join('locations', 'locations.id', '=', 'dailies.location_id')

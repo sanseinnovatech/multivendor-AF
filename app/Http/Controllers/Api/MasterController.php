@@ -45,15 +45,23 @@ class MasterController extends Controller
 
     public function getAllUnit(Request $request)
     {
-        $search = $request->query('search');
-        $user = Auth::guard('sanctum')->user();
 
-        $data = $this->masterRepository->getAllUnit($search, $user);
+        try {
+            $search = $request->query('search');
+            $user = Auth::guard('sanctum')->user();
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $data
-        ]);
+            $data = $this->masterRepository->getAllUnit($search, $user);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $data
+            ]);
+        } catch (\Throwable $th) {
+            return response()->json([
+                'status' => 'error',
+                "error" => $th->getMessage()
+            ], 500);
+        }
     }
 
 
