@@ -86,7 +86,7 @@
 
                     </td>
                     <td width="100%" style="text-align: right;border: none;">
-                        <img style="width: 150px;" src="{{ public_path('images/logo.jpg') }}" alt="logo">
+                        <img style="width: 150px;" src="{{ public_path('images/pmm_logo_2.png') }}" alt="logo">
                     </td>
                 </tr>
             </tbody>
