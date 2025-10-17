@@ -21,24 +21,24 @@ class AuthController extends Controller
     public function Login(LoginRequest $request)
     {
         $data = $request->validated();
-        
+
         $user = $this->authrepository->login($data['email']);
-        
-        if (! $user || ! Hash::check($data['password'], $user->password)) {
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Username Atau Password Salah'
             ], 401);
         }
 
-        if($user->approve == null) {
+        if ($user->approve == null) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Akun Anda Belum Disetujui'
             ], 401);
         }
 
-        if($user->approve == 0) {
+        if ($user->approve == 0) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Mohon Maaf Akun Anda Tidak Disetujui'
@@ -58,8 +58,9 @@ class AuthController extends Controller
                 'token_type' => 'Bearer',
                 'role' => $user->role->role,
                 'location_id' => $user->location->id,
-                'location' => $user->location->name
-                ]
+                'location' => $user->location->name,
+                "all_site" => $user->role->isAllLocation
+            ]
         ], 200);
     }
 

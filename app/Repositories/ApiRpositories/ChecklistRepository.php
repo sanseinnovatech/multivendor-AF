@@ -154,7 +154,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
         return $shifts;
     }
 
-    public function getHistory($userId = null, $isAdmin = false, $shiftId = null, $sitesId = null, $date = null)
+    public function getHistory($userId = null, $isAdmin = false, $shiftId = null, $sitesId = null, $date = null, $search = null)
     {
         $allAccess = PermissionHelper::hasAllAccess();
         $query = Daily::select([
@@ -204,6 +204,15 @@ class ChecklistRepository implements ChecklistRepositoryInterface
             })
             ->whereHas('location', function ($q) {
                 $q->whereNull('deleted_at');
+            })
+            ->when($search, function ($q) use ($search) {
+                $q->where(function ($query) use ($search) {
+                    $query->where('dailies.code_report', 'like', "%{$search}%")
+                        ->orWhere('units.unit_code', 'like', "%{$search}%")
+                        ->orWhere('type_units.name', 'like', "%{$search}%")
+                        ->orWhere('forms.title', 'like', "%{$search}%")
+                        ->orWhere('users.name', 'like', "%{$search}%");
+                });
             })
             ->orderBy('dailies.id', 'desc');
 

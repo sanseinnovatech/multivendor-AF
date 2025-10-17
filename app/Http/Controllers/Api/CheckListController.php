@@ -88,6 +88,8 @@ class CheckListController extends Controller
             $shiftId = request()->query("shift");
             $sitesId = request()->query("site");
             $date = request()->query("date");
+            $search = request()->query("search");
+
             if (!$user) {
                 return response()->json([
                     'status' => 'error',
@@ -97,7 +99,7 @@ class CheckListController extends Controller
 
             $isAdmin = $user->role_id == 1 ? true : false;
 
-            $data = $this->formRepository->getHistory($user->id, $isAdmin, $shiftId, $sitesId, $date);
+            $data = $this->formRepository->getHistory($user->id, $isAdmin, $shiftId, $sitesId, $date,$search);
 
             return response()->json([
                 'status' => 'success',
