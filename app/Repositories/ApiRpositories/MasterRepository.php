@@ -77,6 +77,9 @@ class MasterRepository implements MasterRepositoryInterface
                 'type_id',
                 'manufacture_id'
             )
+            ->whereHas('location', function ($q) {
+                $q->whereNull('deleted_at');
+            })
             ->when(!$allAccess, function ($rw) {
                 $rw->where("location_id", auth()->user()->location_id);
             })
@@ -110,9 +113,9 @@ class MasterRepository implements MasterRepositoryInterface
             return [
                 'id' => $unit->id,
                 'unit_code' => $unit->unit_code,
-                'location' => $unit->location->name,
-                'type_unit' => $unit->unittype->name,
-                'manufacture' => $unit->manufacture->name,
+                'location' => $unit->location->name ?? "-",
+                'type_unit' => $unit->unittype->name ?? "-",
+                'manufacture' => $unit->manufacture->name ?? "-",
                 'unit_type' => $unit->unit_type,
                 'production_year' => $unit->production_year,
                 'serial_number_unit' => $unit->serial_number_unit,
