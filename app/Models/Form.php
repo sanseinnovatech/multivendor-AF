@@ -47,7 +47,7 @@ class Form extends Model
             if (PermissionHelper::IsOperator()) {
                 return $query->whereHas('typeUnit', function ($q) {
                     $q->where('name', 'like', '%excavator%')
-                      ->orWhere('name', 'like', '%loader%');
+                        ->orWhere('name', 'like', '%loader%');
                 });
             } else {
                 return $query->whereHas('typeUnit', function ($q) {

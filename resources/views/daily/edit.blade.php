@@ -22,6 +22,9 @@
 
             <div class="accordion" id="accordionExample">
                 @foreach ($daily->form->sections as $index => $section)
+                    @if (count($section->items) == 0)
+                        @continue
+                    @endif
                     <div class="accordion-item shadow-sm mb-2">
                         <h2 class="accordion-header border border-b">
                             <div class="d-flex justify-content-between align-items-center w-100 pe-4">
@@ -33,8 +36,7 @@
                             </div>
                         </h2>
 
-                        <div id="section-{{ $index }}" class="accordion-collapse collapse"
-                            data-bs-parent="#accordionExample">
+                        <div id="section-{{ $index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
                             <div class="accordion-body">
                                 <div class="table-responsive">
                                     <table class="table table-hover table-striped table-condensed table-bordered table-sm">
@@ -57,17 +59,14 @@
                                                     $statusItem = $item->status->pluck('name')->toArray();
                                                 @endphp
                                                 <tr>
-                                                    <input type="hidden"
-                                                        name="forms_items_id[{{ $index }}][{{ $key }}]"
+                                                    <input type="hidden" name="forms_items_id[{{ $index }}][{{ $key }}]"
                                                         value="{{ $item->id }}">
 
                                                     <td>{{ $item->name }}</td>
 
                                                     <td style="width: 30%">
-                                                        <input type="text"
-                                                            name="catatan[{{ $index }}][{{ $key }}]"
-                                                            class="form-control"
-                                                            value="{{ $currentDailyItem->catatan ?? '' }}">
+                                                        <input type="text" name="catatan[{{ $index }}][{{ $key }}]"
+                                                            class="form-control" value="{{ $currentDailyItem->catatan ?? '' }}">
                                                     </td>
 
                                                     @foreach ($status as $statusKey => $stTd)
@@ -79,8 +78,7 @@
                                                             <input required type="radio" class="btn-check"
                                                                 name="status[{{ $index }}][{{ $key }}]"
                                                                 id="status-{{ $index }}-{{ $key }}-{{ $statusKey }}"
-                                                                value="{{ $stTd->id }}"
-                                                                {{ $isChecked ? 'checked' : '' }}>
+                                                                value="{{ $stTd->id }}" {{ $isChecked ? 'checked' : '' }}>
                                                             @if ($stTd->name === 'Baik' && in_array('Baik', $statusItem))
                                                                 <label class="btn btn-outline-success"
                                                                     for="status-{{ $index }}-{{ $key }}-{{ $statusKey }}">{{ $stTd->name }}</label>
@@ -110,7 +108,8 @@
             {{-- Note Tambahan --}}
             <div class="col-lg-12 mt-4">
                 <div class="form-group mb-3">
-                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5" placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
+                    <textarea name="downtime_note" id="downtime_note" class="form-control" cols="30" rows="5"
+                        placeholder="Note">{{ $daily->downtime_note ?? '' }}</textarea>
                 </div>
             </div>
             <div class="d-flex justify-content-between">
@@ -145,7 +144,7 @@
         let isSubmitted = false;
         const dailyId = "{{ $daily->id }}";
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             // Jika user sudah pernah keluar dari halaman tanpa submit
             const isCanceled = localStorage.getItem(`daily_canceled_${dailyId}`);
             if (isCanceled) {
@@ -159,7 +158,7 @@
             }
 
             // Validasi dan submit form
-            $('form').on('submit', function(e) {
+            $('form').on('submit', function (e) {
                 let valid = true;
                 let firstInvalid = null;
                 isSubmitted = true;
@@ -169,7 +168,7 @@
 
                 // Loop tiap input radio unik berdasarkan nama
                 const radioNames = [];
-                $('input[type="radio"]').each(function() {
+                $('input[type="radio"]').each(function () {
                     const name = $(this).attr('name');
                     if (!radioNames.includes(name)) {
                         radioNames.push(name);
@@ -177,7 +176,7 @@
                 });
 
                 // Periksa setiap pertanyaan
-                radioNames.forEach(function(name) {
+                radioNames.forEach(function (name) {
                     const group = $(`input[name='${name}']`);
                     const hasChecked = group.is(':checked');
 
@@ -241,7 +240,7 @@
             });
 
             // Hapus tanda * kalau user pilih salah satu radio
-            $(document).on('change', 'input[type="radio"]', function() {
+            $(document).on('change', 'input[type="radio"]', function () {
                 const name = $(this).attr('name');
                 const firstRow = $(`input[name='${name}']`).first().closest('tr');
                 firstRow.find('td:first span.text-danger').remove();
@@ -249,7 +248,7 @@
         });
 
         // Saat user keluar dari halaman (klik back / close tab / reload)
-        window.addEventListener('beforeunload', function(e) {
+        window.addEventListener('beforeunload', function (e) {
             if (!isSubmitted) {
                 const url = `/daily-report/${dailyId}`;
                 const csrfToken = '{{ csrf_token() }}';

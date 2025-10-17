@@ -225,13 +225,14 @@
 
                     },
                     error: function (xhr) {
-                        let message = xhr.responseJSON?.message ||
-                            'Terjadi kesalahan saat update.';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Update',
-                            text: message
-                        });
+                        // let message = xhr.responseJSON?.message ||
+                        //     'Terjadi kesalahan saat update.';
+                        // Swal.fire({
+                        //     icon: 'error',
+                        //     title: 'Gagal Update',
+                        //     text: message
+                        // });
+                        handleValidationErrors(xhr, form);
                     }
                 });
             })
