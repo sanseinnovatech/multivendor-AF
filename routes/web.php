@@ -79,6 +79,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/get-form-by-unit/{id}', [ChecklistController::class, 'getByType'])->name('get-form-by-type-unit');
     Route::post('/daily-report/download-all', [DailyController::class, 'downloadAll'])->name('daily-report.downloadAll');
     Route::get('/stbm/pdf/{id}', [StbmController::class, 'donwloadPdf'])->name('stbm.pdf');
+    // Route::get('/history', [DailyController::class, 'create']);
 });
 
 
