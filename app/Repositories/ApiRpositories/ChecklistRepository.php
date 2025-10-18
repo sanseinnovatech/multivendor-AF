@@ -156,6 +156,7 @@ class ChecklistRepository implements ChecklistRepositoryInterface
 
     public function getHistory($userId = null, $isAdmin = false, $shiftId = null, $sitesId = null, $date = null, $search = null)
     {
+        $date = $date ?? now();
         $allAccess = PermissionHelper::hasAllAccess();
         $query = Daily::select([
             'dailies.id',
