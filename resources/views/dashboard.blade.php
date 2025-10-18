@@ -52,32 +52,32 @@
                             </div>
                             <div class="card-body d-flex gap-4 flex-wrap">
                                 @foreach ($site->units->sortBy(function ($item) {
-                                        if (Str::startsWith($item->unit_code, 'L-')) {
-                                            return 1;
-                                        }
-                                        if (Str::startsWith($item->unit_code, 'E-')) {
-                                            return 2;
-                                        }
-                                        if (Str::startsWith($item->unit_code, 'DT-')) {
-                                            return 3;
-                                        }
-                                        if (Str::startsWith($item->unit_code, 'S-')) {
-                                            return 4;
-                                        }
-                                        return 5;
-                                    }) as $item)
+            if (Str::startsWith($item->unit_code, 'L-')) {
+                return 1;
+            }
+            if (Str::startsWith($item->unit_code, 'E-')) {
+                return 2;
+            }
+            if (Str::startsWith($item->unit_code, 'DT-')) {
+                return 3;
+            }
+            if (Str::startsWith($item->unit_code, 'S-')) {
+                return 4;
+            }
+            return 5;
+        }) as $item)
                                     @php
                                         $status =
                                             $groupedBySiteShift[$item->id . '_' . $shift->id]->status_checklist ??
                                             'Belum Checklist';
 
                                         $map = [
-                                            'Baik' => ['color' => 'info', 'label' => 'Baik'],
-                                            'Cukup' => ['color' => 'success', 'label' => 'Cukup'],
-                                            'Rusak' => ['color' => 'danger', 'label' => 'Rusak'],
+                                            'Baik' => ['color' => 'blue', 'label' => 'Baik'],
+                                            'Cukup' => ['color' => 'orange', 'label' => 'Cukup'],
+                                            'Rusak' => ['color' => 'red', 'label' => 'Rusak'],
                                             'Rusak Fatal' => ['color' => 'black', 'label' => 'Rusak Fatal'],
-                                            'Belum Checklist' => ['color' => 'primary', 'label' => 'Belum Checklist'],
-                                            'N/A' => ['color' => 'secondary', 'label' => 'N/A'],
+                                            'Belum Checklist' => ['color' => 'black', 'label' => 'Belum Checklist'],
+                                            'N/A' => ['color' => 'black', 'label' => 'N/A'],
                                         ];
 
                                         $prefix = strtolower(strtok($item->unit_code, '-'));
