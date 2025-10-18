@@ -215,8 +215,12 @@ class ChecklistRepository implements ChecklistRepositoryInterface
                 });
             })
             ->orderBy('dailies.id', 'desc');
+        $isDriverOperator = in_array(strtolower(auth()->user()->role->role), ["driver", "operator"]);
 
-        if (!$allAccess && $userId !== null) {
+        // if (!$allAccess && $userId !== null) {
+        //     $query->where('dailies.user_id', $userId);
+        // }
+        if ($isDriverOperator) {
             $query->where('dailies.user_id', $userId);
         }
 
