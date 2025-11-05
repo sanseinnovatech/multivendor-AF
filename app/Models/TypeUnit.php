@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class TypeUnit extends Model
+class TypeUnit extends TenantModel
 {
     use HasFactory;
-    protected $table = "type_units";
-    protected $fillable = ["name"];
+
+    // Pastikan sesuai dengan nama tabel di DB kamu
+    protected $table = 'type_units';
+
+    protected $fillable = ['name'];
 
     public function units()
     {

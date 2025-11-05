@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Providers\RouteServiceProvider;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,18 +9,30 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RedirectIfAuthenticated
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
-        $guards = empty($guards) ? [null] : $guards;
+        // Jika guard tidak disebut, fallback ke ['web','central'] agar aman
+        $guards = empty($guards) ? ['web','central'] : $guards;
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                $vendor = $request->route('vendor');
+
+                if ($guard === 'web') {
+                    // sudah login sebagai TENANT
+                    // pastikan ada vendor; jika tidak ada, jangan paksa redirect
+                    if ($vendor) {
+                        return redirect()->route('tenant.dashboard', ['vendor' => $vendor]);
+                    }
+                    // kalau tidak ada vendor, biarkan lanjut (hindari loop di central)
+                    continue;
+                }
+
+                if ($guard === 'central') {
+                    // sudah login sebagai CENTRAL
+                    // di central context memang tanpa vendor
+                    return redirect()->route('central.dashboard');
+                }
             }
         }
 

@@ -93,404 +93,194 @@
     @include('daily.modal.add')
     @include('daily.modal.edit')
 @endsection
+@php($vendor = request()->route('vendor'))
+
 @push('extraJS')
-    <script>
-        @if (session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: "{{ session('success') }}",
-                timer: 2000,
-                showConfirmButton: false
-            });
-        @endif
+<script>
+/* ====== Global AJAX CSRF (hindari 419) ====== */
+$.ajaxSetup({
+  headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+});
 
-        @if (session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: "{{ session('error') }}",
-            });
-        @endif
-    </script>
-    <script type="text/javascript">
-        $(document).ready(function() {
-            let table;
-            $(function() {
-                table = $('#activeTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('daily-report.index') }}",
-                        data: function(d) {
-                            d.option = "active";
-                            if ($('#location_id').val() !== 'all') {
-                                d.location_id = $('#location_id').val();
-                            }
-                            if ($('#shift_id').val() !== 'all') {
-                                d.shift_id = $('#shift_id').val();
-                            }
-                            if ($('#tanggal').val() !== 'all') {
-                                d.tanggal = $('#tanggal').val();
-                            }
-                        },
-                        error: function(e) {
-                            console.log(e);
-                        }
-                    },
-                    columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
-                    ],
-                    columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'code_report',
-                            name: 'code_report'
-                        },
-                        {
-                            data: 'vehicle',
-                            name: 'vehicle'
-                        },
-                        {
-                            data: 'Checklist',
-                            name: 'Checklist'
-                        },
-                        {
-                            data: 'date',
-                            name: 'date',
-                            render: function(data, type, row) {
-                                if (!data) return '-';
+$(function () {
+  /* ====== URL berbasis vendor ====== */
+  const VENDOR                 = @json($vendor);
+  const INDEX_URL              = @json(route('daily-report.index',       ['vendor'=> $vendor]));
+  const DOWNLOAD_ALL_URL       = @json(route('daily-report.downloadAll', ['vendor'=> $vendor]));
+  const SHOW_URL_TPL           = @json(route('daily-report.show',        ['vendor'=> $vendor, 'daily_report'=>'__ID__']));
+  const DESTROY_URL_TPL        = @json(route('daily-report.destroy',     ['vendor'=> $vendor, 'daily_report'=>'__ID__']));
+  const FORMS_BY_UNIT_TPL      = @json(route('daily-report.formsByUnit', ['vendor'=> $vendor, 'unit'=>'__UNIT__']));
 
-                                const d = new Date(data);
-                                const pad = (n) => String(n).padStart(2, '0');
+  /* ====== DataTables (biarkan konfigurasi kolommu seperti semula) ====== */
+  const table = $('#activeTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: INDEX_URL,
+      data: function(d){
+        d.option = 'active';
+        const loc = $('#location_id').val(),
+              sh  = $('#shift_id').val(),
+              tgl = $('#tanggal').val();
+        if (loc && loc !== 'all') d.location_id = loc;
+        if (sh  && sh  !== 'all') d.shift_id    = sh;
+        if (tgl)                  d.tanggal     = tgl;
+      },
+      error: (e)=> console.error('datatable error:', e?.responseText || e)
+    },
+    columnDefs: [{ width: "50px", targets: 0 }],
+    columns: [
+      { data:'DT_RowIndex', name:'DT_RowIndex', className:'text-center', orderable:false, searchable:false },
+      { data:'code_report', name:'code_report' },
+      { data:'vehicle',     name:'vehicle' },
+      { data:'Checklist',   name:'Checklist' },
+      { data:'date',        name:'date',
+        render: (data) => {
+          if (!data) return '-';
+          const d=new Date(data), pad=n=>String(n).padStart(2,'0');
+          return `${pad(d.getDate())}-${pad(d.getMonth()+1)}-${d.getFullYear()} | ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+      },
+      { data:'location',    name:'location' },
+      { data:'user',        name:'user' },
+      { data:'shift',       name:'shift', render:(v)=> 'Shift - ' + v },
+      { data:'status_checklist', name:'status_checklist' },
+      { data:'rusak_count', name:'rusak_count' },
+      { data:'action',      name:'action', orderable:false, searchable:false },
+    ]
+  });
 
-                                const day = pad(d.getDate());
-                                const month = pad(d.getMonth() + 1);
-                                const year = d.getFullYear();
+  /* ====== Filter ====== */
+  $('#btnFilter').on('click', ()=> table.ajax.reload());
 
-                                const hours = pad(d.getHours());
-                                const minutes = pad(d.getMinutes());
-                                const seconds = pad(d.getSeconds());
+  /* ====== Cetak ZIP (tetap) ====== */
+  $('#btnCetak').on('click', function(e){
+    e.preventDefault();
+    const site_id = $('#location_id').val(),
+          shift_id= $('#shift_id').val(),
+          tanggal = $('#tanggal').val();
 
-                                return `${day} -${month} -${year} | ${hours}:${minutes}:${seconds}`;
-                            }
-                        },
-                        {
-                            data: 'location',
-                            name: 'location'
-                        },
-                        {
-                            data: 'user',
-                            name: 'user'
-                        },
-                        {
-                            data: 'shift',
-                            name: 'shift',
-                            render: function(data, type, row) {
-                                return 'Shift - ' + data;
-                            }
-                        },
-                        {
-                            data: 'status_checklist',
-                            name: 'status_checklist'
-                        },
-                        {
-                            data: 'rusak_count',
-                            name: 'rusak_count'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
-                    ]
-                });
+    if (!site_id || site_id === 'all' || !shift_id || shift_id === 'all') {
+      Swal.fire({icon:'error', title:'Oops...', text:'Silakan pilih Sites dan Shift terlebih dahulu!'});
+      return;
+    }
 
-                $("#btnFilter").on("click", () => {
-                    table.ajax.reload();
-                })
-            });
+    Swal.fire({title:'Sedang menyiapkan file...', allowOutsideClick:false, didOpen:()=>Swal.showLoading()});
 
-            $('#btnCetak').on('click', function(e) {
-                e.preventDefault();
+    $.ajax({
+      url:  DOWNLOAD_ALL_URL,
+      type: 'POST',
+      data: { site_id, shift_id, tanggal },           // CSRF lewat header (ajaxSetup)
+      xhrFields: { responseType:'blob' },
+      success: function(data, status, xhr){
+        Swal.close();
 
-                let site_id = $('#location_id').val();
-                let shift_id = $('#shift_id').val();
-                let tanggal = $('#tanggal').val();
+        const ct = xhr.getResponseHeader('Content-Type') || '';
+        if (ct.includes('application/json')) {
+          const fr = new FileReader();
+          fr.onload = () => {
+            let msg = 'Terjadi kesalahan.';
+            try { const j = JSON.parse(fr.result || '{}'); if (j.error) msg = j.error; } catch {}
+            Swal.fire({icon:'error', title:'Gagal!', text: msg});
+          };
+          fr.readAsText(data);
+          return;
+        }
 
-                if (!site_id || site_id == "all" || !shift_id || shift_id == "all") {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'Silakan pilih Sites dan Shift terlebih dahulu!',
-                        confirmButtonColor: '#3085d6'
-                    });
-                    return;
-                }
+        let filename = `Laporan_PDF_${tanggal}.zip`;
+        const cd = xhr.getResponseHeader('Content-Disposition') || '';
+        const m  = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(cd);
+        if (m && m[1]) filename = m[1].replace(/['"]/g,'');
 
-                Swal.fire({
-                    title: 'Sedang menyiapkan file...',
-                    text: 'Mohon tunggu sebentar',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
+        const blob = new Blob([data], {type:'application/zip'});
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
 
-                $.ajax({
-                    url: "{{ route('daily-report.downloadAll') }}",
-                    type: 'POST',
-                    data: {
-                        _token: "{{ csrf_token() }}",
-                        site_id: site_id,
-                        shift_id: shift_id,
-                        tanggal: tanggal
-                    },
-                    xhrFields: {
-                        responseType: 'blob' // supaya bisa handle file zip
-                    },
-                    success: function(data, status, xhr) {
-                        Swal.close();
-                        // ðŸ§  Cek apakah responsenya JSON error (bukan file)
-                        const contentType = xhr.getResponseHeader('Content-Type');
-                        console.log(xhr);
-                        if (contentType && contentType.indexOf('application/json') !== -1) {
-                            // Konversi blob ke JSON
-                            const reader = new FileReader();
-                            reader.onload = function() {
-                                const json = JSON.parse(reader.result);
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Gagal!',
-                                    text: json.error ||
-                                        'Terjadi kesalahan tidak diketahui.'
-                                });
-                            };
-                            reader.readAsText(data);
-                            return;
-                        }
-                        let disposition = xhr.getResponseHeader('Content-Disposition');
-                        let filename = `Laporan_PDF_${tanggal}.zip`; // default
+        Swal.fire({icon:'success', title:'Berhasil!', text:'File ZIP berhasil didownload.'});
+      },
+      error: function(xhr){
+        Swal.close();
+        let msg = 'Folder atau file tidak ada';
+        try { const j = JSON.parse(xhr.responseText); if (j.error) msg = j.error; } catch {}
+        Swal.fire({icon:'error', title:'Gagal!', text: msg });
+      }
+    });
+  });
 
-                        if (disposition && disposition.indexOf('filename=') !== -1) {
-                            let matches = disposition.match(
-                                /filename[^;=\n]=((['"]).?\2|[^;\n]*)/);
-                            if (matches != null && matches[1]) {
-                                filename = matches[1].replace(/['"]/g, '');
-                            }
-                        }
-                        // âœ… Kalau bukan JSON (berarti zip)
-                        const blob = new Blob([data], {
-                            type: 'application/zip'
-                        });
-                        const link = document.createElement('a');
-                        link.href = window.URL.createObjectURL(blob);
-                        link.download = filename;
-                        link.click();
+  /* ====== Cetak/Preview per item (tetap) ====== */
+  $(document).on('click', '.pdf', function(){
+    const id = $(this).data('id');
+    Swal.fire({
+      icon:'info', title:'Cetak atau Preview?', showCancelButton:true, showDenyButton:true,
+      confirmButtonText:'Cetak PDF', denyButtonText:'Preview', cancelButtonText:'Batal'
+    }).then((res)=>{
+      const url = SHOW_URL_TPL.replace('__ID__', id);
+      if (res.isConfirmed)      window.location.href = url;
+      else if (res.isDenied)    window.open(url + '?isPreview=true','_blank');
+    });
+  });
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: 'File ZIP berhasil didownload.',
-                            confirmButtonColor: '#3085d6'
-                        });
-                    },
-                    error: function(xhr) {
+  /* ====== HAPUS — diperbaiki ====== */
+  $(document).on('click', '.delete', function(){
+    const id = $(this).data('id');
 
-                        Swal.close();
+    Swal.fire({
+      title:'Apakah kamu yakin?',
+      text:'Data akan dihapus permanen!',
+      icon:'warning',
+      showCancelButton:true,
+      confirmButtonColor:'#d33',
+      confirmButtonText:'Ya, hapus',
+      cancelButtonText:'Batal'
+    }).then((r)=>{
+      if (!r.isConfirmed) return;
 
-                        // let message = 'Terjadi kesalahan saat membuat file ZIP.';
-                        let message = xhr;
-                        try {
-                            const json = JSON.parse(xhr.responseText);
-                            if (json.error) message = json.error;
-                        } catch (e) {}
+      $.ajax({
+        url:  DESTROY_URL_TPL.replace('__ID__', id),
+        type: 'DELETE',                          // <-- pakai HTTP DELETE langsung
+        // CSRF sudah lewat header (ajaxSetup)
+        success: function(resp){
+          Swal.fire('Terhapus!', resp?.message || 'Berhasil', 'success');
+          table.ajax.reload(null,false);
+        },
+        error: function(xhr){
+          let msg = 'Tidak dapat menghapus data.';
+          // tampilkan pesan valid dari server
+          try {
+            const j = JSON.parse(xhr.responseText);
+            msg = j.message || j.error || msg;
+          } catch {}
+          Swal.fire('Gagal!', msg, 'error');
+        }
+      });
+    });
+  });
 
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal!',
-                            text: "Folder atau file tidak ada"
-                        });
-                    }
-                });
-            });
+  /* ====== (Opsional) isi checklist by unit ====== */
+  const $unit = $('#unit_id'), $form = $('#form_id');
+  function fillForms(forms){
+    $form.empty().append(new Option('- Pilih Checklist -',''));
+    (forms || []).forEach(f => $form.append(new Option(f.title, f.id)));
+    if ($form.data('select2')) $form.trigger('change.select2');
+  }
+  function setLoading(b){ $form.prop('disabled', b); if(b){ $form.empty().append(new Option('Memuat checklist...','')); } }
 
-
-            // tambah
-            // $('#formTambah').on('submit', function (e) {
-            //     e.preventDefault();
-            //     const form = $(this);
-            //     const name = $('#name').val();
-            //     if (!name) {
-            //         Swal.fire({
-            //             icon: 'warning',
-            //             title: 'Validasi Gagal',
-            //             text: 'shift wajib diisi.'
-            //         });
-            //         return;
-            //     }
-
-            //     $.ajax({
-            //         url: '{{ route('daily-report.store') }}',
-            //         method: 'POST',
-            //         headers: {
-            //             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            //         },
-            //         data: form.serialize(),
-            //         success: function (response) {
-            //             $('#modalTambah').modal('hide');
-            //             form.trigger("reset");
-
-            //             Swal.fire({
-            //                 icon: 'success',
-            //                 title: 'Berhasil!',
-            //                 text: response.message,
-            //                 timer: 2000,
-            //                 showConfirmButton: false
-            //             });
-
-            //             $('.data-table').DataTable().ajax.reload();
-            //         },
-            //         error: function (xhr) {
-            //             let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-            //             Swal.fire({
-            //                 icon: 'error',
-            //                 title: 'Gagal Menyimpan',
-            //                 text: message
-            //             });
-            //         }
-            //     });
-            // });
-
-            // edit
-            $(document).on('click', '.edit', function() {
-                let id = $(this).data('id');
-                let name = $(this).data('name');
-                let actions = $(this).data('actions');
-
-                $('#edit-id').val(id);
-                $('#edit-name').val(name);
-                $('#modalEdit').modal('show');
-            });
-
-            $(document).on('click', '.pdf', function() {
-                const id = $(this).data('id');
-
-
-                Swal.fire({
-                    icon: 'info',
-                    title: 'Informasi',
-                    text: "{{ session('success') }}",
-                    showCancelButton: true,
-                    showDenyButton: true,
-                    confirmButtonText: 'Cetak Pdf',
-                    denyButtonText: 'Preview',
-                    cancelButtonText: 'Batal',
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        const url = `/daily-report/${id}`;
-                        window.location.href = url;
-                    } else if (result.isDenied) {
-                        const url = `/daily-report/${id}?isPreview=true`;
-                        window.open(url, '_blank'); // ubah URL sesuai kebutuhan
-                    } else if (result.dismiss === Swal.DismissReason.cancel) {
-                        // Aksi ketika tombol Batal ditekan
-                        console.log('Aksi dibatalkan');
-                    }
-                });
-            });
-
-            // Handle form submit edit
-            $('#formEdit').on('submit', function(e) {
-                e.preventDefault();
-                const form = $(this);
-
-                let id = $('#edit-id').val();
-                let name = $('#edit-name').val().trim();
-
-                if (!name) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Nama shift wajib diisi.'
-                    });
-                    return;
-                }
-
-                $.ajax({
-                    url: `/daily-report/${id}`,
-                    type: 'PUT',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function(response) {
-                        $('#modalEdit').modal('hide');
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
-
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function(xhr) {
-                        let message = xhr.responseJSON?.message ||
-                            'Terjadi kesalahan saat update.';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Update',
-                            text: message
-                        });
-                    }
-                });
-            });
-            // delete
-            $(document).on("click", ".delete", function() {
-                var id = $(this).data("id");
-
-                Swal.fire({
-                    title: 'Apakah kamu yakin?',
-                    text: "Data akan dihapus secara permanen!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonColor: '#d33',
-                    confirmButtonText: 'Ya, hapus!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: '/daily-report/' + id,
-                            type: 'DELETE',
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                            },
-                            success: function(res) {
-                                Swal.fire('Terhapus!', res.message, 'success');
-                                $('.data-table').DataTable().ajax.reload();
-                            },
-                            error: function(xhr) {
-                                Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
-                            }
-                        });
-                    }
-                });
-            });
-            $('#btnFilter').on('click', function() {
-                table.ajax.reload();
-            });
-        })
-    </script>
+  $unit?.on('change', function(){
+    const unitId = $(this).val();
+    if (!unitId) return fillForms([]);
+    setLoading(true);
+    const url = FORMS_BY_UNIT_TPL.replace('__UNIT__', encodeURIComponent(unitId));
+    $.getJSON(url)
+      .done(res => fillForms(res.forms || []))
+      .fail(xhr => {
+        fillForms([]);
+        let msg = xhr.responseJSON?.message || 'Gagal memuat checklist';
+        Swal.fire({icon:'error', title:'Gagal', text: msg});
+      })
+      .always(()=> setLoading(false));
+  });
+});
+</script>
 @endpush

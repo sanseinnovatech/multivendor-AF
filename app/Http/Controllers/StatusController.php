@@ -6,6 +6,9 @@ use App\Interfaces\StatusRepositoryInterface;
 use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use InvalidArgumentException;
 
 class StatusController extends Controller
 {
@@ -16,105 +19,123 @@ class StatusController extends Controller
         $this->status = $status;
     }
 
+    /** LIST */
     public function index()
     {
         $canCreate = PermissionHelper::hasPermission("status-checklist")->create;
-        $option = request()->option;
-        $status = $this->status->datatable();
+
+        // Ambil 2 dataset: active & trash (kalau ada). Fallback ke active kalau trash belum diimplement.
+        $dataActive = $this->status->datatable();
+        $dataTrash  = method_exists($this->status, 'datatableTrash')
+            ? $this->status->datatableTrash()
+            : $this->status->datatable();
+
         if (request()->ajax()) {
-            return $this->datatable($status);
+            $isActive = request()->option === 'active';
+            return $this->datatable($isActive ? $dataActive : $dataTrash);
         }
-        return view("master-data.status.index", compact("status", "canCreate"));
+
+        return view("master-data.status.index", compact("canCreate"));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
+    /** CREATE */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:20',
         ]);
 
-        $this->status->create(request()->all());
-
-        return response()->json(['message' => 'Status berhasil ditambahkan.']);
+        try {
+            $this->status->create($validated);
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Status berhasil ditambahkan.'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Gagal menambahkan status: '.$e->getMessage()
+            ], 500);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    /** UPDATE pakai ID mentah (sejalan dengan contohmu) */
+    public function update(Request $request, string $vendor, string $id) // ⬅️
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:20',
-
         ]);
 
-        $this->status->update($id, [
-            "name" => $request->name
-        ]);
-
+        $this->status->update($id, ['name' => $validated['name']]);
         return response()->json(['message' => 'Status berhasil diupdate.']);
     }
 
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    /** DESTROY / RESTORE / FORCE-DELETE pakai opsi seperti LocationController */
+    public function destroy(string $vendor, string $id)  // ⬅️
     {
+        $option = request('option', 'delete'); // delete|restore|force-delete
+        match ($option) {
+            'delete'       => $this->status->delete($id),
+            'restore'      => $this->status->restore($id),       // butuh SoftDeletes + repo method
+            'force-delete' => $this->status->forceDelete($id),   // butuh SoftDeletes + repo method
+            default        => throw new \InvalidArgumentException('Invalid option'),
+        };
 
-        $this->status->delete($id);
-        return response()->json(data: ['message' => 'Status berhasil dihapus.']);
+        return response()->json(['message' => 'Aksi status berhasil.']);
     }
 
+    /** Helper untuk cek metode pada repository (mengembalikan bool) */
+    private function ensureRepo(string $method): bool
+    {
+        if (!method_exists($this->status, $method)) {
+            throw new \BadMethodCallException("Repository tidak mendukung {$method}().");
+        }
+        return true;
+    }
+
+    /** DATATABLE HELPER (aksi menyesuaikan tab) */
     public function datatable($data)
     {
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("status-checklist")->update;
-                $canDelete = PermissionHelper::hasPermission("status-checklist")->delete;
+                $isActiveTab = request()->option == "active";
+                $canEdit     = PermissionHelper::hasPermission("status-checklist")->update && $isActiveTab;
+                $canDelete   = PermissionHelper::hasPermission("status-checklist")->delete;
+
                 if (!$canEdit && !$canDelete) {
                     return "<span class='text-muted fst-italic'>Only View</span>";
                 }
-                $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= $canEdit && request()->option == "active" ?
-                    '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-name="' . $row->name . '"
-                                class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
 
-                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
+                $btn  = "<div class='d-flex gap-2'>";
 
-                $actionBtn .= "</div>";
-                return $actionBtn;
+                if ($canEdit) {
+                    $btn .= '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm"
+                                data-id="'.e($row->id).'"
+                                data-name="'.e($row->name).'">
+                                <i class="fa fa-pencil"></i></a>';
+                }
+
+                if ($canDelete && $isActiveTab) {
+                    // soft delete
+                    $btn .= '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm"
+                                data-id="'.e($row->id).'" data-option="delete">
+                                <i class="fa fa-trash"></i></a>';
+                } elseif ($canDelete && !$isActiveTab) {
+                    // restore
+                    $btn .= '<a href="javascript:void(0)" class="delete btn btn-warning btn-sm"
+                                data-id="'.e($row->id).'" data-option="restore">
+                                <i class="fa fa-trash-arrow-up"></i></a>';
+
+                    // (opsional) force delete permanen:
+                    // $btn .= '<a href="javascript:void(0)" class="delete btn btn-outline-danger btn-sm"
+                    //             data-id="'.e($row->id).'" data-option="force-delete">
+                    //             <i class="fa fa-ban"></i></a>';
+                }
+
+                $btn .= "</div>";
+                return $btn;
             })
             ->rawColumns(['action'])
             ->make(true);

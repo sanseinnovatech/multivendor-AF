@@ -84,7 +84,7 @@ class ManufactureController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $vendor, string $id)  // ✅
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -105,10 +105,7 @@ class ManufactureController extends Controller
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(string $vendor, string $id)  // ✅
     {
         try {
             $this->manufactureRepository->delete($id);
@@ -143,7 +140,7 @@ class ManufactureController extends Controller
                 if (!$canEdit && !$canDelete) {
                     return "<span class='text-muted fst-italic'>Only View</span>";
                 }
-                
+
                 $actionBtn = "<div class='d-flex gap-2'>";
                 $actionBtn .= $canEdit ? '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm" data-id="' . $row->id . '" data-name="' . $row->name . '"><i class="fa fa-pencil"></i></a> ' : "";
                 $actionBtn .= $canDelete ? '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm" data-id="' . $row->id . '"><i class="fa fa-trash"></i></a>' : "";

@@ -27,188 +27,118 @@
     @include('swp.modal.add')
     @include('swp.modal.edit')
 @endsection
+@php($vendor = request()->route('vendor'))
 @push('extraJS')
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $(function() {
-                var table = $('#activeTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('swp.index') }}",
-                        data: function(d) {
-                            d.option = "active";
-                        },
-                    },
-                    columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
-                    ],
-                    columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'title',
-                            name: 'title'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
-                    ]
-                });
-            });
+<script>
+$(function () {
+  // DataTables
+  var table = $('#activeTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      // ✅ sertakan vendor
+      url: "{{ route('swp.index', ['vendor' => $vendor]) }}",
+      data: function (d) { d.option = "active"; },
+    },
+    columnDefs: [{ width: "50px", targets: 0 }],
+    columns: [
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', className:'text-center', orderable:false, searchable:false },
+      { data: 'title',       name: 'title' },
+      { data: 'action',      name: 'action', orderable:false, searchable:false },
+    ]
+  });
 
-            $('#formTambah').on('submit', function(e) {
-                e.preventDefault();
+  /* ============ CREATE (FormData) ============ */
+  $('#formTambah').on('submit', function (e) {
+    e.preventDefault();
+    const form = this;
 
-                const form = $(this);
-                const title = $('#title').val().trim();
-                const file = $('#file').val();
+    const title = ($('#title').val() || '').trim();
+    const file  = $('#file')[0]?.files?.[0];
+    if (!title || !file) {
+      Swal.fire({ icon:'warning', title:'Validasi Gagal', text:'Judul dan file wajib diisi.' });
+      return;
+    }
 
-                if (!title || !file) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Judul dan file wajib diisi.'
-                    });
-                    return;
-                }
+    const fd = new FormData(form);
+    $.ajax({
+      url: "{{ route('swp.store', ['vendor' => $vendor]) }}",  // ✅
+      method: 'POST',
+      data: fd, processData: false, contentType: false,
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+      success: function (res) {
+        $('#modalTambah').modal('hide');
+        form.reset();
+        Swal.fire({ icon:'success', title:'Berhasil!', text:res.message, timer:2000, showConfirmButton:false });
+        table.ajax.reload();
+      },
+      error: function (xhr) {
+        Swal.fire({ icon:'error', title:'Gagal Menyimpan', text: xhr.responseJSON?.message || 'Terjadi kesalahan' });
+      }
+    });
+  });
 
-                const formData = new FormData(this);
+  /* ============ EDIT (open modal) ============ */
+  $(document).on('click', '.edit', function () {
+    $('#edit-id').val($(this).data('id'));
+    $('#edit-title').val($(this).data('title'));
+    $('#modalEdit').modal('show');
+  });
 
-                $.ajax({
-                    url: '{{ route('swp.store') }}',
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: formData,
-                    processData: false,
-                    contentType: false,
-                    success: function(response) {
-                        $('#modalTambah').modal('hide');
-                        form.trigger("reset");
+  /* ============ UPDATE (FormData + _method=PUT) ============ */
+  $('#formEdit').on('submit', function (e) {
+    e.preventDefault();
+    const id    = $('#edit-id').val();
+    const title = ($('#edit-title').val() || '').trim();
+    if (!title) {
+      Swal.fire({ icon:'warning', title:'Validasi Gagal', text:'Judul wajib diisi.' }); return;
+    }
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+    const fd = new FormData(this);
+    fd.append('_method','PUT'); // spoof PUT
 
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function(xhr) {
-                        let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Menyimpan',
-                            text: message
-                        });
-                    }
-                });
-            });
+    $.ajax({
+      // ✅ prefix vendor
+      url: "/{{ $vendor }}/swp/" + encodeURIComponent(id),
+      method: 'POST',
+      data: fd, processData:false, contentType:false,
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+      success: function (res) {
+        $('#modalEdit').modal('hide');
+        Swal.fire({ icon:'success', title:'Berhasil!', text:res.message, timer:2000, showConfirmButton:false });
+        table.ajax.reload();
+      },
+      error: function (xhr) {
+        Swal.fire({ icon:'error', title:'Gagal Update', text: xhr.responseJSON?.message || 'Terjadi kesalahan saat update.' });
+      }
+    });
+  });
 
-
-            // edit
-            $(document).on('click', '.edit', function() {
-                let id = $(this).data('id');
-                let title = $(this).data('title');
-
-                $('#edit-id').val(id);
-                $('#edit-title').val(title);
-                $('#modalEdit').modal('show');
-            });
-
-            // Handle form submit edit
-            $('#formEdit').on('submit', function(e) {
-                e.preventDefault();
-                const form = $(this);
-
-                let id = $('#edit-id').val();
-                let title = $('#edit-title').val().trim();
-
-                if (!title) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Judul wajib diisi.'
-                    });
-                    return;
-                }
-
-                $.ajax({
-                    url: `/swp/${id}`,
-                    type: 'PUT',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function(response) {
-                        $('#modalEdit').modal('hide');
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
-
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function(xhr) {
-                        let message = xhr.responseJSON?.message ||
-                            'Terjadi kesalahan saat update.';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Update',
-                            text: message
-                        });
-                    }
-                });
-            });
-            // delete
-            $(document).on("click", ".delete", function() {
-                var id = $(this).data("id");
-
-                Swal.fire({
-                    title: 'Apakah kamu yakin?',
-                    text: "Data akan dihapus secara permanen!",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonColor: '#d33',
-                    confirmButtonText: 'Ya, hapus!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: '/swp/' + id,
-                            type: 'DELETE',
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                            },
-                            success: function(res) {
-                                Swal.fire('Terhapus!', res.message, 'success');
-                                $('.data-table').DataTable().ajax.reload();
-                            },
-                            error: function(xhr) {
-                                Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
-                            }
-                        });
-                    }
-                });
-            });
-        })
-    </script>
+  /* ============ DELETE (spoof DELETE) ============ */
+  $(document).on('click', '.delete', function () {
+    var id = $(this).data('id');
+    Swal.fire({
+      title:'Apakah kamu yakin?', text:'Data akan dihapus secara permanen!', icon:'warning',
+      showCancelButton:true, confirmButtonColor:'#d33', cancelButtonColor:'#3085d6',
+      confirmButtonText:'Ya, hapus!', cancelButtonText:'Batal'
+    }).then((r) => {
+      if (!r.isConfirmed) return;
+      $.ajax({
+        // ✅ prefix vendor
+        url: "/{{ $vendor }}/swp/" + encodeURIComponent(id),
+        type: 'POST',
+        data: { _method:'DELETE' },
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        success: function (res) {
+          Swal.fire('Terhapus!', res.message || 'SWP berhasil dihapus.', 'success');
+          table.ajax.reload();
+        },
+        error: function (xhr) {
+          Swal.fire('Gagal!', xhr.responseJSON?.message || 'Data gagal dihapus.', 'error');
+        }
+      });
+    });
+  });
+});
+</script>
 @endpush

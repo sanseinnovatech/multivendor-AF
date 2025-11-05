@@ -13,9 +13,18 @@ class ActionRepository implements ActionRepositoryInterface
         $this->action = $action;
     }
 
+    /** Untuk dropdown, export, dll */
     public function all()
     {
-        return $this->action->orderBy("actions.id", "desc")->get();
+        return $this->action->orderByDesc('actions.id')->get();
+    }
+
+    /** Khusus DataTables -> kembalikan Query Builder/Eloquent Builder */
+    public function datatable()
+    {
+        return $this->action
+            ->select(['actions.id','actions.name','actions.base_url','actions.parent_menu'])
+            ->orderByDesc('actions.id');
     }
 
     public function find($id)
@@ -30,14 +39,14 @@ class ActionRepository implements ActionRepositoryInterface
 
     public function update($id, array $data)
     {
-        $location = $this->find($id);
-        $location->update($data);
-        return $location;
+        $action = $this->find($id);
+        $action->update($data);
+        return $action;
     }
 
     public function delete($id)
     {
-        $location = $this->find($id);
-        return $location->delete();
+        $action = $this->find($id);
+        return $action->delete();
     }
 }

@@ -1,210 +1,177 @@
 @extends('template.master')
-{{-- modal --}}
 
-{{-- modal --}}
+@php
+  // Ambil vendor aktif dari route segment
+  $vendor = request()->route('vendor');
+
+  // Semua URL dibangun via route() supaya SELALU bawa {vendor}
+  $MONTHLY_INDEX_URL = route('monthly-report.index', ['vendor' => $vendor]);
+
+  // Template URL untuk PDF: placeholder diganti di JS
+  // Param urutan: {vendor}/monthly/{untId}/{month}/{year}/{shift}/pdf
+  $MONTHLY_PDF_TPL = route('monthly.pdf', [
+    'vendor' => $vendor,
+    'untId'  => '__U__',
+    'month'  => '__M__',
+    'year'   => '__Y__',
+    'shift'  => '__S__',
+  ]);
+@endphp
+
 @section('content')
-    <div class="card">
-        <div class="card-body">
-            <table id="activeTable" class="table table-striped data-table">
-                <thead>
-                    <tr>
-                        <th id="no">No</th>
-                        <th>Vehicle</th>
-                        <th>Code Unit</th>
-                        <th>Jumlah Cheklist</th>
-                        <th>Hours meter</th>
-                        <th width="105px">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </div>
+  <div class="card">
+    <div class="card-body">
+      <table id="activeTable" class="table table-striped data-table w-100">
+        <thead>
+          <tr>
+            <th id="no">No</th>
+            <th>Vehicle</th>
+            <th>Code Unit</th>
+            <th>Jumlah Checklist</th>
+            <th>Hours meter</th>
+            <th width="105px">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
+  </div>
 
-    @include('monthly.modal.add')
+  {{-- Modal Pilih Parameter Monthly --}}
+  <div class="modal fade" id="modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="form">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Monthly Inspection</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+
+          <div class="modal-body">
+            {{-- Tahun --}}
+            <div class="mb-3">
+              <label for="year" class="form-label fw-semibold">Tahun</label>
+              <select class="form-select select2-year" name="year" id="year">
+                @php
+                  $currentYear = now()->year;
+                  $startYear   = $currentYear - 10;
+                @endphp
+                @for ($y = $startYear; $y <= $currentYear; $y++)
+                  <option value="{{ $y }}" {{ $y == $currentYear ? 'selected' : '' }}>
+                    {{ $y }}
+                  </option>
+                @endfor
+              </select>
+            </div>
+
+            {{-- Bulan --}}
+            <div class="mb-3">
+              <label for="month" class="form-label fw-semibold">Bulan</label>
+              <select name="month" class="form-select" id="month">
+                <option value="">- Pilih -</option>
+                @php
+                  $months = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+                @endphp
+                @foreach ($months as $num => $name)
+                  <option value="{{ $num }}">{{ $name }}</option>
+                @endforeach
+              </select>
+            </div>
+
+            <input type="hidden" name="unitId" id="unitId">
+
+            {{-- Shift --}}
+            <div class="mb-3">
+              <label for="shift" class="form-label fw-semibold">Shift</label>
+              <select name="shift_id" class="form-select shift" id="shift">
+                <option value="">- Pilih -</option>
+                @foreach ($shift as $item)
+                  <option value="{{ $item->id }}">Shift - {{ $item->name }}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button>
+            <button type="submit" class="btn btn-primary">Cetak PDF</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 @endsection
+
 @push('extraJS')
-    <script>
-        @if (session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: "{{ session('success') }}",
-                timer: 2000,
-                showConfirmButton: false
-            });
-        @endif
+<script>
+$(document).ready(function () {
+  // ====== Konstanta URL yang SELALU bawa {vendor} (dibangun dari Blade) ======
+  const MONTHLY_INDEX_URL = {!! json_encode($MONTHLY_INDEX_URL, JSON_UNESCAPED_SLASHES) !!};
+  const MONTHLY_PDF_TPL   = {!! json_encode($MONTHLY_PDF_TPL,   JSON_UNESCAPED_SLASHES) !!};
 
-        @if (session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: "{{ session('error') }}",
-            });
-        @endif
-    </script>
-    <script type="text/javascript">
-        $(document).ready(function () {
-            $(function () {
-                var table = $('#activeTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('monthly-report.index') }}",
-                        error: function (e) {
-                            console.log(e);
-                        }
-                    },
-                    columnDefs: [{
-                        width: "50px",
-                        targets: 0
-                    } // 0 adalah index kolom 'id'
-                    ],
-                    columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'vehicle',
-                        name: 'vehicle',
-                        searchable: true
+  // ====== Guard DataTables: cegah re-init (error tn/3) ======
+  const $table  = $('#activeTable');
+  const options = {
+    processing: true,
+    serverSide: true,
+    ajax: { url: MONTHLY_INDEX_URL },
+    columnDefs: [{ width: "50px", targets: 0 }],
+    columns: [
+      {data:'DT_RowIndex',       name:'DT_RowIndex', className:'text-center', orderable:false, searchable:false},
+      {data:'vehicle',           name:'vehicle'},
+      {data:'unit_code',         name:'unit_code'},
+      {data:'jumlah_checklist',  name:'jumlah_checklist'},
+      {data:'hours_meter',       name:'hours_meter'},
+      {data:'action',            name:'action', orderable:false}
+    ]
+  };
 
-                    },
-                    {
-                        data: 'unit_code',
-                        name: 'unit_code'
-                    },
-                    {
-                        data: 'jumlah_checklist',
-                        name: 'jumlah_checklist'
-                    },
-                    {
-                        data: 'hours_meter',
-                        name: 'hours_meter'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        // searchable: false
-                    },
-                    ]
-                });
+  let dt;
+  if ($.fn.DataTable.isDataTable($table)) {
+    dt = $table.DataTable();
+    dt.ajax.url(MONTHLY_INDEX_URL).load(null, false);
+  } else {
+    dt = $table.DataTable(options);
+  }
 
-            });
-            $(document).on("click", ".print", function () {
-                $("#modal").modal("show")
-                const unitId = $(this).data("id");
-                $("#modal").find("[name='unitId']").val(unitId)
-            })
-            $('#btnCetak').on('click', function (e) {
-                e.preventDefault();
+  // ====== Klik tombol print di baris tabel → buka modal ======
+  $(document).on('click', '.print', function () {
+    $('#unitId').val($(this).data('id'));
+    $('#modal').modal('show');
+  });
 
-                let site_id = $('#location_id').val();
-                let shift_id = $('#shift_id').val();
-                let tanggal = $('#tanggal').val();
+  // ====== Submit modal → open PDF (SELALU include vendor karena base dari route()) ======
+  $('#form').on('submit', function (e) {
+    e.preventDefault();
+    const shift  = $('#shift').val();
+    const unitId = $('#unitId').val();
+    const year   = $('#year').val();
+    const month  = $('#month').val();
 
-                if (!site_id || site_id == "all" || !shift_id || shift_id == "all") {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Oops...',
-                        text: 'Silakan pilih Sites dan Shift terlebih dahulu!',
-                        confirmButtonColor: '#3085d6'
-                    });
-                    return;
-                }
+    if (!shift || !unitId || !year || !month) {
+      Swal.fire({ icon:'error', title:'Oops...', text:'Semua field harus diisi' });
+      return;
+    }
 
-                Swal.fire({
-                    title: 'Sedang menyiapkan file...',
-                    text: 'Mohon tunggu sebentar',
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
-                });
+    // Ganti placeholder di template URL
+    const url = MONTHLY_PDF_TPL
+      .replace('__U__', encodeURIComponent(unitId))
+      .replace('__M__', encodeURIComponent(month))
+      .replace('__Y__', encodeURIComponent(year))
+      .replace('__S__', encodeURIComponent(shift));
 
-                $.ajax({
-                    url: "{{ route('daily-report.downloadAll') }}",
-                    type: 'POST',
-                    data: {
-                        _token: "{{ csrf_token() }}",
-                        site_id: site_id,
-                        shift_id: shift_id,
-                        tanggal: tanggal
-                    },
-                    xhrFields: {
-                        responseType: 'blob' // supaya bisa handle file zip
-                    },
-                    success: function (data, status, xhr) {
-                        Swal.close();
-                        // 🧠 Cek apakah responsenya JSON error (bukan file)
-                        const contentType = xhr.getResponseHeader('Content-Type');
-                        console.log(xhr);
-                        if (contentType && contentType.indexOf('application/json') !== -1) {
-                            // Konversi blob ke JSON
-                            const reader = new FileReader();
-                            reader.onload = function () {
-                                const json = JSON.parse(reader.result);
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Gagal!',
-                                    text: json.error ||
-                                        'Terjadi kesalahan tidak diketahui.'
-                                });
-                            };
-                            reader.readAsText(data);
-                            return;
-                        }
-                        let disposition = xhr.getResponseHeader('Content-Disposition');
-                        let filename = `Laporan_PDF_${tanggal}.zip`; // default
+    window.open(url, '_blank'); // buka di tab baru (URL sudah mengandung {vendor})
+    $('#modal').modal('hide');
+  });
 
-                        if (disposition && disposition.indexOf('filename=') !== -1) {
-                            let matches = disposition.match(
-                                /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                            if (matches != null && matches[1]) {
-                                filename = matches[1].replace(/['"]/g, '');
-                            }
-                        }
-                        // ✅ Kalau bukan JSON (berarti zip)
-                        const blob = new Blob([data], {
-                            type: 'application/zip'
-                        });
-                        const link = document.createElement('a');
-                        link.href = window.URL.createObjectURL(blob);
-                        link.download = filename;
-                        link.click();
-
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: 'File ZIP berhasil didownload.',
-                            confirmButtonColor: '#3085d6'
-                        });
-                    },
-                    error: function (xhr) {
-
-                        Swal.close();
-
-                        // let message = 'Terjadi kesalahan saat membuat file ZIP.';
-                        let message = xhr;
-                        try {
-                            const json = JSON.parse(xhr.responseText);
-                            if (json.error) message = json.error;
-                        } catch (e) { }
-
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal!',
-                            text: "Folder atau file tidak ada"
-                        });
-                    }
-                });
-            });
-
-        })
-    </script>
+  // ====== Select2 di dalam modal (hindari double init) ======
+  function ensureSelect2($el, parent) {
+    if ($el.hasClass('select2-hidden-accessible')) return;
+    $el.select2({ dropdownParent: parent, width:'100%', theme:'bootstrap', allowClear:true, placeholder:'Pilih' });
+  }
+  ensureSelect2($('#modal .shift'), $('#modal'));
+  ensureSelect2($('#modal #year'),  $('#modal'));
+  ensureSelect2($('#modal #month'), $('#modal'));
+});
+</script>
 @endpush

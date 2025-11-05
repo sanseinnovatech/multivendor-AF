@@ -7,141 +7,135 @@ use Illuminate\Http\Request;
 use PermissionHelper;
 use Yajra\DataTables\DataTables;
 
+/* ==== tambahan untuk perbaikan hapus ==== */
+use App\Models\Unit;
+use App\Models\Form;
+use Illuminate\Database\QueryException;
+
 class UnitTypeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-
     protected $type_unit;
 
     public function __construct(TypeunitRepositoryInterface $typeunitRepositoryInterface)
     {
         $this->type_unit = $typeunitRepositoryInterface;
     }
+
     public function index()
     {
-        $data = $this->type_unit->all();
-        $canCreate = PermissionHelper::hasPermission("unit-type")->create;
+        $canCreate = PermissionHelper::hasPermission('unit-type')->create;
 
+        // DataTables server-side
         if (request()->ajax()) {
-            return $this->datatable($data);
+            // kalau punya query builder khusus datatable pakai itu; kalau tidak, pakai all()
+            $query = method_exists($this->type_unit, 'datatable')
+                ? $this->type_unit->datatable()
+                : $this->type_unit->all();
+
+            return $this->datatable($query);
         }
 
-        return view('parts.unit_type.index', ['canCreate' => $canCreate]);
+        return view('parts.unit_type.index', compact('canCreate'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+    public function create() {}
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request, string $vendor)
     {
-        // return $request;
         $validated = $request->validate([
             'name' => 'required|string|max:255',
         ]);
 
+        $this->type_unit->create($validated);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Tipe Unit berhasil ditambahkan.',
+        ], 201);
+    }
+
+    // PENTING: terima $vendor LALU $id
+    public function update(Request $request, string $vendor, string $unit_type) // ✅ param ke-3 = id
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $this->type_unit->update($unit_type, $validated);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Tipe Unit berhasil diperbarui.',
+        ]);
+    }
+
+    /** DELETE (diperbaiki) */
+    public function destroy(string $vendor, string $unit_type) // ✅
+    {
+        // Pastikan model Unit & Form pakai koneksi tenant (set $connection='tenant' di model jika perlu)
+        $inUseByUnits = Unit::where('type_id', $unit_type)->exists();
+        $inUseByForms = Form::where('type_unit_id', $unit_type)->exists();
+
+        if ($inUseByUnits || $inUseByForms) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Tidak bisa menghapus: tipe unit masih dipakai pada '
+                           . ($inUseByUnits ? 'Unit' : '')
+                           . ($inUseByUnits && $inUseByForms ? ' & ' : '')
+                           . ($inUseByForms ? 'Form Checklist' : '') . '.',
+            ], 409);
+        }
+
         try {
-            $this->type_unit->create($validated);
+            $this->type_unit->delete($unit_type);
 
             return response()->json([
-                'status' => 'success',
-                'message' => 'Data Tipe Unit berhasil ditambahkan!'
-            ], 201);
-        } catch (\Exception $e) {
+                'status'  => 'success',
+                'message' => 'Tipe Unit berhasil dihapus.',
+            ]);
+        } catch (QueryException $e) {
+            // fallback kalau masih ada FK tersembunyi
             return response()->json([
-                'status' => 'error',
-                'message' => 'Gagal menambahkan Tipe Unit: ' . $e->getMessage()
+                'status'  => 'error',
+                'message' => 'Data gagal dihapus karena masih direferensikan (foreign key).',
+            ], 409);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Terjadi kesalahan saat menghapus.',
             ], 500);
         }
-
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
-
-        try {
-            $this->type_unit->update($id, $validated);
-            return redirect()->back()->with('success', 'Data oli berhasil diperbarui!');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal memperbarui oli: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        try {
-            $this->type_unit->delete($id);
-            return redirect()->back()->with('success', 'Data oli berhasil dihapus!');
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() === '23000') {
-                return redirect()->back()->with('error', 'Data tidak bisa dihapus karena sedang digunakan.');
-            }
-
-            return redirect()->back()->with('error', 'Terjadi kesalahan saat menghapus data.');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal menghapus data: ' . $e->getMessage());
-        }
-    }
-
-    public function datatable($data)
+    private function datatable($data)
     {
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission(routePath: "unit-type")->update;
-                $canDelete = PermissionHelper::hasPermission("unit-type")->delete;
+                $canEdit   = PermissionHelper::hasPermission('unit-type')->update;
+                $canDelete = PermissionHelper::hasPermission('unit-type')->delete;
 
                 if (!$canEdit && !$canDelete) {
                     return "<span class='text-muted fst-italic'>Only View</span>";
                 }
 
-                $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= $canEdit ? '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm"
-                              data-id="' . $row->id . '"
-                              data-name="' . $row->name . '"
-                              ><i class="fa fa-pencil"></i></a> ' : "";
-                $actionBtn .= $canDelete ? '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm" data-id="' . $row->id . '"><i class="fa fa-trash"></i></a>' : "";
-                $actionBtn .= "</div>";
-                return $actionBtn;
+                $btn  = "<div class='d-flex gap-2'>";
+                if ($canEdit) {
+                    $btn .= '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm"
+                                data-id="'.$row->id.'"
+                                data-name="'.e($row->name).'">
+                                <i class="fa fa-pencil"></i>
+                             </a>';
+                }
+                if ($canDelete) {
+                    $btn .= '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm"
+                                data-id="'.$row->id.'">
+                                <i class="fa fa-trash"></i>
+                             </a>';
+                }
+                $btn .= '</div>';
+                return $btn;
             })
-            // ->addColumn("location", function ($row) {
-            //     return $row->location->name;
-            // })
-
             ->rawColumns(['action'])
             ->make(true);
     }

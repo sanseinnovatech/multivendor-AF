@@ -8,19 +8,12 @@ use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\ShiftRepositoryInterface;
 use App\Interfaces\StatusRepositoryInterface;
 use App\Interfaces\UnitRepositoryInterface;
-use App\Models\Daily;
-use App\Models\DetailDaily;
-use App\Models\Location;
 use App\Models\Shift;
 use App\Models\Unit;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PermissionHelper;
 use Yajra\DataTables\Facades\DataTables;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Log;
-use ZipArchive;
+use Barryvdh\DomPDF\Facade\Pdf as PDF;
 
 class MonthlyController extends Controller
 {
@@ -37,51 +30,47 @@ class MonthlyController extends Controller
         LocationRepositoryInterface $location,
         DailyRepositoryInterface $daily,
     ) {
-        $this->shift = $shift;
-        $this->unit = $unit;
-        $this->status = $status;
+        $this->shift    = $shift;
+        $this->unit     = $unit;
+        $this->status   = $status;
         $this->location = $location;
-        $this->daily = $daily;
+        $this->daily    = $daily;
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
         $canCreate = PermissionHelper::hasPermission("daily-report")->create;
-        $option = request()->option;
-        $shift = $this->shift->all();
-        $location = $this->location->all();
-        $unit = $this->unit->all();
+        $shift     = $this->shift->all();
+        $location  = $this->location->all();
+        $unit      = $this->unit->all();
 
-        $sitesId = request()->location_id;
-        $shiftId = request()->shift_id;
-        $date = request()->tanggal;
-
-
-        $daily = $this->unit->datatableMonthly();
+        $data = $this->unit->datatableMonthly();
         if (request()->ajax()) {
-            return $this->datatable($daily);
+            return $this->datatable($data);
         }
-        return view('monthly.index', compact('shift', 'unit', 'location', 'canCreate'));
+        return view('monthly.index', compact('shift','unit','location','canCreate'));
     }
 
-
-    public function generatePdf($untId, $month, $year, $shift)
+    /**
+     * PERBAIKAN: tambahkan $vendor sbg argumen pertama agar urutan param sesuai route:
+     * {vendor}/monthly/{untId}/{month}/{year}/{shift}/pdf
+     */
+    public function generatePdf(string $vendor, int $untId, int $month, int $year, int $shiftId)
     {
-        $start = microtime(true); // mulai hitung waktu
-        try {
+        $start = microtime(true);
 
+        try {
             $allAccess = PermissionHelper::hasAllAccess();
 
-            $shift = Shift::find($shift);
+            $shift = Shift::findOrFail($shiftId);
+
             $equipment = Unit::with([
-                'daily' => function ($query) use ($shift) {
-                    $query->where('shift_id', $shift->id);
-                },
-                'daily.detail.formItem',
-                'unittype',
-            ])
+                    'daily' => function ($q) use ($shift) {
+                        $q->where('shift_id', $shift->id);
+                    },
+                    'daily.detail.formItem',
+                    'unittype',
+                ])
                 ->when(!$allAccess, function ($rw) {
                     $rw->where("location_id", auth()->user()->location_id);
                 })
@@ -90,24 +79,22 @@ class MonthlyController extends Controller
             $formItemsStatus = $this->extractFormItemsStatus($equipment, $month, $year);
 
             $pdf = PDF::loadView('monthly.monthly_report', [
-                'formItemsStatus' => $formItemsStatus,
-                'month' => $month,
-                'year' => $year,
-                'equipment' => $equipment,
-                'shift' => $shift,
-            ])
+                    'formItemsStatus' => $formItemsStatus,
+                    'month'           => $month,
+                    'year'            => $year,
+                    'equipment'       => $equipment,
+                    'shift'           => $shift,
+                ])
                 ->setPaper('a3', 'landscape');
 
-            $end = microtime(true); // waktu selesai
-            $executionTime = $end - $start;
+            $executionTime = microtime(true) - $start;
             logger("Waktu eksekusi generatePdf: {$executionTime} detik");
 
-            return $pdf->stream('Monthly-Report-' . $equipment->code_unit . '.pdf', [
+            return $pdf->stream('Monthly-Report-' . ($equipment->code_unit ?? $equipment->unit_code) . '.pdf', [
                 'Content-Type' => 'application/pdf',
             ]);
 
         } catch (ModelNotFoundException $e) {
-
             return response()->json(['message' => 'Data laporan ini kosong atau tidak ada checklist'], 404);
         }
     }
@@ -115,20 +102,17 @@ class MonthlyController extends Controller
     private function extractFormItemsStatus($equipment, $month, $year)
     {
         $formItemsStatus = [];
-
         foreach ($equipment->daily as $daily) {
             $reportDate = new \DateTime($daily->date);
-            if ($reportDate->format('m') == $month && $reportDate->format('Y') == $year) {
+            if ((int)$reportDate->format('m') === (int)$month && (int)$reportDate->format('Y') === (int)$year) {
                 foreach ($daily->detail as $dailyItem) {
-                    $day = $reportDate->format('d');
+                    $day          = (int)$reportDate->format('d');
                     $formItemName = $dailyItem->formItem->name;
-                    $status = $dailyItem->status->name;
-
+                    $status       = $dailyItem->status->name;
                     $formItemsStatus[$formItemName][$day] = $status;
                 }
             }
         }
-
         return $formItemsStatus;
     }
 
@@ -136,40 +120,29 @@ class MonthlyController extends Controller
     {
         return DataTables::of($data)
             ->addIndexColumn()
-            ->addColumn("vehicle", function ($item) {
-                return $item->unit_code . ' - ' . $item->serial_number_unit . " - " . ($item->unittype->name ?? "-");
-            })
-            ->addColumn("unit_code", function ($item) {
-                return $item->unit_code ?? "-";
-            })
-            ->addColumn("jumlah_checklist", function ($item) {
-                return count($item->daily) ?? "0";
-            })
-
-            ->addColumn("hours_meter", function ($item) {
-                return $item->hours_meter ?? "0";
-            })
+            ->addColumn("vehicle", fn($item) => ($item->unit_code ?? '-') . ' - ' . ($item->serial_number_unit ?? '-') . " - " . ($item->unittype->name ?? "-"))
+            ->addColumn("unit_code", fn($item) => $item->unit_code ?? "-")
+            ->addColumn("jumlah_checklist", fn($item) => count($item->daily) ?? "0")
+            ->addColumn("hours_meter", fn($item) => $item->hours_meter ?? "0")
             ->filterColumn('vehicle', function ($query, $keyword) {
                 $query->where(function ($q) use ($keyword) {
                     $q->where('units.unit_code', 'like', "%{$keyword}%")
-                        ->orWhere('units.serial_number_unit', 'like', "%{$keyword}%")
-                        ->orWhereHas('unittype', fn($u) => $u->where('name', 'like', "%{$keyword}%"));
+                      ->orWhere('units.serial_number_unit', 'like', "%{$keyword}%")
+                      ->orWhereHas('unittype', fn($u) => $u->where('name', 'like', "%{$keyword}%"));
                 });
             })
             ->orderColumn('vehicle', function ($query, $order) {
                 $query->join('type_units', 'type_units.id', '=', 'units.type_id')
-                    ->orderByRaw("CONCAT(units.unit_code, ' - ', units.serial_number_unit, ' - ', type_units.name) {$order}");
+                      ->orderByRaw("CONCAT(units.unit_code, ' - ', units.serial_number_unit, ' - ', type_units.name) {$order}");
             })
-
             ->addColumn('action', function ($row) {
-                $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= '<a href="javascript:void(0)"
-                        data-id="' . $row->id . '"
-                        class="print btn btn-info btn-sm"><i class="fa fa-print"></i></a>';
-                $actionBtn .= "</div>";
-                return $actionBtn;
+                return '<div class="d-flex gap-2">
+                    <a href="javascript:void(0)" data-id="'.$row->id.'" class="print btn btn-info btn-sm">
+                      <i class="fa fa-print"></i>
+                    </a>
+                </div>';
             })
-            ->rawColumns(['action', 'status_checklist'])
+            ->rawColumns(['action'])
             ->make(true);
     }
 }

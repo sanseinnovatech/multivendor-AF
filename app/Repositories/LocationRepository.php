@@ -4,6 +4,7 @@ namespace App\Repositories;
 use App\Models\Location;
 use App\Interfaces\LocationRepositoryInterface;
 use PermissionHelper;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class LocationRepository implements LocationRepositoryInterface
 {
@@ -17,22 +18,18 @@ class LocationRepository implements LocationRepositoryInterface
     public function forAll()
     {
         $user = auth()->user();
-
         if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->get();
         }
-
         return $this->model->orderBy('id')->get();
     }
 
     public function all()
     {
         $user = auth()->user();
-
         if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->get();
         }
-
         return $this->model->orderBy('id')->get();
     }
 
@@ -58,41 +55,51 @@ class LocationRepository implements LocationRepositoryInterface
         return $location;
     }
 
+    /** Soft delete (hanya record aktif) */
     public function delete($id)
     {
-        $location = $this->model->withTrashed()->find($id);
-        $option = request()->option;
-        if ($option == "delete") {
-            return $location->delete();
-        } else if ($option == "force-delete") {
-            return $location->forceDelete();
-        } else if ($option == "restore") {
-            return $location->restore();
+        $location = $this->model->find($id);
+        if (!$location) {
+            throw new ModelNotFoundException("Location id={$id} not found");
         }
+        return $location->delete();
+    }
+
+    /** Restore (hanya record di-trash) */
+    public function restore($id)
+    {
+        $location = $this->model->onlyTrashed()->find($id);
+        if (!$location) {
+            throw new ModelNotFoundException("Trashed location id={$id} not found");
+        }
+        return $location->restore();
+    }
+
+    /** Hard delete (aktif/trashed) */
+    public function forceDelete($id)
+    {
+        $location = $this->model->withTrashed()->find($id);
+        if (!$location) {
+            throw new ModelNotFoundException("Location id={$id} not found");
+        }
+        return $location->forceDelete();
     }
 
     public function datatable()
     {
         $user = auth()->user();
-
         if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
-
-        return $this->model->query()
-            // ->orderBy('id', 'asc')
-        ;
+        return $this->model->query();
     }
+
     public function datatableTrash()
     {
         $user = auth()->user();
-
         if (!PermissionHelper::hasAllAccess()) {
             return $this->model->where('id', $user->location_id)->orderBy('id', 'desc');
         }
-
-        return $this->model->onlyTrashed()
-            // ->orderBy('id', 'asc')
-        ;
+        return $this->model->onlyTrashed();
     }
 }

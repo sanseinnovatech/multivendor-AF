@@ -40,6 +40,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+  'central' => [                   // ⬅️ guard untuk login pusat
+        'driver' => 'session',
+        'provider' => 'central_users',
+    ],
     ],
 
     /*
@@ -64,7 +68,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\User::class,
         ],
-
+ 'central_users' => [             // ⬅️ pusat: pakai model CentralUser (koneksi default)
+        'driver' => 'eloquent',
+        'model' => App\Models\CentralUser::class,
+    ],
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',

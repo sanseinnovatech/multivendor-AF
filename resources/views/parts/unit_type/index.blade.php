@@ -1,192 +1,141 @@
 @extends('template.master')
-{{-- modal --}}
 
-{{-- modal --}}
 @section('content')
-    @if ($canCreate)
-        <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">Add Unit Type</x-primary-button>
-    @endif
-    <div class="card">
-        <div class="card-body">
-            <table class="table table-striped data-table">
-                <thead>
-                    <tr>
-                        <th id="no">No</th>
-                        <th>Name Unit Type</th>
-                        <th width="105px">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
-        </div>
+  @if ($canCreate)
+    <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambah" class="mb-4">
+      Add Unit Type
+    </x-primary-button>
+  @endif
+
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-striped data-table" id="unitTypeTable">
+        <thead>
+          <tr>
+            <th id="no">No</th>
+            <th>Name Unit Type</th>
+            <th width="105px">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
     </div>
-    @include('parts.unit_type.modal.add')
-    @include('parts.unit_type.modal.edit')
+  </div>
+
+  @include('parts.unit_type.modal.add')
+  @include('parts.unit_type.modal.edit')
 @endsection
+
 @push('extraJS')
-    <script type="text/javascript">
-        $(function() {
-            var table = $('.data-table').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('unit-type.index') }}",
-                columnDefs: [{
-                        width: "50px",
-                        targets: 0
-                    } // 0 adalah index kolom 'id'
-                ],
-                columns: [{
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    {
-                        data: 'name',
-                        name: 'name'
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
-                ]
-            });
+<script>
+/** ===== Routes berbasis vendor aktif (aman di server) ===== */
+const ROUTE_INDEX  = @json(route('unit-type.index',  ['vendor' => request()->route('vendor')]));
+const ROUTE_STORE  = @json(route('unit-type.store',  ['vendor' => request()->route('vendor')]));
+const ROUTE_UPDATE = @json(route('unit-type.update', ['vendor' => request()->route('vendor'), 'unit_type' => '__ID__']));
+const ROUTE_DELETE = @json(route('unit-type.destroy',['vendor' => request()->route('vendor'), 'unit_type' => '__ID__']));
 
-        });
+let dt = null;
 
-        // tambah
-        $('#formTambah').on('submit', function(e) {
-            e.preventDefault();
+$(function () {
+  dt = $('#unitTypeTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: ROUTE_INDEX,
+    columnDefs: [{ width: "50px", targets: 0 }],
+    columns: [
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable: false, searchable: false },
+      { data: 'name',        name: 'name' },
+      { data: 'action',      name: 'action', orderable: false, searchable: false },
+    ]
+  });
+});
 
-            const form = $(this);
-            let name = $('[name="name[]"]');
-            $.ajax({
-                url: '{{ route('unit-type.store') }}',
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: form.serialize(),
-                success: function(response) {
-                    $('#modalTambah').modal('hide');
-                    form.trigger("reset");
+/* ====== Tambah ====== */
+$('#formTambah').on('submit', function(e){
+  e.preventDefault();
+  const $f = $(this);
 
-                    $('.data-table').DataTable().ajax.reload();
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil',
-                        text: 'Data berhasil ditambah.',
-                        showConfirmButton: false,
-                        timer: 1500 // otomatis hilang setelah 1,5 detik
-                    });
-                },
-                error: function(xhr) {
-                    let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Menyimpan',
-                        text: message
-                    });
-                }
-            });
-        });
+  $.ajax({
+    url: ROUTE_STORE,
+    type: 'POST',
+    data: $f.serialize(),
+    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+  })
+  .done(res => {
+    $('#modalTambah').modal('hide');
+    $f.trigger('reset');
+    Swal.fire({icon:'success', title:'Berhasil', text:res?.message || 'Data berhasil ditambah.', timer:1500, showConfirmButton:false});
+    dt.ajax.reload(null,false);
+  })
+  .fail(xhr => {
+    Swal.fire({icon:'error', title:'Gagal Menyimpan', text: xhr.responseJSON?.message || 'Terjadi kesalahan'});
+  });
+});
 
-        // edit
-        $(document).on('click', '.edit', function() {
-            let id = $(this).data('id');
-            let = $(this).data('');
-            let name = $(this).data('name');
+/* ====== Buka modal edit ====== */
+$(document).on('click', '.edit', function(){
+  const id   = $(this).data('id');
+  const name = $(this).data('name');
 
-            $('#edit-id').val(id);
-            $('#edit-name').val(name);
-            $('#modalEdit').modal('show');
-        });
+  $('#edit-id').val(id);
+  $('#edit-name').val(name);
 
-        $('#formEdit').on('submit', function(e) {
-            e.preventDefault();
-            const form = $(this);
+  // siapkan action form PUT -> /{vendor}/unit-type/{id}
+  const url = ROUTE_UPDATE.replace('__ID__', id);
+  $('#formEdit').attr('action', url);
 
-            let id = $('#edit-id').val();
-            let name = $('#name').val().trim();
+  $('#modalEdit').modal('show');
+});
 
-            $(".loading").show();
+/* ====== Submit edit (PUT) ====== */
+$('#formEdit').on('submit', function(e){
+  e.preventDefault();
+  const $f = $(this);
 
-            $.ajax({
-                url: `/unit-type/${id}`,
-                type: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: form.serialize(),
-                success: function(response) {
-                    $('#modalEdit').modal('hide');
-                    form.trigger("reset");
+  $.ajax({
+    url: $f.attr('action'), // sudah /{vendor}/unit-type/{id}
+    type: 'PUT',
+    data: $f.serialize(),
+    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+  })
+  .done(res => {
+    $('#modalEdit').modal('hide');
+    Swal.fire({icon:'success', title:'Berhasil', text:res?.message || 'Data berhasil diperbarui.', timer:1500, showConfirmButton:false});
+    dt.ajax.reload(null,false);
+  })
+  .fail(xhr => {
+    Swal.fire({icon:'error', title:'Gagal Menyimpan', text: xhr.responseJSON?.message || 'Terjadi kesalahan'});
+  });
+});
 
-                    $('.data-table').DataTable().ajax.reload();
+/* ====== Hapus ====== */
+$(document).on('click', '.delete', function(){
+  const id = $(this).data('id');
 
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil',
-                        text: 'Data berhasil diperbarui.',
-                        showConfirmButton: false,
-                        timer: 1500 // otomatis hilang setelah 1,5 detik
-                    });
-                },
-                error: function(xhr) {
-                    $('.data-table').DataTable().ajax.reload();
-                    let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Menyimpan',
-                        text: message
-                    });
-                },
-                complete: function() {
-                    $('.data-table').DataTable().ajax.reload();
-                    $(".loading").hide();
-                }
-            });
-        });
+  Swal.fire({
+    title: 'Apakah kamu yakin?',
+    text:  'Data akan dihapus secara permanen!',
+    icon:  'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor:  '#3085d6',
+    confirmButtonText:  'Ya, hapus!',
+    cancelButtonText:   'Batal'
+  }).then(result => {
+    if(!result.isConfirmed) return;
 
-        // delete
-        $(document).on("click", ".delete", function() {
-            var id = $(this).data("id");
+    const url = ROUTE_DELETE.replace('__ID__', id);
 
-            Swal.fire({
-                title: 'Apakah kamu yakin?',
-                text: "Data akan dihapus secara permanen!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/unit-type/' + id,
-                        type: 'POST',
-                        data: {
-                            _method: 'DELETE',
-                            _token: '{{ csrf_token() }}'
-                        },
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function(res) {
-                            Swal.fire('Data berhasil Dihapus!', res.message, 'success');
-                            $('.data-table').DataTable().ajax.reload();
-                        },
-                        error: function(xhr) {
-                            Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
-                        }
-                    });
-                }
-            });
-        });
-    </script>
+    $.ajax({
+      url: url, type: 'DELETE',
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+    })
+    .done(res => {
+      Swal.fire('Data berhasil dihapus!', res?.message || 'Berhasil', 'success');
+      dt.ajax.reload(null,false);
+    })
+    .fail(() => Swal.fire('Gagal!', 'Data gagal dihapus.', 'error'));
+  });
+});
+</script>
 @endpush

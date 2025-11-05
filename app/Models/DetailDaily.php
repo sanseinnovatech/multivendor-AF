@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class DetailDaily extends Model
+class DetailDaily extends TenantModel
 {
     use HasFactory;
     protected $table = 'detail_dailies';
@@ -25,7 +25,7 @@ class DetailDaily extends Model
     {
         return $this->belongsTo(Daily::class, 'dailies_id');
     }
-    
+
     /**
      * Relasi ke Form item
      */

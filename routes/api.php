@@ -31,7 +31,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::post('/user/update-password', [AuthController::class, 'updatePassword']);
 
     Route::get('/all-user', [MasterController::class, 'getAllUser']);
-    
+
     Route::get('/all-location', [MasterController::class, 'getAllLocation']);
 
     Route::get('/all-unit', [MasterController::class, 'getAllUnit']);

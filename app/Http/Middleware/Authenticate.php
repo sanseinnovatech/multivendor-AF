@@ -3,15 +3,21 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
-use Illuminate\Http\Request;
 
 class Authenticate extends Middleware
 {
-    /**
-     * Get the path the user should be redirected to when they are not authenticated.
-     */
-    protected function redirectTo(Request $request): ?string
+    protected function redirectTo($request)
     {
-        return $request->expectsJson() ? null : route('login');
+        if (!$request->expectsJson()) {
+            $vendor = $request->route('vendor');
+
+            // Jika sedang di tenant, paksa ke {vendor}/login (nama route 'login' ada di auth scaffolding tenant)
+            if ($vendor) {
+                return route('login', ['vendor' => $vendor]);
+            }
+
+            // Jika central, arahkan ke central.login
+            return route('central.login');
+        }
     }
 }

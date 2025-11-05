@@ -4,17 +4,27 @@
         overflow: auto !important;
     }
 </style> --}}
+@php
+    use App\Helpers\PermissionHelper;
+@endphp
 
 <aside class="position-fixed bg-white topBar w-100 bg-light pt-4 px-4 shadow-lg" id="top-bar"
     style=";min-height: 70px;z-index:9;left:0;user-select: none;">
     <nav class="sidebar-nav scroll-sidebar " id="top-bar-content">
         <ul id="sidebarnav" class="d-flex flex-nowrap gap-4 justify-content-xl-center ">
             <li class="sidebar-item">
-                <a class="sidebar-link btn btn-outline-primary border-0" style="padding-block: 5px"
-                    href="{{ route('dashboard') }}" aria-expanded="false">
-                    <span><i class="ti ti-dashboard"></i></span>
-                    <span class="hide-menu">DASHBOARD</span>
-                </a>
+                @php
+  $vendor = request()->route('vendor');
+@endphp
+
+<a class="sidebar-link btn btn-outline-primary border-0" style="padding-block:5px"
+   href="{{ $vendor
+            ? route('tenant.dashboard', ['vendor' => $vendor])
+            : route('central.dashboard') }}">
+  <span><i class="ti ti-dashboard"></i></span>
+  <span class="hide-menu">DASHBOARD</span>
+</a>
+
             </li>
 
             {{-- master data --}}

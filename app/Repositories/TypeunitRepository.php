@@ -1,63 +1,43 @@
 <?php
+
 namespace App\Repositories;
 
 use App\Interfaces\TypeunitRepositoryInterface;
-use App\Models\TypeUnit;
-use PermissionHelper;
+use App\Models\TypeUnit; // ← perbaiki: gunakan TypeUnit (bukan UnitType)
 
 class TypeunitRepository implements TypeunitRepositoryInterface
 {
-    protected $model;
-
-    public function __construct(TypeUnit $unit_type)
-    {
-        $this->model = $unit_type;
-    }
-
     public function all()
     {
-        $role = strtolower(auth()->user()->role->role);
-
-        if ($role == 'operator' || $role == 'driver' ) {
-            // operator
-            if (PermissionHelper::IsOperator()) {
-                return $this->model
-                    ->whereIn('name', ['Excavator', 'WHEEL LOADER'])
-                    ->orderBy('id', 'desc')
-                    ->get();
-            } else {
-                //  bukan operator
-                return $this->model
-                    ->whereNotIn('name', ['Excavator', 'WHEEL LOADER'])
-                    ->orderBy('id', 'desc')
-                    ->get();
-            }
-        }
-
-        return $this->model->orderBy('id', 'desc')->get();
+        return TypeUnit::orderByDesc('id')->get();
     }
 
+    public function datatable()
+    {
+        return TypeUnit::select(['id', 'name'])
+            ->orderByDesc('id');
+    }
 
     public function find($id)
     {
-        return $this->model->findOrFail($id);
+        return TypeUnit::findOrFail($id);
     }
 
     public function create(array $data)
     {
-        return $this->model->create($data);
+        return TypeUnit::create($data);
     }
 
     public function update($id, array $data)
     {
-        $location = $this->find($id);
-        $location->update($data);
-        return $location;
+        $m = $this->find($id);
+        $m->update($data);
+        return $m;
     }
 
     public function delete($id)
     {
-        $location = $this->find($id);
-        return $location->delete();
+        $m = $this->find($id);
+        return $m->delete();
     }
 }

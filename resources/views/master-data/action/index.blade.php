@@ -1,237 +1,167 @@
 @extends('template.master')
-{{-- modal --}}
 
-{{-- modal --}}
 @section('content')
-    <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambahAction">Tambah Action</x-primary-button>
-    <table class="table table-striped data-table">
-        <thead>
-            <tr>
-                <th id="no">No</th>
-                <th>Nama Action</th>
-                <th>Base URL</th>
-                <th width="105px">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
+  <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambahAction">Tambah Action</x-primary-button>
 
+  <table id="actionTable" class="table table-striped data-table">
+    <thead>
+      <tr>
+        <th id="no">No</th>
+        <th>Kelompok</th>
+        <th>Nama Action</th>
+        <th>Base URL</th>
+        <th width="105px">Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
 
-    @include('master-data.action.modal.add')
-    @include('master-data.action.modal.edit')
+  @include('master-data.action.modal.add')
+  @include('master-data.action.modal.edit')
 @endsection
 
 @push('extraJS')
-    <script type="text/javascript">
-        $(function () {
-            var table = $('.data-table').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('actions.index') }}",
-                columnDefs: [{
-                    width: "50px",
-                    targets: 0
-                } // 0 adalah index kolom 'id'
-                ],
-                columns: [{
-                    data: 'DT_RowIndex',
-                    name: 'DT_RowIndex',
-                    className: 'text-center',
-                    orderable: false,
-                    searchable: false
-                },
-                {
-                    data: 'name',
-                    name: 'name'
-                },
-                {
-                    data: 'base_url',
-                    name: 'base_url'
-                },
-                {
-                    data: 'action',
-                    name: 'action',
-                    orderable: false,
-                    searchable: false
-                },
-                ]
-            });
+<script>
+// =========================
+// Route berbasis vendor
+// =========================
+const ROUTE_ACTIONS_INDEX = @json(route('actions.index', ['vendor'=>request()->route('vendor')]));
+const ROUTE_ACTIONS_STORE = @json(route('actions.store', ['vendor'=>request()->route('vendor')]));
+const BASE_ACTIONS_URL    = ROUTE_ACTIONS_INDEX.replace(/\/$/, ''); // "/{vendor}/actions"
 
-        });
+// =========================
+// DataTables
+// =========================
+let dt = null;
 
-        // tambah
-        $('#formTambahAction').on('submit', function (e) {
-            e.preventDefault();
+$(function () {
+  dt = $('#actionTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: ROUTE_ACTIONS_INDEX,
+      error: (xhr) => console.error('DT error:', xhr.status, xhr.responseText),
+    },
+    columnDefs: [{ width:"50px", targets:0 }],
+    columns: [
+      // 1) No.
+      { data:'DT_RowIndex', name:'DT_RowIndex', className:'text-center', orderable:false, searchable:false },
+      // 2) Kelompok (parent_menu)  <-- WAJIB ada supaya jumlah kolom cocok dengan thead!
+      { data:'parent_menu', name:'parent_menu' },
+      // 3) Nama Action
+      { data:'name',        name:'name' },
+      // 4) Base URL
+      { data:'base_url',    name:'base_url' },
+      // 5) Action buttons
+      { data:'action',      name:'action', orderable:false, searchable:false },
+    ]
+  });
+});
 
-            const form = $(this);
-            const name = $('#name').val().trim();
-            const base_url = $('#base_url').val().trim();
+// helper CSRF
+const CSRF = () => $('meta[name="csrf-token"]').attr('content');
 
-            if (!name) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Validasi Gagal',
-                    text: 'Nama role wajib diisi.'
-                });
-                return;
-            }
-            if (!base_url) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Validasi Gagal',
-                    text: 'Base URL wajib diisi.'
-                });
-                return;
-            }
+// =========================
+// Create
+// =========================
+$('#formTambahAction').on('submit', function (e) {
+  e.preventDefault();
+  const $f = $(this);
 
-            $.ajax({
-                url: '{{ route('actions.store') }}',
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: form.serialize(),
-                success: function (response) {
-                    $('#modalTambahAction').modal('hide');
-                    form.trigger("reset");
+  $.ajax({
+    url: ROUTE_ACTIONS_STORE,
+    type: 'POST',
+    data: $f.serialize(),
+    headers: { 'X-CSRF-TOKEN': CSRF() }
+  })
+  .done(res => {
+    $('#modalTambahAction').modal('hide');
+    $f.trigger('reset');
+    Swal.fire({icon:'success', title:'Berhasil!', text:res?.message || 'Action berhasil ditambahkan', timer:1600, showConfirmButton:false});
+    dt.ajax.reload(null,false);
+  })
+  .fail(xhr => {
+    Swal.fire({icon:'error', title:'Gagal Menyimpan', text: xhr.responseJSON?.message || 'Terjadi kesalahan'});
+  });
+});
 
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil!',
-                        text: response.message,
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
+// =========================
+// Buka Modal Edit
+// =========================
+$(document).on('click', '.edit', function () {
+  const id           = $(this).data('id');
+  const name         = $(this).data('name');
+  const base_url     = $(this).data('base_url');
+  const parent_name  = $(this).data('parent_name'); // ini diisi dari controller: $row->parent_menu
 
-                    $('.data-table').DataTable().ajax.reload();
-                },
-                error: function (xhr) {
-                    console.log(xhr);
-                    let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Menyimpan',
-                        text: message
-                    });
-                }
-            });
-        });
+  // set action form -> /{vendor}/actions/{id}
+  $('#formEditAction').attr('action', `${BASE_ACTIONS_URL}/${id}`);
 
-        // edit
-        $(document).on('click', '.edit', function () {
-            let id = $(this).data('id');
-            let name = $(this).data('name');
-            let base_url = $(this).data('base_url');
-            let parent_name = $(this).data('parent_name');
+  // isi field
+  $('#edit-id').val(id);
+  $('#edit-name').val(name);
+  $('#edit-base_url').val(base_url);
+  // pastikan id input-nya konsisten dengan name="parent_menu"
+  $('#edit-parent_menu').val(parent_name);
 
-            $('#edit-id').val(id);
-            $('#edit-name').val(name);
-            $('#edit-base_url').val(base_url);
-            $('#edit_parent_name').val(parent_name);
-            $('#modalEditAction').modal('show');
-        });
+  $('#modalEditAction').modal('show');
+});
 
-        // Handle form submit edit
-        $('#formEditAction').on('submit', function (e) {
-            e.preventDefault();
+// =========================
+// Submit Edit (pakai POST + _method=PUT)
+// =========================
+$('#formEditAction').on('submit', function (e) {
+  e.preventDefault();
+  const $f = $(this);
 
-            let id = $('#edit-id').val();
-            let name = $('#edit-name').val().trim();
-            let base_url = $('#edit-base_url').val().trim();
-            let parent_menu = $('#edit_parent_name').val().trim();
+  const payload = $f.serialize() + '&_method=PUT';
 
-            if (!name) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Validasi Gagal',
-                    text: 'Nama action wajib diisi.'
-                });
-                return;
-            }
-            if (!base_url) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Validasi Gagal',
-                    text: 'Base url wajib diisi.'
-                });
-                return;
-            }
-            if (!parent_menu) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Validasi Gagal',
-                    text: 'Kelompok action wajib diisi.'
-                });
-                return;
-            }
+  $.ajax({
+    url: $f.attr('action'),   // /{vendor}/actions/{id}
+    type: 'POST',             // spoof PUT
+    data: payload,
+    headers: { 'X-CSRF-TOKEN': CSRF() }
+  })
+  .done(res => {
+    $('#modalEditAction').modal('hide');
+    Swal.fire({icon:'success', title:'Berhasil!', text:res?.message || 'Action berhasil diupdate', timer:1600, showConfirmButton:false});
+    dt.ajax.reload(null,false);
+  })
+  .fail(xhr => {
+    Swal.fire({icon:'error', title:'Gagal Update', text: xhr.responseJSON?.message || 'Terjadi kesalahan saat update.'});
+  });
+});
 
+// =========================
+// Hapus (pakai POST + _method=DELETE)
+// =========================
+$(document).on('click', '.delete', function () {
+  const id = $(this).data('id');
 
-            $.ajax({
-                url: `/actions/${id}`,
-                type: 'PUT',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                data: {
-                    name: name,
-                    base_url: base_url,
-                    parent_menu: parent_menu
-                },
-                success: function (response) {
-                    $('#modalEditAction').modal('hide');
+  Swal.fire({
+    title:'Hapus action?', text:'Data akan dihapus permanen.',
+    icon:'warning', showCancelButton:true,
+    confirmButtonColor:'#d33', confirmButtonText:'Hapus', cancelButtonText:'Batal'
+  }).then(res => {
+    if (!res.isConfirmed) return;
 
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil!',
-                        text: response.message,
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
-
-                    $('.data-table').DataTable().ajax.reload();
-                },
-                error: function (xhr) {
-                    let message = xhr.responseJSON?.message || 'Terjadi kesalahan saat update.';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Update',
-                        text: message
-                    });
-                }
-            });
-        });
-        // delete
-        $(document).on("click", ".delete", function () {
-            var id = $(this).data("id");
-
-            Swal.fire({
-                title: 'Apakah kamu yakin?',
-                text: "Data akan dihapus secara permanen!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/actions/' + id,
-                        type: 'DELETE',
-                        headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                        },
-                        success: function (res) {
-                            Swal.fire('Terhapus!', res.message, 'success');
-                            $('.data-table').DataTable().ajax.reload();
-                        },
-                        error: function (xhr) {
-                            Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
-                        }
-                    });
-                }
-            });
-        });
-    </script>
+    $.ajax({
+      url: `${BASE_ACTIONS_URL}/${encodeURIComponent(id)}`,
+      type: 'POST',
+      data: { _method:'DELETE', _token: CSRF() },
+      headers: { 'X-CSRF-TOKEN': CSRF() }
+    })
+    .done(resp => {
+      Swal.fire('Terhapus!', resp?.message || 'Action dihapus', 'success');
+      dt.ajax.reload(null,false);
+    })
+    .fail(xhr => {
+      Swal.fire('Gagal!', xhr.responseJSON?.message || 'Data gagal dihapus.', 'error');
+    });
+  });
+});
+</script>
 @endpush
+
+
+

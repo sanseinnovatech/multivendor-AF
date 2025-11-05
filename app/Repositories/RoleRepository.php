@@ -1,31 +1,29 @@
 <?php
+
 namespace App\Repositories;
 
-use App\Interfaces\LocationRepositoryInterface;
 use App\Interfaces\RoleRepositoryInterface;
 use App\Models\Role;
 
 class RoleRepository implements RoleRepositoryInterface
 {
-    private $role;
-
-    public function __construct(Role $role)
-    {
-        $this->role = $role;
-    }
+    public function __construct(private Role $role) {}
 
     public function all()
     {
-        return $this->role->all();
+        // urutkan terbaru di atas supaya stabil di datatable
+        return $this->role->orderByDesc('id');
     }
+
     public function trashed()
     {
-        return $this->role->onlyTrashed();
+        return $this->role->onlyTrashed()->orderByDesc('id');
     }
 
     public function find($id)
     {
-        return $this->role->with("access")->findOrFail($id);
+        // kembalikan role + access (pivot) untuk modal edit
+        return $this->role->with('access')->findOrFail($id);
     }
 
     public function create(array $data)
@@ -35,21 +33,21 @@ class RoleRepository implements RoleRepositoryInterface
 
     public function update($id, array $data)
     {
-        $location = $this->find($id);
-        $location->update($data);
-        return $location;
+        $role = $this->role->findOrFail($id);
+        $role->update($data);
+        return $role;
     }
 
     public function delete($id)
     {
-        $role = $this->role->withTrashed()->find($id);
-        $option = request()->option;
-        if ($option == "delete") {
-            return $role->delete();
-        } else if ($option == "force-delete") {
-            return $role->forceDelete();
-        } else if ($option == "restore") {
-            return $role->restore();
-        }
+        $role   = $this->role->withTrashed()->findOrFail($id);
+        $option = request('option', 'delete'); // delete|restore|force-delete
+
+        return match ($option) {
+            'delete'       => $role->delete(),
+            'restore'      => $role->restore(),
+            'force-delete' => $role->forceDelete(),
+            default        => $role->delete(),
+        };
     }
 }

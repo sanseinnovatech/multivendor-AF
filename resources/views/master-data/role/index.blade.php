@@ -1,494 +1,301 @@
 @extends('template.master')
-{{-- modal --}}
 
-{{-- modal --}}
 @section('content')
-    @php
-        $actionsFormat = [];
+@php
+    $actionsFormat = [];
+    foreach ($actions as $val) {
+        $actionsFormat[$val->parent_menu][] = (object)['id'=>$val->id,'name'=>$val->name];
+    }
+@endphp
 
-        foreach ($actions as $val) {
-            $actionsFormat[$val->parent_menu][] = (object) [
-                'id' => $val->id,
-                'name' => $val->name,
-            ];
-        }
+<x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambahRole" class="mb-4">
+  Tambah Role
+</x-primary-button>
 
-    @endphp
-    <x-primary-button data-bs-toggle="modal" data-bs-target="#modalTambahRole" class="mb-4">Tambah Role</x-primary-button>
-    <nav>
-        <div class="nav nav-tabs" id="nav-tab" role="tablist">
-            <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button"
-                role="tab" aria-controls="nav-home" aria-selected="true">Role Aktif</button>
-            <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button"
-                role="tab" aria-controls="nav-profile" aria-selected="false">Role Hapus</button>
+<nav>
+  <div class="nav nav-tabs" id="nav-tab" role="tablist">
+    <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab">Role Aktif</button>
+    <button class="nav-link" id="nav-profile-tab" data-bs-toggle="tab" data-bs-target="#nav-profile" type="button" role="tab">Role Hapus</button>
+  </div>
+</nav>
 
-        </div>
-    </nav>
-    <div class="tab-content" id="nav-tabContent">
-        <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab">
-            <div class="card">
-                <div class="card-body">
-                    <table id="activeTable" class="table table-striped data-table">
-                        <thead>
-                            <tr>
-                                <th id="no">No</th>
-                                <th>Role</th>
-                                <th>All Location</th>
-                                <th>Is Operator</th>
-                                <th width="105px">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        <div class="tab-pane fade" id="nav-profile" role="tabpanel" aria-labelledby="nav-profile-tab">
-            <div class="card">
-                <div class="card-body">
-                    <table id="trashTable" class="table table-striped data-table">
-                        <thead>
-                            <tr>
-                                <th id="no">No</th>
-                                <th>Role</th>
-                                <th>All Location</th>
-                                <th>Is Operator</th>
-                                <th width="105px">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="tab-content" id="nav-tabContent">
+  <div class="tab-pane fade show active" id="nav-home" role="tabpanel">
+    <div class="card"><div class="card-body">
+      <table id="activeTable" class="table table-striped data-table">
+        <thead>
+          <tr>
+            <th id="no">No</th>
+            <th>Role</th>
+            <th>All Location</th>
+            <th>Is Operator</th>
+            <th width="105px">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+  </div>
 
+  <div class="tab-pane fade" id="nav-profile" role="tabpanel">
+    <div class="card"><div class="card-body">
+      <table id="trashTable" class="table table-striped data-table">
+        <thead>
+          <tr>
+            <th id="no">No</th>
+            <th>Role</th>
+            <th>All Location</th>
+            <th>Is Operator</th>
+            <th width="105px">Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
 
-    @include('master-data.role.modal.add')
-    @include('master-data.role.modal.edit')
+@include('master-data.role.modal.add')
+@include('master-data.role.modal.edit')
 @endsection
 @push('extraJS')
-    <script type="text/javascript">
-        $(document).ready(function() {
-            $(function() {
-                var table = $('#activeTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('roles.index') }}",
-                        data: function(d) {
-                            d.option = "active";
-                        },
-                    },
-                    columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
-                    ],
-                    columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'role',
-                            name: 'role'
-                        },
-                        {
-                            data: 'all_site',
-                            name: 'all_site'
-                        },
-                        {
-                            data: 'is_Operator',
-                            name: 'is_Operator'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
-                    ]
-                });
-                var table2 = $('#trashTable').DataTable({
-                    processing: true,
-                    serverSide: true,
-                    ajax: {
-                        url: "{{ route('roles.index') }}",
-                        data: function(d) {
-                            d.option = "trash"
-                        },
-                    },
-                    columnDefs: [{
-                            width: "50px",
-                            targets: 0
-                        } // 0 adalah index kolom 'id'
-                    ],
-                    columns: [{
-                            data: 'DT_RowIndex',
-                            name: 'DT_RowIndex',
-                            className: 'text-center',
-                            orderable: false,
-                            searchable: false
-                        },
-                        {
-                            data: 'role',
-                            name: 'role'
-                        },
-                        {
-                            data: 'all_site',
-                            name: 'all_site'
-                        },
-                        {
-                            data: 'is_Operator',
-                            name: 'is_Operator'
-                        },
-                        {
-                            data: 'action',
-                            name: 'action',
-                            orderable: false,
-                            searchable: false
-                        },
-                    ]
-                });
+<script>
+// =========================
+// Konstanta Route & Vendor
+// =========================
+const VENDOR                 = @json(request()->route('vendor')); // contoh: "misal"
+const ROUTE_ROLES_INDEX      = @json(route('roles.index',  ['vendor'=>request()->route('vendor')]));
+const ROUTE_ROLES_STORE      = @json(route('roles.store',  ['vendor'=>request()->route('vendor')]));
+const ROUTE_ROLE_AKSES_TPL   = @json(route('roles.akses',  ['vendor'=>request()->route('vendor'), 'id'=>'__ID__']));
+const ROUTE_ROLE_UPDATE_TPL  = @json(route('roles.update', ['vendor'=>request()->route('vendor'), 'role'=>'__ID__']));
+// BASE url untuk DELETE/RESTORE
+const BASE_ROLES_URL         = ROUTE_ROLES_INDEX.replace(/\/$/, ''); // "/{vendor}/roles"
 
-            });
+// CSRF helper
+function csrf() { return $('meta[name="csrf-token"]').attr('content'); }
 
-            // tambah
-            $('#formTambahRole').on('submit', function(e) {
-                e.preventDefault();
+// =========================
+// DataTables
+// =========================
+let dtActive = null, dtTrash = null;
 
-                const form = $(this);
-                const name = $('#role').val().trim();
-                let actions = $('[name="actions[]"]');
-                if (!name) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Nama role wajib diisi.'
-                    });
-                    return;
-                }
+function initTables(){
+  if (!$.fn.DataTable.isDataTable('#activeTable')) {
+    dtActive = $('#activeTable').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: {
+        url: ROUTE_ROLES_INDEX,
+        data: d => { d.option = 'active'; },
+        error: xhr => console.error('Active DT error:', xhr.status, xhr.responseText),
+      },
+      columnDefs: [{ width: "50px", targets: 0 }],
+      columns: [
+        { data:'DT_RowIndex', name:'DT_RowIndex', className:'text-center', orderable:false, searchable:false },
+        { data:'role',        name:'role' },
+        { data:'all_site',    name:'all_site' },
+        { data:'is_Operator', name:'is_Operator' },
+        { data:'action',      name:'action', orderable:false, searchable:false },
+      ]
+    });
+  }
 
-                $.ajax({
-                    url: '{{ route('roles.store') }}',
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function(response) {
-                        $('#modalTambahRole').modal('hide');
-                        form.trigger("reset");
+  if (!$.fn.DataTable.isDataTable('#trashTable')) {
+    dtTrash = $('#trashTable').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: {
+        url: ROUTE_ROLES_INDEX,
+        data: d => { d.option = 'trash'; },
+        error: xhr => console.error('Trash DT error:', xhr.status, xhr.responseText),
+      },
+      columnDefs: [{ width: "50px", targets: 0 }],
+      columns: [
+        { data:'DT_RowIndex', name:'DT_RowIndex', className:'text-center', orderable:false, searchable:false },
+        { data:'role',        name:'role' },
+        { data:'all_site',    name:'all_site' },
+        { data:'is_Operator', name:'is_Operator' },
+        { data:'action',      name:'action', orderable:false, searchable:false },
+      ]
+    });
+  }
+}
+function reloadTables(){
+  if (dtActive) dtActive.ajax.reload(null, false);
+  if (dtTrash)  dtTrash.ajax.reload(null, false);
+}
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+// =========================
+// Tambah Role
+// =========================
+$('#formTambahRole').on('submit', function(e){
+  e.preventDefault();
+  const $f = $(this);
+  $.ajax({
+    url: ROUTE_ROLES_STORE,
+    method: 'POST',
+    data: $f.serialize(),
+    headers: { 'X-CSRF-TOKEN': csrf() }
+  })
+  .done(res => {
+    $('#modalTambahRole').modal('hide');
+    $f.trigger('reset');
 
-                        $('.data-table').DataTable().ajax.reload();
+    // bersihkan “select all” & checkbox di modal tambah (opsional)
+    $('#modalTambahRole [name="read-all"], [name="update-all"], [name="create-all"], [name="delete-all"]').prop('checked', false).trigger('change');
+    $('#modalTambahRole [name="reads[]"], [name="updates[]"], [name="creates[]"], [name="deletes[]"]').prop('checked', false).trigger('change');
 
+    Swal.fire({ icon:'success', title:'Berhasil!', text:res?.message || 'Role berhasil ditambahkan', timer:1800, showConfirmButton:false });
+    reloadTables();
+  })
+  .fail(xhr => {
+    Swal.fire({ icon:'error', title:'Gagal Menyimpan', text: xhr.responseJSON?.message || 'Terjadi kesalahan' });
+  });
+});
 
-                        $('#modalTambahRole [name="read-all"]').prop('checked', false).trigger(
-                            'change');
-                        $('#modalTambahRole [name="update-all"]').prop('checked', false)
-                            .trigger('change');
-                        $('#modalTambahRole [name="create-all"]').prop('checked', false)
-                            .trigger('change');
-                        $('#modalTambahRole [name="delete-all"]').prop('checked', false)
-                            .trigger('change');
-                        $('#modalTambahRole [name="reads[]"]').prop('checked', false).trigger(
-                            'change');
-                        $('#modalTambahRole [name="updates[]"]').prop('checked', false).trigger(
-                            'change');
-                        $('#modalTambahRole [name="creates[]"]').prop('checked', false).trigger(
-                            'change');
-                        $('#modalTambahRole [name="deletes[]"]').prop('checked', false).trigger(
-                            'change');
-                    },
-                    error: function(xhr) {
-                        let message = xhr.responseJSON?.message || 'Terjadi kesalahan';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Menyimpan',
-                            text: message
-                        });
-                    }
-                });
-            });
+// =========================
+// Buka Modal Edit
+// =========================
+$(document).on('click', '.edit', function(){
+  const id          = $(this).data('id');
+  const role        = $(this).data('role');
+  const all_site    = $(this).data('all-site');     // 0/1
+  const is_operator = $(this).data('is-operator');  // 0/1
 
-            // edit
-            $(document).on('click', '.edit', function() {
-                let id = $(this).data('id');
-                let role = $(this).data('role');
-                let all_site = $(this).data('all-site');
-                let is_Operator = $(this).data('is-Operator');
-                let actions = $(this).data('actions');
+  // set action form edit (/vendor/roles/{id})
+  const $form = $('#formEditRole');
+  $form.attr('action', ROUTE_ROLE_UPDATE_TPL.replace('__ID__', id));
 
-                $('#edit-id').val(id);
-                $('#edit-role').val(role);
-                $('#modalEditRole').modal('show');
-                if (all_site == 1) {
-                    $('#edit-all-site').prop('checked', true);
-                } else {
-                    $('#edit-all-site').prop('checked', false);
-                }
-                if (is_Operator == 1) {
-                    $('#is-operator').prop('checked', true);
-                } else {
-                    $('#is-operator').prop('checked', false);
-                }
+  // isi field dasar
+  $('#edit-id').val(id);
+  $('#edit-role').val(role);
+  $('#edit-all-site').prop('checked', !!Number(all_site));
+  $('#edit-is-operator').prop('checked', !!Number(is_operator));
 
-                $('#modalEditRole [name="read-all"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="update-all"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="create-all"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="delete-all"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="reads[]"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="updates[]"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="creates[]"]').prop('checked', false).trigger('change');
-                $('#modalEditRole [name="deletes[]"]').prop('checked', false).trigger('change');
-                let url = "{{ route('roles.akses', ':id') }}".replace(':id', id);
+  // reset semua checkbox akses
+  $('#modalEditRole [name="reads[]"], [name="creates[]"], [name="updates[]"], [name="deletes[]"]').prop('checked', false).trigger('change');
+  $('#modalEditRole [name="read-all"], [name="create-all"], [name="update-all"], [name="delete-all"]').prop('checked', false).trigger('change');
+  $('#modalEditRole [name="read-all-menu"], [name="create-all-menu"], [name="update-all-menu"], [name="delete-all-menu"]').prop('checked', false).trigger('change');
 
-                $.ajax({
-                    url: url,
-                    method: "GET",
-                    success: (data) => {
-                        data.access.forEach(d => {
-                            $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`)
-                                .prop('checked', d.read == true || d.read == 1 || d
-                                    .read === "1").trigger('change');
-                            $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`)
-                                .prop('checked', d.update == true || d.update == 1 || d
-                                    .update === "1").trigger('change');
-                            $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`)
-                                .prop('checked', d.create == true || d.create == 1 || d
-                                    .create === "1").trigger('change');
-                            $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`)
-                                .prop('checked', d.delete == true || d.delete == 1 || d
-                                    .delete === "1").trigger('change');
-                        });
+  // load akses role (untuk centang checkbox)
+  const urlAkses = ROUTE_ROLE_AKSES_TPL.replace('__ID__', id);
+  $.get(urlAkses)
+    .done(data => {
+      (data?.access || []).forEach(d => {
+        // d.action_id, d.read, d.create, d.update, d.delete → 0/1
+        $(`#modalEditRole [name="reads[]"][value="${d.action_id}"]`).prop('checked', !!Number(d.read)).trigger('change');
+        $(`#modalEditRole [name="creates[]"][value="${d.action_id}"]`).prop('checked', !!Number(d.create)).trigger('change');
+        $(`#modalEditRole [name="updates[]"][value="${d.action_id}"]`).prop('checked', !!Number(d.update)).trigger('change');
+        $(`#modalEditRole [name="deletes[]"][value="${d.action_id}"]`).prop('checked', !!Number(d.delete)).trigger('change');
+      });
+    })
+    .always(() => $('#modalEditRole').modal('show'));
+});
 
-                    }
-                })
-                // Loop dan centang yang sesuai
+// =========================
+// Submit Edit (PUT spoof)
+// =========================
+$('#formEditRole').on('submit', function(e){
+  e.preventDefault();
+  const $f = $(this);
+  $.ajax({
+    url: $f.attr('action'),        // sudah /{vendor}/roles/{id}
+    method: 'POST',                // pakai @method('PUT') di Blade
+    data: $f.serialize(),
+    headers: { 'X-CSRF-TOKEN': csrf() }
+  })
+  .done(res => {
+    $('#modalEditRole').modal('hide');
+    Swal.fire({ icon:'success', title:'Berhasil!', text:res?.message || 'Role berhasil diupdate', timer:1800, showConfirmButton:false });
+    reloadTables();
+  })
+  .fail(xhr => {
+    Swal.fire({ icon:'error', title:'Gagal Update', text: xhr.responseJSON?.message || 'Terjadi kesalahan saat update.' });
+  });
+});
 
-            });
+// =========================
+// Delete / Restore / Force Delete
+// tombol .delete memiliki data-option: delete | restore | force-delete
+// =========================
+$(document).on('click', '.delete', function(){
+  const id     = $(this).data('id');
+  const option = $(this).data('option') || 'delete';
 
-            // Handle form submit edit
-            $('#formEditRole').on('submit', function(e) {
-                e.preventDefault();
-                const form = $(this);
+  Swal.fire({
+    title: option === 'restore' ? 'Pulihkan role?' : (option === 'force-delete' ? 'Hapus permanen?' : 'Hapus role?'),
+    text:  option === 'restore' ? 'Data akan dipulihkan.' : (option === 'force-delete' ? 'Data akan dihapus permanen!' : 'Data akan dipindahkan ke trash.'),
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: option === 'restore' ? '#ffae1f' : (option === 'force-delete' ? '#a10000' : '#d33'),
+    confirmButtonText: option === 'restore' ? 'Pulihkan' : 'Hapus',
+    cancelButtonText: 'Batal'
+  }).then(res => {
+    if (!res.isConfirmed) return;
 
-                let id = $('#edit-id').val();
-                let role = $('#edit-role').val().trim();
-                let actions = $('[name="actions[]"]');
+    $.ajax({
+      url: `${BASE_ROLES_URL}/${id}?option=${encodeURIComponent(option)}`,
+      type: 'POST',
+      data: { _method:'DELETE', _token: csrf() }
+    })
+    .done(resp => {
+      Swal.fire('Sukses', resp?.message || 'Berhasil diproses', 'success');
+      reloadTables();
+    })
+    .fail(xhr => {
+      Swal.fire('Gagal', xhr.responseJSON?.message || 'Tidak dapat memproses data.', 'error');
+    });
+  });
+});
 
-                if (!role) {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Validasi Gagal',
-                        text: 'Nama role wajib diisi.'
-                    });
-                    return;
-                }
+// =========================
+// (Opsional) Helper "Select All" Akses
+// - Checkbox global: name="read-all" / "create-all" / dst
+// - Checkbox per-menu: name="read-all-menu" data-menu="abc"
+// - Checkbox item: name="reads[]" data-menu="abc"
+// Pastikan struktur input di modal mengikuti pola ini.
+// =========================
+function toggleAllByName(name, checked) {
+  $(`#modalEditRole [name="${name}[]"]`).prop('checked', checked).trigger('change');
+  $(`#modalTambahRole [name="${name}[]"]`).prop('checked', checked).trigger('change');
+}
+$(document).on('change', '#modalEditRole [name="read-all"]',   function(){ toggleAllByName('reads',   this.checked); });
+$(document).on('change', '#modalEditRole [name="create-all"]', function(){ toggleAllByName('creates', this.checked); });
+$(document).on('change', '#modalEditRole [name="update-all"]', function(){ toggleAllByName('updates', this.checked); });
+$(document).on('change', '#modalEditRole [name="delete-all"]', function(){ toggleAllByName('deletes', this.checked); });
 
-                $.ajax({
-                    url: `/roles/${id}`,
-                    type: 'PUT',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    data: form.serialize(),
-                    success: function(response) {
-                        $('#modalEditRole').modal('hide');
+$(document).on('change', '#modalTambahRole [name="read-all"]',   function(){ toggleAllByName('reads',   this.checked); });
+$(document).on('change', '#modalTambahRole [name="create-all"]', function(){ toggleAllByName('creates', this.checked); });
+$(document).on('change', '#modalTambahRole [name="update-all"]', function(){ toggleAllByName('updates', this.checked); });
+$(document).on('change', '#modalTambahRole [name="delete-all"]', function(){ toggleAllByName('deletes', this.checked); });
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Berhasil!',
-                            text: response.message,
-                            timer: 2000,
-                            showConfirmButton: false
-                        });
+// Per-menu
+function toggleMenu(group, name, checked) {
+  $(`#modalEditRole [name="${name}[]"][data-menu="${group}"]`).prop('checked', checked).trigger('change');
+  $(`#modalTambahRole [name="${name}[]"][data-menu="${group}"]`).prop('checked', checked).trigger('change');
+}
+$(document).on('change', '#modalEditRole [name="read-all-menu"]',   function(){ toggleMenu($(this).data('menu'), 'reads',   this.checked); });
+$(document).on('change', '#modalEditRole [name="create-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'creates', this.checked); });
+$(document).on('change', '#modalEditRole [name="update-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'updates', this.checked); });
+$(document).on('change', '#modalEditRole [name="delete-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'deletes', this.checked); });
 
-                        $('.data-table').DataTable().ajax.reload();
-                    },
-                    error: function(xhr) {
-                        let message = xhr.responseJSON?.message ||
-                            'Terjadi kesalahan saat update.';
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gagal Update',
-                            text: message
-                        });
-                    }
-                });
-            });
-            // delete
-            $(document).on("click", ".delete", function() {
-                var id = $(this).data("id");
-                var option = $(this).data("option");
+$(document).on('change', '#modalTambahRole [name="read-all-menu"]',   function(){ toggleMenu($(this).data('menu'), 'reads',   this.checked); });
+$(document).on('change', '#modalTambahRole [name="create-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'creates', this.checked); });
+$(document).on('change', '#modalTambahRole [name="update-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'updates', this.checked); });
+$(document).on('change', '#modalTambahRole [name="delete-all-menu"]', function(){ toggleMenu($(this).data('menu'), 'deletes', this.checked); });
 
-                Swal.fire({
-                    title: 'Apakah kamu yakin?',
-                    text: option == "restore" ? "Data akan dipulihkan" : (option == "delete" ?
-                        "Data akan dihapus sementara" : "Data akan dihapus secara permanen!"),
-                    icon: 'warning',
-                    showCancelButton: true,
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonColor: option == "restore" ? "#ffae1f" : '#d33',
-                    confirmButtonText: option == "restore" ? "Ya, pulihkan" : 'Ya, hapus!',
-                    cancelButtonText: 'Batal'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: '/roles/' + id + "?option=" + option,
-                            type: 'DELETE',
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                            },
-                            success: function(res) {
-                                Swal.fire(option == "restore" ? "Dipulihkan" :
-                                    'Terhapus!', res.message, 'success');
-                                $('.data-table').DataTable().ajax.reload();
-                            },
-                            error: function(xhr) {
-                                Swal.fire('Gagal!', 'Data gagal dihapus.', 'error');
-                            }
-                        });
-                    }
-                });
-            });
+// =========================
+// Init
+// =========================
+$(function(){
+  initTables();
 
-
-
-
-            // HANDLE checkbox ALL
-
-            $(document).on("click", "[name='read-all']", function() {
-                const status = $(this).is(":checked");
-                $(this).closest(".modal").find("[name='reads[]']").prop("checked", status);
-                $(this).closest(".modal").find("[name='read-all-menu']").prop("checked", status);
-            });
-
-            $(document).on("click", "[name='create-all']", function() {
-                const status = $(this).is(":checked");
-                $(this).closest(".modal").find("[name='creates[]']").prop("checked", status);
-                $(this).closest(".modal").find("[name='create-all-menu']").prop("checked", status);
-
-            });
-
-            $(document).on("click", "[name='update-all']", function() {
-                const status = $(this).is(":checked");
-                $(this).closest(".modal").find("[name='updates[]']").prop("checked", status);
-                $(this).closest(".modal").find("[name='update-all-menu']").prop("checked", status);
-
-            });
-
-            $(document).on("click", "[name='delete-all']", function() {
-                const status = $(this).is(":checked");
-                $(this).closest(".modal").find("[name='deletes[]']").prop("checked", status);
-                $(this).closest(".modal").find("[name='delete-all-menu']").prop("checked", status);
-
-            });
-
-
-
-            // menu
-            $(document).on("click", ".parent-menu [name='read-all-menu']", function() {
-                const status = $(this).is(":checked");
-                const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" + " [name='reads[]']")
-                    .prop("checked", status).trigger("change");
-            });
-
-            $(document).on("click", ".parent-menu [name='create-all-menu']", function() {
-                const status = $(this).is(":checked");
-                const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
-                    " [name='creates[]']").prop("checked", status).trigger("change");
-            });
-
-            $(document).on("click", ".parent-menu [name='update-all-menu']", function() {
-                const status = $(this).is(":checked");
-                const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
-                    " [name='updates[]']").prop("checked", status).trigger("change");
-            });
-
-            $(document).on("click", ".parent-menu [name='delete-all-menu']", function() {
-                const status = $(this).is(":checked");
-                const parentMenuName = $(this).parent().parent().parent().data("menu");
-                $(this).closest(".modal").find("[data-menu='" + parentMenuName + "']" +
-                    " [name='deletes[]']").prop("checked", status).trigger("change");
-            });
-
-
-
-            // ==========================
-            // Tambahan: kalau semua child dicentang → parent ikut
-            // ==========================
-            $(document).on("change", "[name='reads[]']", function() {
-                const $modal = $(this).closest(".modal");
-                const parentMenu = $(this).parent().parent().data("menu"); // tambahkan: ambil parentMenu
-                const allChecked = $modal.find("[name='reads[]']").length === $modal.find(
-                    "[name='reads[]']:checked").length;
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']")
-                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='reads[]']:checked")
-                    .length;
-                $modal.find("[name='read-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='read-all-menu']").prop("checked",
-                    allCheckedMenu).trigger("change");
-            });
-
-            $(document).on("change", "[name='creates[]']", function() {
-                const $modal = $(this).closest(".modal");
-                const allChecked = $modal.find("[name='creates[]']").length === $modal.find(
-                    "[name='creates[]']:checked").length;
-                const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']")
-                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='creates[]']:checked")
-                    .length;
-
-                $modal.find("[name='create-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='create-all-menu']").prop("checked",
-                    allCheckedMenu).trigger("change");
-            });
-
-            $(document).on("change", "[name='updates[]']", function() {
-                const $modal = $(this).closest(".modal");
-                const allChecked = $modal.find("[name='updates[]']").length === $modal.find(
-                    "[name='updates[]']:checked").length;
-                const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']")
-                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='updates[]']:checked")
-                    .length;
-
-                $modal.find("[name='update-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='update-all-menu']").prop("checked",
-                    allCheckedMenu).trigger("change");
-            });
-
-            $(document).on("change", "[name='deletes[]']", function() {
-                const $modal = $(this).closest(".modal");
-                const parentMenu = $(this).parent().parent().data("menu");
-                const allCheckedMenu = $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']")
-                    .length === $modal.find("[data-menu='" + parentMenu + "'] [name='deletes[]']:checked")
-                    .length;
-                const allChecked = $modal.find("[name='deletes[]']").length === $modal.find(
-                    "[name='deletes[]']:checked").length; // perbaiki: hilangkan spasi ekstra
-
-                $modal.find("[name='delete-all']").prop("checked", allChecked).trigger("change");
-                $modal.find("[data-menu='" + parentMenu + "'] [name='delete-all-menu']").prop("checked",
-                    allCheckedMenu).trigger("change");
-            });
-
-        })
-    </script>
+  // Switch tab → biar nge-load sesuai tab saat user pindah
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    const target = $(e.target).attr('data-bs-target');
+    if (target === '#nav-home'   && dtActive) dtActive.ajax.reload(null, false);
+    if (target === '#nav-profile' && dtTrash) dtTrash.ajax.reload(null, false);
+  });
+});
+</script>
 @endpush

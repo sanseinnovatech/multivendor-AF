@@ -1,4 +1,5 @@
 @extends("template.master")
+@php  $vendor = request()->route('vendor'); @endphp
 
 @section("content")
     @if ($canCreate)
@@ -81,224 +82,151 @@
 @endsection
 
 
-
 @push("extraJS")
-    <script type="text/javascript">
+<script>
+$(function () {
+  // DataTables
+  var table = $('.data-table').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: "{{ route('manufactures.index', ['vendor' => $vendor]) }}", // ✅ include vendor
+    columnDefs: [{ width: "50px", targets: 0 }],
+    columns: [
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', className: 'text-center', orderable:false, searchable:false },
+      { data: 'name', name: 'name' },
+      { data: 'action', name: 'action', orderable:false, searchable:false },
+    ]
+  });
 
-        @if(session('success'))
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: '{{ session('success') }}',
-                showConfirmButton: false,
-                timer: 2000
-            });
-        @endif
+  // Show modal tambah
+  $('#btn-tambah-manufaktur').on('click', function () {
+    $('#modalTambahmanufaktur').modal('show');
+    clearFormErrors('#form-tambah-manufaktur');
+  });
 
-        @if(session('error'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                text: '{{ session('error') }}'
-            });
-        @endif
+  // CREATE
+  $('#form-tambah-manufaktur').on("submit", function (e) {
+    e.preventDefault();
+    let formData = $(this).serialize();
 
-            @if ($errors->any())
-                const modal = new bootstrap.Modal(document.getElementById('#modalTambahmanufaktur'));
-                modal.show();
-            @endif
+    $.ajax({
+      url: "{{ route('manufactures.store', ['vendor' => $vendor]) }}", // ✅ include vendor
+      type: "POST",
+      data: formData,
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+      success: function (res) {
+        $('#modalTambahmanufaktur').modal('hide');
+        table.ajax.reload();
+        Swal.fire({ icon:'success', title:'Berhasil!', text:'Pabrikan berhasil ditambahkan', timer:2000, showConfirmButton:false });
+        $('#location-name').val('');
+      },
+      error: function (xhr) {
+        handleValidationErrors(xhr, $('#form-tambah-manufaktur'));
+        Swal.fire({ icon:'error', title:'Gagal!', text:'Harap periksa kembali input Anda.' });
+      }
+    });
+  });
 
-        $(function () {
-            var table = $('.data-table').DataTable({
-                processing: true,
-                serverSide: true,
-                ajax: "{{ route('manufactures.index') }}",
-                columnDefs: [
-                    { width: "50px", targets: 0 }
-                ],
-                columns: [
-                    {
-                        data: 'DT_RowIndex',
-                        name: 'DT_RowIndex',
-                        className: 'text-center',
-                        orderable: false,
-                        searchable: false
-                    },
-                    { data: 'name', name: 'name' },
-                    { data: 'action', name: 'action', orderable: false, searchable: false },
-                ]
-            });
+  // EDIT (open modal)
+  let routeUpdateLocation = "{{ route('manufactures.update', ['vendor' => $vendor, 'manufacture' => ':id']) }}"; // ✅ include vendor
+  let routeDeleteLocation = "{{ route('manufactures.destroy', ['vendor' => $vendor, 'manufacture' => ':id']) }}"; // ✅ include vendor
 
-        });
+  $(document).on('click', '.edit', function () {
+    let id = $(this).data('id');
+    let name = $(this).data('name');
 
-        $('#form-tambah-manufaktur').on("submit", function (e) {
-            e.preventDefault();
+    clearFormErrors('#form-edit-manufaktur');
 
-            let formData = $(this).serialize();
+    $('#edit-id').val(id);
+    $('#edit-name').val(name);
 
-            $.ajax({
-                url: "{{ route('manufactures.store') }}",
-                type: "POST",
-                data: formData,
-                success: function (res) {
-                    $('#modalTambahmanufaktur').modal('hide');
-                    $('.data-table').DataTable().ajax.reload();
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil!',
-                        text: 'Pabrikan berhasil ditambahkan',
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
-                    $('#location-name').val('');
-                },
-                error: function (xhr) {
-                    handleValidationErrors(xhr, $('#form-tambah-manufaktur'));
+    let updateUrl = routeUpdateLocation.replace(':id', id);
+    $('#form-edit-manufaktur').attr('action', updateUrl);
 
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal!',
-                        text: 'Harap periksa kembali input Anda.'
-                    });
-                }
-            });
-        });
+    // ❌ sebelumnya: document.getElementById('#modalEditmanufaktur')
+    // ✅ getElementById tanpa '#'
+    const modal = new bootstrap.Modal(document.getElementById('modalEditmanufaktur'));
+    modal.show();
+  });
 
-        let routeUpdateLocation = "{{ route('manufactures.update', ':id') }}";
-        let routeDeleteLocation = "{{ route('manufactures.destroy', ':id') }}";
+  // UPDATE
+  $('#form-edit-manufaktur').on("submit", function (e) {
+    e.preventDefault();
+    let formData = $(this).serialize(); // sudah ada @method('PUT') di form
+    let updateUrl = $(this).attr('action');
 
-        $(document).on('click', '.edit', function () {
-            let id = $(this).data('id');
-            let name = $(this).data('name');
+    $.ajax({
+      url: updateUrl,
+      type: 'POST', // spoof PUT
+      data: formData,
+      headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+      success: function (res) {
+        $('#modalEditmanufaktur').modal('hide');
+        table.ajax.reload();
+        Swal.fire({ icon:'success', title:'Berhasil!', text:'Pabrikan berhasil diperbarui', timer:2000, showConfirmButton:false });
+      },
+      error: function (xhr) {
+        handleValidationErrors(xhr, $('#form-edit-manufaktur'));
+        Swal.fire({ icon:'error', title:'Gagal!', text:'Harap periksa kembali input Anda.' });
+      }
+    });
+  });
 
-            clearFormErrors('#form-edit-manufaktur');
+  // DELETE
+  $(document).on('click', '.delete', function () {
+    let id = $(this).data('id');
 
-            $('#edit-id').val(id);
-            $('#edit-name').val(name);
+    Swal.fire({
+      title: 'Yakin ingin menghapus Pabrikan ini?',
+      text: "Data tidak dapat dikembalikan setelah dihapus.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#e3342f',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Ya, hapus!',
+      cancelButtonText: 'Batal'
+    }).then((result) => {
+      if (!result.isConfirmed) return;
 
-            let updateUrl = routeUpdateLocation.replace(':id', id);
+      const deleteUrl = routeDeleteLocation.replace(':id', id);
 
-            $('#form-edit-manufaktur').attr('action', updateUrl);
-
-            const modal = new bootstrap.Modal(document.getElementById('modalEditmanufaktur'));
-            modal.show();
-        });
-
-        $('#form-edit-manufaktur').on("submit", function (e) {
-            e.preventDefault();
-
-
-            let formData = $(this).serialize();
-            let updateUrl = $(this).attr('action');
-            console.log(updateUrl);
-
-            $.ajax({
-                url: updateUrl,
-                type: 'POST',
-                data: formData,
-                success: function (res) {
-                    $('#modalEditmanufaktur').modal('hide');
-                    $('.data-table').DataTable().ajax.reload();
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Berhasil!',
-                        text: 'Pabrikan berhasil diperbarui',
-                        timer: 2000,
-                        showConfirmButton: false
-                    });
-                },
-                error: function (xhr) {
-                    handleValidationErrors(xhr, $('#form-edit-manufaktur'));
-
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal!',
-                        text: 'Harap periksa kembali input Anda.'
-                    });
-                }
-            });
-        });
-
-        $(document).ready(function () {
-            $('#btn-tambah-manufaktur').on('click', function () {
-                $('#modalTambahmanufaktur').modal('show');
-                clearFormErrors('#form-tambah-manufaktur');
-            });
-        });
-
-
-        $(document).on('click', '.delete', function () {
-            let id = $(this).data('id');
-
-            Swal.fire({
-                title: 'Yakin ingin menghapus Pabrikan ini?',
-                text: "Data tidak dapat dikembalikan setelah dihapus.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#e3342f',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const deleteUrl = routeDeleteLocation.replace(':id', id);
-
-                    $.ajax({
-                        url: deleteUrl,
-                        type: 'POST',
-                        data: {
-                            _method: 'DELETE',
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function () {
-                            $('.data-table').DataTable().ajax.reload();
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Berhasil!',
-                                text: 'Pabrikans berhasil dihapus',
-                                timer: 2000,
-                                showConfirmButton: false
-                            });
-                        },
-                        error: function (xhr) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Gagal!',
-                                text: xhr.responseJSON?.message ?? 'Data tidak bisa dihapus karena sedang digunakan.'
-                            });
-                        }
-                    });
-                }
-            });
-        });
-
-        function clearFormErrors(formSelector) {
-            $(formSelector).find('.is-invalid').removeClass('is-invalid');
-            $(formSelector).find('.invalid-feedback').remove();
+      $.ajax({
+        url: deleteUrl,
+        type: 'POST', // spoof DELETE
+        data: { _method: 'DELETE', _token: '{{ csrf_token() }}' },
+        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+        success: function () {
+          table.ajax.reload();
+          Swal.fire({ icon:'success', title:'Berhasil!', text:'Pabrikan berhasil dihapus', timer:2000, showConfirmButton:false });
+        },
+        error: function (xhr) {
+          Swal.fire({ icon:'error', title:'Gagal!', text: xhr.responseJSON?.message ?? 'Data tidak bisa dihapus karena sedang digunakan.' });
         }
+      });
+    });
+  });
 
-        function handleValidationErrors(xhr, form) {
-            if (xhr.status === 422) {
-                let errors = xhr.responseJSON.errors;
-                console.log(errors);
-                for (let field in errors) {
-                    let input = form.find(`[name="${field}"]`);
-                    if (input.length === 0 && field.includes('.')) {
-                        // For array fields like roles[0]
-                        let nameAttr = field.replace(/\.\d+/, '[]');
-                        input = form.find(`[name="${nameAttr}"]`);
-                    }
-                    input.addClass('is-invalid');
-                    input.after(`<div class="invalid-feedback d-block">${errors[field][0]}</div>`);
-                }
-            } else {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Gagal!',
-                    text: 'Terjadi kesalahan pada server.'
-                });
-            }
+  function clearFormErrors(formSelector) {
+    $(formSelector).find('.is-invalid').removeClass('is-invalid');
+    $(formSelector).find('.invalid-feedback').remove();
+  }
+
+  function handleValidationErrors(xhr, form) {
+    if (xhr.status === 422) {
+      let errors = xhr.responseJSON.errors || {};
+      for (let field in errors) {
+        let input = form.find(`[name="${field}"]`);
+        if (input.length === 0 && field.includes('.')) {
+          let nameAttr = field.replace(/\.\d+/, '[]');
+          input = form.find(`[name="${nameAttr}"]`);
         }
-    </script>
-
+        input.addClass('is-invalid');
+        input.after(`<div class="invalid-feedback d-block">${errors[field][0]}</div>`);
+      }
+    } else {
+      Swal.fire({ icon:'error', title:'Gagal!', text:'Terjadi kesalahan pada server.' });
+    }
+  }
+});
+</script>
 @endpush

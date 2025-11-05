@@ -4,62 +4,42 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use PermissionHelper;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Str;
+use App\Helpers\PermissionHelper;
 
 class RoleAkses
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-    // public function handle(Request $request, Closure $next): Response
-    // {
-
-    //     // dd($actions);
-    //     $allActions = PermissionHelper::getPermissions();
-    //     $request->attributes->set('allowed_actions', $allActions);
-
-    //     $currentUrl = $request->route()->uri();
-    //     $currentMethod = $request->method();
-    //     $segments = explode('/', $currentUrl);
-    //     $firstSegment = $segments[0] ?? 'model';
-    //     $formattedUrl = preg_replace('/\{[^}]+\}/', '{' . $firstSegment . '}', $currentUrl);
-    //     if (!in_array($formattedUrl, $allActions[$currentMethod] ?? [])) {
-    //         abort(403, 'Akses tidak diizinkan');
-    //     }
-
-    //     return $next($request);
-    // }
     public function handle(Request $request, Closure $next): Response
     {
-        $allActions = PermissionHelper::getPermissions();
-        $request->attributes->set('allowed_actions', $allActions);
+        if (!$request->route('vendor')) {
+            abort(403, 'Tenant context required.');
+        }
 
-        $currentUrl = $request->route()->uri();
-        $currentMethod = $request->method();
+        $method  = strtolower($request->route()?->getActionMethod() ?? '');
+        $ability = match (true) {
+            in_array($method, ['index','show'])                     => 'read',
+            in_array($method, ['create','store'])                   => 'create',
+            in_array($method, ['edit','update'])                    => 'update',
+            $method === 'destroy' || $request->isMethod('delete')   => 'delete',
+            default                                                 => 'read',
+        };
 
-        $segments = explode('/', $currentUrl);
-        $normalizedUrl = implode('/', array_map(
-            fn($seg) =>
-            preg_match('/^{.*}$/', $seg)
-            ? '{' . Str::singular(Str::replace('-', '_', $segments[0])) . '}'
-            : $seg,
-            $segments = explode('/', $currentUrl)
-        ));
+        $name = Route::currentRouteName();
+        $key  = $name ? explode('.', $name)[0] : null;
+        if (!$key) {
+            $key = $request->segment(2) ?? '';
+        }
+        $key = trim($key, '/');
 
-        // dd($allActions[$currentMethod]);
-        $allowedUrls = array_column($allActions[$currentMethod] ?? [], 'url');
-        if (!in_array($normalizedUrl, $allowedUrls)) {
+        if ($key === 'dashboard' || $key === '') {
+            return $next($request);
+        }
+
+        if (!PermissionHelper::can($key, $ability)) {
             abort(403, 'Akses tidak diizinkan');
         }
 
-
-
         return $next($request);
     }
-
-
 }

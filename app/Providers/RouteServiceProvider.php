@@ -11,17 +11,11 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
-     *
-     * Typically, users are redirected here after authentication.
-     *
-     * @var string
+     * Jangan arahkan ke /dashboard polos.
+     * Pakai central sebagai default (tenant akan kita tangani terpisah).
      */
-    public const HOME = '/dashboard';
+    public const HOME = '/central/dashboard';
 
-    /**
-     * Define your route model bindings, pattern filters, and other route configuration.
-     */
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {

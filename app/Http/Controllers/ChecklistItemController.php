@@ -2,99 +2,126 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Models\FormItem;
 use Illuminate\Http\Request;
-use PermissionHelper;
-use App\Interfaces\StatusRepositoryInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
+use App\Interfaces\StatusRepositoryInterface;
 
 class ChecklistItemController extends Controller
 {
-
     private $status;
 
-    public function __construct(
-        StatusRepositoryInterface $StatusRepositoryInterface,
-    ) {
+    public function __construct(StatusRepositoryInterface $StatusRepositoryInterface)
+    {
         $this->status = $StatusRepositoryInterface;
     }
 
-
-    public function store(Request $request)
+    /* =========================================================
+     * STORE
+     * ========================================================= */
+    public function store(Request $request, string $vendor)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => [
-                'required',
-                'string',
-                function ($attribute, $value, $fail) {
-                    if (str_word_count($value) > 25) {
-                        $fail('Kolom ' . $attribute . ' maksimal 25 kata.');
-                    }
-                },
+                'required','string',
+                function ($attr, $val, $fail) {
+                    if (str_word_count($val) > 25) $fail('Kolom '.$attr.' maksimal 25 kata.');
+                }
             ],
-
-            'form_section_id' => 'required',
+            'form_section_id' => ['required','integer','exists:form_section,id'],
+            'status' => ['nullable','array'],
+            'status.*' => ['integer'] // opsional: tambahkan exists:statuses,id jika tabelnya 'statuses'
         ]);
 
-        $formItem = FormItem::create([
-            "name" => $request->name,
-            "form_section_id" => $request->form_section_id,
-        ]);
+        $item = null;
 
+        DB::connection('tenant')->transaction(function () use (&$item, $validated) {
+            $item = FormItem::on('tenant')->create([
+                'name'            => $validated['name'],
+                'form_section_id' => $validated['form_section_id'],
+            ]);
 
-        if ($request->has('status')) {
-            $formItem->status()->sync($request->status);
-        }
+            if (!empty($validated['status'])) {
+                $item->status()->sync($validated['status']);
+            }
+        });
 
-
-        return response()->json(['message' => 'Checklist item berhasil ditambahkan.']);
+        return response()->json(['message' => 'Checklist item berhasil ditambahkan.', 'id' => $item->id]);
     }
 
-    /**
-     * Display the specified resource.
-     */
-
-
-    public function update(Request $request, $id)
+    /* =========================================================
+     * UPDATE
+     * ========================================================= */
+    public function update(Request $request, string $vendor, $checklist_item)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => [
-                'required',
-                'string',
-                function ($attribute, $value, $fail) {
-                    if (str_word_count($value) > 25) {
-                        $fail('Kolom ' . $attribute . ' maksimal 25 kata.');
-                    }
-                },
+                'required','string',
+                function ($attr, $val, $fail) {
+                    if (str_word_count($val) > 25) $fail('Kolom '.$attr.' maksimal 25 kata.');
+                }
             ],
-            'form_section_id' => 'required',
+            'form_section_id' => ['required','integer','exists:form_section,id'],
+            'status' => ['nullable','array'],
+            'status.*' => ['integer'],
         ]);
 
-        FormItem::findOrFail($id)->update([
-            "name" => $request->name,
-            "form_section_id" => $request->form_section_id,
-        ]);
-
-
-
-        if ($request->has('status')) {
-            FormItem::findOrFail($id)->status()->sync($request->status);
+        // validasi id numerik agar tidak “siltest” dsb.
+        if (!ctype_digit((string)$checklist_item)) {
+            return response()->json(['message' => 'ID item tidak valid.'], 422);
         }
+
+        DB::connection('tenant')->transaction(function () use ($checklist_item, $validated) {
+            /** @var \App\Models\FormItem $item */
+            $item = FormItem::on('tenant')->findOrFail((int) $checklist_item);
+
+            $item->update([
+                'name'            => $validated['name'],
+                'form_section_id' => $validated['form_section_id'],
+            ]);
+
+            // kosongkan => sync([]) supaya pivot ikut ter-update
+            if (array_key_exists('status', $validated)) {
+                $item->status()->sync($validated['status'] ?? []);
+            }
+        });
 
         return response()->json(['message' => 'Checklist item berhasil diupdate.']);
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    /* =========================================================
+     * DESTROY — aman dari constraint:
+     * - detach pivot status terlebih dahulu
+     * - delete item
+     * ========================================================= */
+    public function destroy(string $vendor, $checklist_item)
     {
+        if (!ctype_digit((string)$checklist_item)) {
+            return response()->json(['message' => 'ID item tidak valid.'], 422);
+        }
 
-        FormItem::find($id)->delete();
-        return response()->json(data: ['message' => 'Checklist item berhasil dihapus.']);
+        try {
+            DB::connection('tenant')->transaction(function () use ($checklist_item) {
+                /** @var \App\Models\FormItem $item */
+                $item = FormItem::on('tenant')->findOrFail((int) $checklist_item);
+
+                // putuskan relasi pivot status (kalau ada)
+                $item->status()->detach();
+
+                // hapus item
+                $item->delete();
+            });
+
+            return response()->json(['message' => 'Checklist item berhasil dihapus.']);
+        } catch (QueryException $e) {
+            // 1451: masih direferensikan FK lain
+            if ((int)($e->errorInfo[1] ?? 0) === 1451) {
+                return response()->json([
+                    'message' => 'Gagal menghapus data (masih direferensikan).'
+                ], 409);
+            }
+            return response()->json(['message' => 'Gagal menghapus data.'], 500);
+        }
     }
-
-
 }

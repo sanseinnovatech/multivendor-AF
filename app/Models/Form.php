@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use PermissionHelper;
 
-class Form extends Model
+class Form extends TenantModel
 {
     use HasFactory;
 

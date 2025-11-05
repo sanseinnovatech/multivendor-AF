@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Interfaces\SwpRepositoryInterface;
 use Illuminate\Http\Request;
 use PermissionHelper;
@@ -13,103 +12,63 @@ use Yajra\DataTables\Facades\DataTables;
 class SwpController extends Controller
 {
     protected $swp;
+    public function __construct(SwpRepositoryInterface $swp) { $this->swp = $swp; }
 
-    public function __construct(SwpRepositoryInterface $swp)
-    {
-        $this->swp = $swp;
-    }
-
-    public function index()
+    public function index(string $vendor) // ✅ terima $vendor
     {
         $canCreate = PermissionHelper::hasPermission("swp")->create;
-        $option = request()->option;
         $swp = $this->swp->datatable();
+
         if (request()->ajax()) {
             return $this->datatable($swp);
         }
         return view("swp.index", compact("swp", "canCreate"));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request, string $vendor) // ✅
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'file' => 'required|mimes:pdf|max:2048',
+            'file'  => 'required|mimes:pdf|max:2048',
         ]);
 
-        $swp = $this->swp->create([
-            'title' => $validated['title'],
-            'file' => '',
-        ]);
-
+        $swp = $this->swp->create(['title' => $validated['title'], 'file' => '']);
 
         if ($request->hasFile('file')) {
             $safeTitle = Str::slug($validated['title']);
-
-            $filePath = $request->file('file')->storeAs(
-                "SWP/{$swp->id}",
-                "{$safeTitle}.pdf",
-                'public'
-            );
-
+            $filePath  = $request->file('file')->storeAs("SWP/{$swp->id}", "{$safeTitle}.pdf", 'public');
             $swp->update(['file' => $filePath]);
         }
 
         return response()->json(['message' => 'SWP berhasil ditambahkan.']);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id) {
+    public function show(string $vendor, string $id) // ✅
+    {
         $swp = $this->swp->find($id);
         if (!$swp->file || !Storage::disk('public')->exists($swp->file)) {
             abort(404, 'File tidak ditemukan');
         }
-        $filePath = Storage::disk('public')->path($swp->file);
-        return response()->file($filePath);
+        return response()->file(Storage::disk('public')->path($swp->file));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
+    public function update(Request $request, string $vendor, string $id) // ✅
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'file' => 'nullable|mimes:pdf|max:2048',
+            'file'  => 'nullable|mimes:pdf|max:2048',
         ]);
 
         $swp = $this->swp->find($id);
 
-        $updateData = [
-            'title' => $validated['title'],
-        ];
+        $updateData = ['title' => $validated['title']];
 
         if ($request->hasFile('file')) {
-             if ($swp->file && Storage::disk('public')->exists($swp->file)) {
+            if ($swp->file && Storage::disk('public')->exists($swp->file)) {
                 Storage::disk('public')->delete($swp->file);
             }
             $safeTitle = Str::slug($validated['title']);
-            $filePath = $request->file('file')->storeAs( "SWP/{$swp->id}", "{$safeTitle}.pdf", 'public' );
+            $filePath  = $request->file('file')->storeAs("SWP/{$swp->id}", "{$safeTitle}.pdf", 'public');
             $updateData['file'] = $filePath;
         }
 
@@ -118,42 +77,43 @@ class SwpController extends Controller
         return response()->json(['message' => 'SWP berhasil diperbarui.']);
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id) {
+    public function destroy(string $vendor, string $id) // ✅
+    {
         $swp = $this->swp->find($id);
         if (!empty($swp->file) && Storage::disk('public')->exists($swp->file)) {
             Storage::disk('public')->delete($swp->file);
         }
         $this->swp->delete($id);
-        return response()->json(['message' => 'SWP berhasil dihapus.']); }
+        return response()->json(['message' => 'SWP berhasil dihapus.']);
+    }
 
     public function datatable($data)
     {
         return DataTables::of($data)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $canEdit = PermissionHelper::hasPermission("swp")->update;
+                $canEdit   = PermissionHelper::hasPermission("swp")->update;
                 $canDelete = PermissionHelper::hasPermission("swp")->delete;
-                $actionBtn = "<div class='d-flex gap-2'>";
-                $actionBtn .= '<a href="' . route('swp.show', $row->id) . '"
-                    target="_blank"
-                    class="btn btn-info btn-sm">
-                    <i class="fa fa-print"></i>
-                </a>';
-                $actionBtn .= $canEdit && request()->option == "active" ?
-                    '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                data-title="' . $row->title . '"
-                                class="edit btn btn-warning btn-sm"><i class="fa fa-pencil"></i></a>' : "";
-                $actionBtn .= $canDelete ? '<a href="javascript:void(0)"
-                                data-id="' . $row->id . '"
-                                class="delete btn btn-danger btn-sm"><i class="fa fa-trash"/></i></a>' : "";
+                $vendor    = request()->route('vendor');
 
-                $actionBtn .= "</div>";
-                return $actionBtn;
+                $btn  = "<div class='d-flex gap-2'>";
+                $btn .= '<a href="'.route('swp.show', ['vendor'=>$vendor, 'swp'=>$row->id]).'"
+                           target="_blank" class="btn btn-info btn-sm">
+                           <i class="fa fa-print"></i></a>';
+
+                if ($canEdit && request()->option == "active") {
+                    $btn .= '<a href="javascript:void(0)" class="edit btn btn-warning btn-sm"
+                               data-id="'.e($row->id).'"
+                               data-title="'.e($row->title).'">
+                               <i class="fa fa-pencil"></i></a>';
+                }
+                if ($canDelete) {
+                    $btn .= '<a href="javascript:void(0)" class="delete btn btn-danger btn-sm"
+                               data-id="'.e($row->id).'">
+                               <i class="fa fa-trash"></i></a>';
+                }
+                $btn .= "</div>";
+                return $btn;
             })
             ->rawColumns(['action'])
             ->make(true);

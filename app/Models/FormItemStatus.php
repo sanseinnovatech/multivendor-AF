@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class FormItemStatus extends Model
+class FormItemStatus extends TenantModel
 {
     use HasFactory;
     protected $table = 'form_item_statuses';

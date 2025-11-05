@@ -67,29 +67,17 @@ class ShiftController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+     public function update(Request $request, string $vendor, string $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:20',
-
-        ]);
-
-        $this->shift->update($id, [
-            "name" => $request->name
-        ]);
-
+        $validated = $request->validate(['name' => 'required|string|max:20']);
+        $this->shift->update($id, ['name' => $validated['name']]);
         return response()->json(['message' => 'shift berhasil diupdate.']);
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(string $vendor, string $id)
     {
-
         $this->shift->delete($id);
-        return response()->json(data: ['message' => 'shift berhasil dihapus.']);
+        return response()->json(['message' => 'shift berhasil dihapus.']);
     }
 
     public function datatable($data)
